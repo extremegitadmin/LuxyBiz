@@ -170,6 +170,19 @@ return [
             'admin.insurance.edit'   => 'Edit Insurance options',
             'admin.insurance.delete' => 'Delete Insurance options',
         ],
+         'Room types' => [
+            'admin.room_types.view'   => 'View room types',
+            'admin.room_types.create' => 'Create room types',
+            'admin.room_types.edit'   => 'Edit room types',
+            'admin.room_types.delete' => 'Delete room types',
+        ],
+
+        'GST rates' => [
+            'admin.gst_rates.view'   => 'View GST rates',
+            'admin.gst_rates.create' => 'Create GST rates',
+            'admin.gst_rates.edit'   => 'Edit GST rates',
+            'admin.gst_rates.delete' => 'Delete GST rates',
+        ],
 
 
         // 'Products (sample module)' => [
