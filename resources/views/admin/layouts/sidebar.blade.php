@@ -289,12 +289,33 @@
           </a>
       </li>
       @endcan
-      @can('admin.insurance.view')
+            @canany(['admin.insurance.view', 'admin.room_types.view', 'admin.gst_rates.view'])
       <li class="menu-label">SETTINGS</li>
+      @endcanany
+
+      @can('admin.insurance.view')
       <li class="{{ request()->routeIs('admin.insurance.*') ? 'mm-active' : '' }}">
         <a href="{{ route('admin.insurance.index') }}">
           <div class="parent-icon"><i class="material-icons-outlined">verified_user</i></div>
           <div class="menu-title">Insurance Options</div>
+        </a>
+      </li>
+      @endcan
+
+      @can('admin.room_types.view')
+      <li class="{{ request()->routeIs('admin.room-types.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.room-types.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">bed</i></div>
+          <div class="menu-title">Room types</div>
+        </a>
+      </li>
+      @endcan
+
+      @can('admin.gst_rates.view')
+      <li class="{{ request()->routeIs('admin.gst-rates.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.gst-rates.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">receipt_long</i></div>
+          <div class="menu-title">GST rates</div>
         </a>
       </li>
       @endcan
