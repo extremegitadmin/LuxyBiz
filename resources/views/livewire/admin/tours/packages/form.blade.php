@@ -118,6 +118,97 @@
                     </div>
                 </div>
 
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Seasonal Pricing</h5>
+
+        <button type="button" wire:click="addSeason"
+                class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add Season
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-info">
+            Add date ranges and their respective prices.
+            Travel dates without a matching season will be unavailable.
+        </div>
+
+        @foreach($seasons as $index => $season)
+            <div class="border rounded p-3 mb-3"
+                 wire:key="package-season-{{ $index }}">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">Season {{ $index + 1 }}</h6>
+
+                    <button type="button"
+                            wire:click="removeSeason({{ $index }})"
+                            class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Season Name</label>
+                        <input type="text"
+                               wire:model="seasons.{{ $index }}.season_name"
+                               class="form-control"
+                               placeholder="Example: Peak Season">
+
+                        @error("seasons.$index.season_name")
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Price Per Person (INR)</label>
+                        <input type="number" step="0.01" min="0"
+                               wire:model="seasons.{{ $index }}.price"
+                               class="form-control">
+
+                        @error("seasons.$index.price")
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date"
+                               wire:model="seasons.{{ $index }}.start_date"
+                               class="form-control">
+
+                        @error("seasons.$index.start_date")
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date"
+                               wire:model="seasons.{{ $index }}.end_date"
+                               class="form-control">
+
+                        @error("seasons.$index.end_date")
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        @if(empty($seasons))
+            <div class="text-center text-muted py-4">
+                No seasons added yet. Click "Add Season" to begin.
+            </div>
+        @endif
+
+    </div>
+</div>
+
+
                 <div class="card mb-4">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Package Itinerary</h5>
