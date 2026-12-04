@@ -76,6 +76,15 @@
       </li>
       @endcan
 
+      {{-- Customize package --}}
+      @can('admin.customize.view')
+        <li class="{{ request()->routeIs('admin.customize.*') ? 'mm-active' : '' }}">
+            <a href="{{ route('admin.customize.index') }}">
+                <div class="parent-icon"><i class="material-icons-outlined">tune</i></div>
+                <div class="menu-title">Customize</div>
+            </a>
+        </li>
+      @endcan
 
       @can('admin.objectives.view')
       <li class="{{ request()->routeIs('admin.objectives.*') ? 'mm-active' : '' }}">
