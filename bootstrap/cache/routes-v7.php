@@ -32,7 +32,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::u7Ex5st8P0NTHGQp',
+            '_route' => 'generated::NhWe0HSINalyHiKf',
           ),
           1 => NULL,
           2 => 
@@ -52,7 +52,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::VsXVYKVJLfrsTiC2',
+            '_route' => 'generated::bCPuHwCcwdbqlKWN',
           ),
           1 => NULL,
           2 => 
@@ -91,7 +91,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::fe8jYLHkb1Ya5qXX',
+            '_route' => 'generated::2nRORPHR8ZHkQc6j',
           ),
           1 => NULL,
           2 => 
@@ -879,6 +879,82 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/admin/package-categories' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.index',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/admin/package-categories/create' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.create',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/admin/package-options' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-options.index',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/admin/cms/pages' => 
       array (
         0 => 
@@ -1444,7 +1520,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/livewire/preview\\-file/([^/]++)(*:39)|/admin/(?|r(?|eset\\-password/([^/]++)(*:83)|o(?|les/([^/]++)(?|/edit(*:114)|(*:122))|om\\-types/([0-9]+)(?|(*:152))))|users/([^/]++)(?|/(?|edit(*:188)|toggle(*:202))|(*:211))|insurance/([0-9]+)(?|(*:241))|c(?|ustom(?|ize/(?|([0-9]+)/duplicate(*:287)|([0-9]+)/edit(*:308)|([0-9]+)(*:324)|([0-9]+)/toggle(*:347)|([0-9]+)(*:363))|ers/([0-9]+)(*:384))|ancellations/(?|([0-9]+)(*:417)|([0-9]+)/override(?|(*:445))|([0-9]+)/approve(*:470)|([0-9]+)/reject(*:493)|([0-9]+)/resend\\-email(*:523)|([0-9]+)/mark\\-refunded(*:554)|([0-9]+)/issue\\-credit(*:584))|ms/(?|pages/([^/]++)(?|/(?|edit(*:624)|publish(*:639))|(*:648))|t(?|estimonials/([^/]++)(?|/edit(*:689)|(*:697))|rust\\-items/([^/]++)(?|/edit(*:734)|(*:742)))|menus/([^/]++)(?|/edit(*:774)|(*:782))))|bookings/(?|([0-9]+)(*:813)|([0-9]+)/edit(*:834)|([0-9]+)(*:850)|([0-9]+)/payment\\-link(*:880)|([0-9]+)/documents(*:906)|([0-9]+)/health(*:929)|([0-9]+)/travelers/([0-9]+)/health(*:971))|payments/([0-9]+)(*:997)|settings/gateway/(?|(razorpay|stripe)(*:1042)|(razorpay|stripe)/test(*:1073))|tour(?|\\-categories/([^/]++)(?|/edit(*:1119)|(*:1128))|s/([^/]++)(?|/(?|edit(*:1159)|p(?|review(*:1178)|ublish(*:1193)|ermanent\\-delete(*:1218)|ackages(?|(*:1237)|/(?|create(*:1256)|([^/]++)(?|/edit(*:1281)|(*:1290)))|(*:1301)))|duplicate(*:1321)|itinerary(?|(*:1342)|/([^/]++)(?|(*:1363)))|gallery/([^/]++)(*:1390))|(*:1400)))|objectives/([^/]++)(?|(*:1433))|d(?|eparture(?|s/([^/]++)(?|(*:1471)|/toggle(*:1487))|\\-operations/([^/]++)(?|(*:1521)|/(?|manifest(*:1542)|toggle\\-sales(*:1564))))|ocuments/(?|([0-9]+)(*:1596)|([0-9]+)/view(*:1618)|([0-9]+)/download(*:1644)))|media/([^/]++)(?|/(?|where\\-used(*:1687)|replace(*:1703)|alt\\-text(*:1721))|(*:1731))|assisted/(?|([0-9]+)/payment(*:1769)|([0-9]+)/hosted(*:1793)|([0-9]+)/send\\-link(*:1821)|([0-9]+)/links/([0-9]+)/resend(*:1860)|([0-9]+)/links/([0-9]+)/cancel(*:1899))|gst\\-rates/([0-9]+)(?|(*:1931)))|/webhooks/payments/(razorpay|stripe)(*:1978)|/pay/([^/]++)(?|(*:2003))|/storage/(.*)(?|(*:2029)))/?$}sDu',
+      0 => '{^(?|/livewire/preview\\-file/([^/]++)(*:39)|/admin/(?|r(?|eset\\-password/([^/]++)(*:83)|o(?|les/([^/]++)(?|/edit(*:114)|(*:122))|om\\-types/([0-9]+)(?|(*:152))))|users/([^/]++)(?|/(?|edit(*:188)|toggle(*:202))|(*:211))|insurance/([0-9]+)(?|(*:241))|c(?|ustom(?|ize/(?|([0-9]+)/duplicate(*:287)|([0-9]+)/edit(*:308)|([0-9]+)(*:324)|([0-9]+)/toggle(*:347)|([0-9]+)(*:363))|ers/([0-9]+)(*:384))|ancellations/(?|([0-9]+)(*:417)|([0-9]+)/override(?|(*:445))|([0-9]+)/approve(*:470)|([0-9]+)/reject(*:493)|([0-9]+)/resend\\-email(*:523)|([0-9]+)/mark\\-refunded(*:554)|([0-9]+)/issue\\-credit(*:584))|ms/(?|pages/([^/]++)(?|/(?|edit(*:624)|publish(*:639))|(*:648))|t(?|estimonials/([^/]++)(?|/edit(*:689)|(*:697))|rust\\-items/([^/]++)(?|/edit(*:734)|(*:742)))|menus/([^/]++)(?|/edit(*:774)|(*:782))))|bookings/(?|([0-9]+)(*:813)|([0-9]+)/edit(*:834)|([0-9]+)(*:850)|([0-9]+)/payment\\-link(*:880)|([0-9]+)/documents(*:906)|([0-9]+)/health(*:929)|([0-9]+)/travelers/([0-9]+)/health(*:971))|pa(?|yments/([0-9]+)(*:1000)|ckage\\-categories/([^/]++)(?|/edit(*:1043)|(*:1052)))|settings/gateway/(?|(razorpay|stripe)(*:1100)|(razorpay|stripe)/test(*:1131))|tour(?|\\-categories/([^/]++)(?|/edit(*:1177)|(*:1186))|s/([^/]++)(?|/(?|edit(*:1217)|p(?|review(*:1236)|ublish(*:1251)|ermanent\\-delete(*:1276)|ackage(?|s(?|(*:1298)|/(?|create(*:1317)|([^/]++)(?|/edit(*:1342)|(*:1351)))|(*:1362))|\\-options(?|(*:1384)|/(?|create(*:1403)|([^/]++)(?|/edit(*:1428)|(*:1437)))|(*:1448))))|duplicate(*:1469)|itinerary(?|(*:1490)|/([^/]++)(?|(*:1511)))|gallery/([^/]++)(*:1538))|(*:1548)))|objectives/([^/]++)(?|(*:1581))|d(?|eparture(?|s/([^/]++)(?|(*:1619)|/toggle(*:1635))|\\-operations/([^/]++)(?|(*:1669)|/(?|manifest(*:1690)|toggle\\-sales(*:1712))))|ocuments/(?|([0-9]+)(*:1744)|([0-9]+)/view(*:1766)|([0-9]+)/download(*:1792)))|media/([^/]++)(?|/(?|where\\-used(*:1835)|replace(*:1851)|alt\\-text(*:1869))|(*:1879))|assisted/(?|([0-9]+)/payment(*:1917)|([0-9]+)/hosted(*:1941)|([0-9]+)/send\\-link(*:1969)|([0-9]+)/links/([0-9]+)/resend(*:2008)|([0-9]+)/links/([0-9]+)/cancel(*:2047))|gst\\-rates/([0-9]+)(?|(*:2079)))|/webhooks/payments/(razorpay|stripe)(*:2126)|/pay/([^/]++)(?|(*:2151))|/storage/(.*)(?|(*:2177)))/?$}sDu',
     ),
     3 => 
     array (
@@ -2454,7 +2530,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      997 => 
+      1000 => 
       array (
         0 => 
         array (
@@ -2477,7 +2553,72 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1042 => 
+      1043 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.edit',
+          ),
+          1 => 
+          array (
+            0 => 'package_category',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1052 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.update',
+          ),
+          1 => 
+          array (
+            0 => 'package_category',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+            'PATCH' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.package-categories.destroy',
+          ),
+          1 => 
+          array (
+            0 => 'package_category',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1100 => 
       array (
         0 => 
         array (
@@ -2499,7 +2640,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1073 => 
+      1131 => 
       array (
         0 => 
         array (
@@ -2521,7 +2662,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1119 => 
+      1177 => 
       array (
         0 => 
         array (
@@ -2544,7 +2685,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1128 => 
+      1186 => 
       array (
         0 => 
         array (
@@ -2585,7 +2726,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1159 => 
+      1217 => 
       array (
         0 => 
         array (
@@ -2608,7 +2749,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1178 => 
+      1236 => 
       array (
         0 => 
         array (
@@ -2631,7 +2772,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1193 => 
+      1251 => 
       array (
         0 => 
         array (
@@ -2653,7 +2794,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1218 => 
+      1276 => 
       array (
         0 => 
         array (
@@ -2675,7 +2816,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1237 => 
+      1298 => 
       array (
         0 => 
         array (
@@ -2698,7 +2839,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1256 => 
+      1317 => 
       array (
         0 => 
         array (
@@ -2721,7 +2862,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1281 => 
+      1342 => 
       array (
         0 => 
         array (
@@ -2745,7 +2886,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1290 => 
+      1351 => 
       array (
         0 => 
         array (
@@ -2788,7 +2929,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1301 => 
+      1362 => 
       array (
         0 => 
         array (
@@ -2810,7 +2951,142 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1321 => 
+      1384 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.index',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1403 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.create',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1428 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.edit',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+            1 => 'option',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1437 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.update',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+            1 => 'option',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.destroy',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+            1 => 'option',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1448 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.tours.package-options.store',
+          ),
+          1 => 
+          array (
+            0 => 'tour',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1469 => 
       array (
         0 => 
         array (
@@ -2832,7 +3108,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1342 => 
+      1490 => 
       array (
         0 => 
         array (
@@ -2874,7 +3150,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1363 => 
+      1511 => 
       array (
         0 => 
         array (
@@ -2917,7 +3193,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1390 => 
+      1538 => 
       array (
         0 => 
         array (
@@ -2940,7 +3216,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1400 => 
+      1548 => 
       array (
         0 => 
         array (
@@ -2982,7 +3258,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1433 => 
+      1581 => 
       array (
         0 => 
         array (
@@ -3024,7 +3300,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1471 => 
+      1619 => 
       array (
         0 => 
         array (
@@ -3086,7 +3362,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1487 => 
+      1635 => 
       array (
         0 => 
         array (
@@ -3108,7 +3384,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1521 => 
+      1669 => 
       array (
         0 => 
         array (
@@ -3131,7 +3407,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1542 => 
+      1690 => 
       array (
         0 => 
         array (
@@ -3154,7 +3430,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1564 => 
+      1712 => 
       array (
         0 => 
         array (
@@ -3176,7 +3452,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1596 => 
+      1744 => 
       array (
         0 => 
         array (
@@ -3198,7 +3474,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1618 => 
+      1766 => 
       array (
         0 => 
         array (
@@ -3221,7 +3497,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1644 => 
+      1792 => 
       array (
         0 => 
         array (
@@ -3244,7 +3520,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1687 => 
+      1835 => 
       array (
         0 => 
         array (
@@ -3267,7 +3543,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1703 => 
+      1851 => 
       array (
         0 => 
         array (
@@ -3289,7 +3565,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1721 => 
+      1869 => 
       array (
         0 => 
         array (
@@ -3311,7 +3587,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1731 => 
+      1879 => 
       array (
         0 => 
         array (
@@ -3353,7 +3629,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1769 => 
+      1917 => 
       array (
         0 => 
         array (
@@ -3376,7 +3652,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1793 => 
+      1941 => 
       array (
         0 => 
         array (
@@ -3398,7 +3674,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1821 => 
+      1969 => 
       array (
         0 => 
         array (
@@ -3420,7 +3696,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1860 => 
+      2008 => 
       array (
         0 => 
         array (
@@ -3443,7 +3719,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1899 => 
+      2047 => 
       array (
         0 => 
         array (
@@ -3466,7 +3742,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1931 => 
+      2079 => 
       array (
         0 => 
         array (
@@ -3507,7 +3783,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1978 => 
+      2126 => 
       array (
         0 => 
         array (
@@ -3529,7 +3805,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2003 => 
+      2151 => 
       array (
         0 => 
         array (
@@ -3571,7 +3847,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2029 => 
+      2177 => 
       array (
         0 => 
         array (
@@ -3659,7 +3935,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::u7Ex5st8P0NTHGQp' => 
+    'generated::NhWe0HSINalyHiKf' => 
     array (
       'methods' => 
       array (
@@ -3671,7 +3947,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
-        'as' => 'generated::u7Ex5st8P0NTHGQp',
+        'as' => 'generated::NhWe0HSINalyHiKf',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3687,7 +3963,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::VsXVYKVJLfrsTiC2' => 
+    'generated::bCPuHwCcwdbqlKWN' => 
     array (
       'methods' => 
       array (
@@ -3699,7 +3975,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
-        'as' => 'generated::VsXVYKVJLfrsTiC2',
+        'as' => 'generated::bCPuHwCcwdbqlKWN',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3770,7 +4046,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::fe8jYLHkb1Ya5qXX' => 
+    'generated::2nRORPHR8ZHkQc6j' => 
     array (
       'methods' => 
       array (
@@ -3798,8 +4074,8 @@ app('router')->setCompiledRoutes(
                     return response(\\Illuminate\\Support\\Facades\\View::file(\'C:\\\\wamp64\\\\www\\\\laravel\\\\luxybiz\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Configuration\'.\'/../resources/health-up.blade.php\', [
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
-                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"0000000000000c710000000000000000";}}',
-        'as' => 'generated::fe8jYLHkb1Ya5qXX',
+                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"0000000000000c8b0000000000000000";}}',
+        'as' => 'generated::2nRORPHR8ZHkQc6j',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7728,6 +8004,482 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'admin.package-categories.index' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/package-categories',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.index',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@index',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@index',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-categories.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/package-categories/create',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.create',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@create',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@create',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-categories.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'admin/package-categories',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.store',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@store',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@store',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-categories.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/package-categories/{package_category}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.edit',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@edit',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@edit',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-categories.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+        1 => 'PATCH',
+      ),
+      'uri' => 'admin/package-categories/{package_category}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.update',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@update',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@update',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-categories.destroy' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'admin/package-categories/{package_category}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'as' => 'admin.package-categories.destroy',
+        'uses' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@destroy',
+        'controller' => 'App\\Http\\Controllers\\Admin\\PackageCategoryController@destroy',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.package-options.index' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/package-options',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@overview',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@overview',
+        'as' => 'admin.package-options.index',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.index' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@index',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@index',
+        'as' => 'admin.tours.package-options.index',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options/create',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@create',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@create',
+        'as' => 'admin.tours.package-options.create',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@store',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@store',
+        'as' => 'admin.tours.package-options.store',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options/{option}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@edit',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@edit',
+        'as' => 'admin.tours.package-options.edit',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options/{option}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@update',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@update',
+        'as' => 'admin.tours.package-options.update',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.tours.package-options.destroy' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'admin/tours/{tour}/package-options/{option}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@destroy',
+        'controller' => 'App\\Http\\Controllers\\Admin\\TourPackageOptionController@destroy',
+        'as' => 'admin.tours.package-options.destroy',
+        'namespace' => NULL,
+        'prefix' => 'admin/tours/{tour}/package-options',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'admin.cms.pages.index' => 
     array (
       'methods' => 
@@ -10286,7 +11038,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000c740000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000c8e0000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
@@ -10319,7 +11071,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000d150000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000d3c0000000000000000";}}',
         'as' => 'storage.local.upload',
       ),
       'fallback' => false,

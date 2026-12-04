@@ -31,47 +31,7 @@
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    @endif
-
-    @can('admin.insurance.create')
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body p-4">                    
-                    {{-- <form method="GET" class="row g-3 align-items-end">
-                        @csrf
-                        <div class="col-12 col-lg-3">
-                            <label class="form-label small fw-semibold" for="q">Search Package</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                                <input id="q" name="q" class="form-control" value="{{ request('q') }}" placeholder="Package name or description">
-                            </div>
-                        </div>                            
-                        <div class="col-6 col-lg-3">
-                            <label class="form-label small fw-semibold" for="status">Category</label>
-                            <select id="category" name="category" class="form-select">
-                                <option value="">All categories</option>
-                                @foreach ($categories as $c)<option value="{{ $c }}" @selected(request('category') === $c)>{{ $c }}</option>@endforeach
-                            </select>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <label class="form-label small fw-semibold" for="tour_category_id">Status</label>
-                            <select id="status" name="status" class="form-select">
-                                <option value="">All</option>
-                                <option value="active" @selected(request('status') === 'active')>Visible</option>
-                                <option value="inactive" @selected(request('status') === 'inactive')>Hidden</option>
-                            </select>
-                        </div>                
-                        <div class="col-12 col-lg-2 d-flex gap-2">
-                            <button class="btn btn-primary">Filter</button>
-                            <a href="{{ route('admin.customize.index') }}" class="btn btn-outline-secondary">Reset</a>
-                        </div>
-                    </form> --}}
-                </div>
-            </div>
-        </div>
-    </div>
-    @endcan
+    @endif   
 
     <div class="row">
         <div class="col-12">
@@ -93,8 +53,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($packages as $p)
                                 <?php $n=1; ?>
+                                @foreach ($packages as $p)                                
                                 <tr>
                                     <td>
                                         {{$n}}
@@ -132,9 +92,9 @@
                                             </form>
                                         @endcan
                                     </td>
-                                </tr>
-                                <?php $n++; ?>
-                                @endforeach
+                                </tr>      
+                                <?php $n++; ?>                          
+                                @endforeach                                
                             </tbody>
                         </table>
                     </div>
