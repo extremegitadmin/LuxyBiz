@@ -184,6 +184,13 @@ return [
             'admin.gst_rates.delete' => 'Delete GST rates',
         ],
 
+        'Customize' => [
+            'admin.customize.view' => 'View customize packages',
+            'admin.customize.create' => 'Add and duplicate customize packages',
+            'admin.customize.edit' => 'Edit packages and places (and show / hide them)',
+            'admin.customize.delete' => 'Delete customize packages',
+        ],
+
 
         // 'Products (sample module)' => [
         //     'products.view' => 'View products',

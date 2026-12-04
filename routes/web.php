@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\DepartureController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\TourCategoryController;
 use App\Http\Controllers\Admin\DepartureOperationsController;
+use App\Http\Controllers\Admin\CustomizePackageController;
 
 // Redirect home to admin dashboard
 //Route::redirect('/', '/admin/dashboard');
@@ -85,6 +86,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Fulfillment
         Route::get('fulfillment', [FulfillmentController::class, 'index'])->name('fulfillment.index');
         Route::get('fulfillment/manifest', [FulfillmentController::class, 'manifest'])->name('fulfillment.manifest');
+
+        //Customize
+        Route::get('customize', [CustomizePackageController::class, 'index'])->middleware('permission:admin.customize.view')->name('customize.index');
+        Route::get('customize/create', [CustomizePackageController::class, 'create'])->middleware('permission:admin.customize.create')->name('customize.create');
+        Route::post('customize', [CustomizePackageController::class, 'store'])->middleware('permission:admin.customize.create')->name('customize.store');
+        Route::post('customize/{package}/duplicate', [CustomizePackageController::class, 'duplicate'])->middleware('permission:admin.customize.create')->name('customize.duplicate')->whereNumber('package');
+        Route::get('customize/{package}/edit', [CustomizePackageController::class, 'edit'])->middleware('permission:admin.customize.edit')->name('customize.edit')->whereNumber('package');
+        Route::put('customize/{package}', [CustomizePackageController::class, 'update'])->middleware('permission:admin.customize.edit')->name('customize.update')->whereNumber('package');
+        Route::patch('customize/{package}/toggle', [CustomizePackageController::class, 'toggle'])->middleware('permission:admin.customize.edit')->name('customize.toggle')->whereNumber('package');
+        Route::delete('customize/{package}', [CustomizePackageController::class, 'destroy'])->middleware('permission:admin.customize.delete')->name('customize.destroy')->whereNumber('package');
     });
 });
 
