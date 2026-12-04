@@ -64,7 +64,10 @@ class Tour extends Model
     {
         return $query->where('status', 'published');
     }
-    
+    public function packageOptions()
+    {
+        return $this->hasMany(TourPackageOption::class);
+    }
 
     /**
      * Convert a newline-separated database field into a clean list.

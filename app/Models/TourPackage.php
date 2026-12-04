@@ -38,4 +38,11 @@ class TourPackage extends Model
         return $this->hasMany(TourPackageDay::class)
             ->orderBy('day_number');
     }
+
+    
+    public function seasons(): HasMany
+    {
+        return $this->hasMany(TourPackageSeason::class)
+            ->orderBy('start_date');
+    }
 }

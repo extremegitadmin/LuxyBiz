@@ -47,6 +47,24 @@
       </li>
       @endcan
 
+      <li>
+        <a href="{{ route('admin.package-categories.index') }}">
+            <div class="parent-icon">
+                <i class="material-icons-outlined">category</i>
+            </div>
+            <div class="menu-title">Package Categories</div>
+        </a>
+    </li>
+
+<li class="{{ request()->routeIs('admin.package-options.*') ? 'mm-active' : '' }}">
+    <a href="{{ route('admin.package-options.index') }}">
+        <div class="parent-icon">
+            <i class="material-icons-outlined">inventory_2</i>
+        </div>
+        <div class="menu-title">Package Options</div>
+    </a>
+</li>
+
       @can('admin.tours.view')
       <li class="{{ request()->routeIs('admin.tours.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.tours.index') }}">
