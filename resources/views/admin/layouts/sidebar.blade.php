@@ -65,6 +65,17 @@
     </a>
 </li>
 
+      <li class="{{ request()->routeIs('admin.wellness-durations.*') ? 'mm-active' : '' }}">
+          <a href="{{ route('admin.wellness-durations.index') }}">
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">schedule</i>
+              </div>
+              <div class="menu-title">Wellness Durations</div>
+          </a>
+      </li>
+
+
+     
       @can('admin.tours.view')
       <li class="{{ request()->routeIs('admin.tours.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.tours.index') }}">

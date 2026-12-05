@@ -34,6 +34,7 @@ class TourRequest extends FormRequest
             ],
 
             'tour_category_id' => ['nullable', 'integer', 'exists:tour_categories,id'],
+            'package_type' => ['required', Rule::in(Tour::PACKAGE_TYPES)],
             'objective_id' => ['nullable', 'integer', 'exists:objectives,id'],
             'status' => ['required', Rule::in(Tour::STATUSES)],
             'destination' => ['nullable', 'string', 'max:191'],
@@ -43,6 +44,8 @@ class TourRequest extends FormRequest
             'short_description' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string'],
             'highlights' => ['nullable', 'string'],
+            'inclusions' => ['nullable', 'string'],
+            'exclusions' => ['nullable', 'string'],
             // Itinerary
             // 'days' => ['sometimes', 'array'],
             // 'days.*.title' => ['required', 'string', 'max:160'],
