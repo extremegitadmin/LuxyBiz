@@ -32,7 +32,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::NhWe0HSINalyHiKf',
+            '_route' => 'generated::yyPSQBH4DWKtysKR',
           ),
           1 => NULL,
           2 => 
@@ -52,7 +52,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::bCPuHwCcwdbqlKWN',
+            '_route' => 'generated::jtsFy12j8EoK1e3f',
           ),
           1 => NULL,
           2 => 
@@ -91,7 +91,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::2nRORPHR8ZHkQc6j',
+            '_route' => 'generated::9uN4Lqvz8NWTVh4C',
           ),
           1 => NULL,
           2 => 
@@ -3935,7 +3935,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::NhWe0HSINalyHiKf' => 
+    'generated::yyPSQBH4DWKtysKR' => 
     array (
       'methods' => 
       array (
@@ -3947,7 +3947,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
-        'as' => 'generated::NhWe0HSINalyHiKf',
+        'as' => 'generated::yyPSQBH4DWKtysKR',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3963,7 +3963,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::bCPuHwCcwdbqlKWN' => 
+    'generated::jtsFy12j8EoK1e3f' => 
     array (
       'methods' => 
       array (
@@ -3975,7 +3975,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
-        'as' => 'generated::bCPuHwCcwdbqlKWN',
+        'as' => 'generated::jtsFy12j8EoK1e3f',
       ),
       'fallback' => false,
       'defaults' => 
@@ -4046,7 +4046,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::2nRORPHR8ZHkQc6j' => 
+    'generated::9uN4Lqvz8NWTVh4C' => 
     array (
       'methods' => 
       array (
@@ -4074,8 +4074,8 @@ app('router')->setCompiledRoutes(
                     return response(\\Illuminate\\Support\\Facades\\View::file(\'C:\\\\wamp64\\\\www\\\\laravel\\\\luxybiz\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Configuration\'.\'/../resources/health-up.blade.php\', [
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
-                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"0000000000000c8b0000000000000000";}}',
-        'as' => 'generated::2nRORPHR8ZHkQc6j',
+                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"0000000000000c8c0000000000000000";}}',
+        'as' => 'generated::9uN4Lqvz8NWTVh4C',
       ),
       'fallback' => false,
       'defaults' => 
@@ -11038,7 +11038,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000c8e0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000c8f0000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
@@ -11071,7 +11071,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000d3c0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"0000000000000d3d0000000000000000";}}',
         'as' => 'storage.local.upload',
       ),
       'fallback' => false,
