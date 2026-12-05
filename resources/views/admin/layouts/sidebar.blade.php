@@ -50,7 +50,7 @@
       <li>
         <a href="{{ route('admin.package-categories.index') }}">
             <div class="parent-icon">
-                <i class="material-icons-outlined">category</i>
+                <i class="material-icons-outlined">widgets</i>
             </div>
             <div class="menu-title">Package Categories</div>
         </a>
@@ -59,7 +59,7 @@
 <li class="{{ request()->routeIs('admin.package-options.*') ? 'mm-active' : '' }}">
     <a href="{{ route('admin.package-options.index') }}">
         <div class="parent-icon">
-            <i class="material-icons-outlined">inventory_2</i>
+            <i class="material-icons-outlined">view_agenda</i>
         </div>
         <div class="menu-title">Package Options</div>
     </a>
