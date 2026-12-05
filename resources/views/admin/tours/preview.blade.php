@@ -16,6 +16,31 @@
     .tour-preview .preview-day + .preview-day { margin-top:12px; }
     .tour-preview .preview-price { background:#f7f9fc; border:1px solid #e8edf2; border-radius:13px; padding:20px; position:sticky; top:20px; }
     .tour-preview .preview-gallery img { width:100%; height:135px; object-fit:cover; border-radius:9px; }
+    .tour-preview .preview-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.tour-preview .preview-fact {
+    background: #f7f9fc;
+    border: 1px solid #e8edf2;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.tour-preview .preview-fact-label {
+    color: #718096;
+    font-size: .78rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.tour-preview .preview-fact-value {
+    color: #26364b;
+    font-weight: 600;
+    margin-bottom: 0;
+}
 </style>
 @endpush
 
@@ -53,6 +78,46 @@
                     <div class="text-secondary" style="white-space:pre-wrap">{{ $tour->description }}</div>
                 </section>
             @endif
+
+
+@php
+    $travelInformation = [
+        'Duration' => $tour->duration_days,
+        'Starts and Ends' => $tour->starts_ends,
+        'Best Months' => $tour->best_months,
+        'Pace' => $tour->pace,
+        'Where You Stay' => $tour->accommodation,
+        'Travelling As' => $tour->travelling_as,
+    ];
+
+    $travelInformation = array_filter(
+        $travelInformation,
+        fn ($value) => filled($value)
+    );
+@endphp
+
+@if (count($travelInformation))
+    <section class="preview-section">
+        <h2 class="h5 fw-bold mb-3">Tour Information</h2>
+
+        <div class="preview-facts">
+            @foreach ($travelInformation as $label => $value)
+                <div class="preview-fact">
+                    <div class="preview-fact-label">
+                        {{ $label }}
+                    </div>
+
+                    <p class="preview-fact-value">
+                        {{ $value }}
+                    </p>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
+
+
 
             @if ($tour->lines('highlights'))
                 <section class="preview-section">

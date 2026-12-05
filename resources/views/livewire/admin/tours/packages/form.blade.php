@@ -1,316 +1,87 @@
-
-<div>
-    <div class="page-content">
-        <div class="container-fluid">
-
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h4>{{ $package ? 'Edit Package' : 'Add Package' }}</h4>
-                    <p class="text-muted mb-0">
-                        Tour: {{ $tour->title }}
-                    </p>
-                </div>
-
-                <a href="{{ route('admin.tours.packages.index', $tour->id) }}"
-                   class="btn btn-outline-secondary">
-                    Back to Packages
-                </a>
-            </div>
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <strong>Please correct the following errors:</strong>
-                    <ul class="mb-0 mt-2">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form wire:submit="save">
-
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="mb-0">Package Information</h5>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Package Name <span class="text-danger">*</span></label>
-
-                                <select wire:model="name" class="form-select">
-                                    <option value="Silver">Silver</option>
-                                    <option value="Gold">Gold</option>
-                                    <option value="Platinum">Platinum</option>
-                                </select>
-
-                                @error('name')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">
-                                    Price Per Person ({{ $tour->currency ?? 'USD' }})
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input type="number" step="0.01" min="0"
-                                       wire:model="price" class="form-control">
-
-                                @error('price')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 mb-3">
-                                <label class="form-label">Package Description</label>
-                                <textarea wire:model="description"
-                                          class="form-control" rows="3"></textarea>
-                                @error('description')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Inclusions</label>
-                                <textarea wire:model="inclusions"
-                                          class="form-control" rows="5"
-                                          placeholder="Enter one inclusion per line"></textarea>
-                                @error('inclusions')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Exclusions</label>
-                                <textarea wire:model="exclusions"
-                                          class="form-control" rows="5"
-                                          placeholder="Enter one exclusion per line"></textarea>
-                                @error('exclusions')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Display Order</label>
-                                <input type="number" min="0"
-                                       wire:model="sort_order" class="form-control">
-                                @error('sort_order')
-                                    <small class="text-danger">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6 mb-3 d-flex align-items-center">
-                                <div class="form-check mt-4">
-                                    <input type="checkbox" wire:model="is_active"
-                                           class="form-check-input" id="is_active">
-                                    <label class="form-check-label" for="is_active">
-                                        Active Package
-                                    </label>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Seasonal Pricing</h5>
-
-        <button type="button" wire:click="addSeason"
-                class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-circle me-1"></i> Add Season
-        </button>
-    </div>
-
-    <div class="card-body">
-
-        <div class="alert alert-info">
-            Add date ranges and their respective prices.
-            Travel dates without a matching season will be unavailable.
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">{{ $package ? 'Edit Package' : 'Add Package' }}</h4>
+            <div class="text-muted">Tour: {{ $tour->title }}</div>
         </div>
-
-        @foreach($seasons as $index => $season)
-            <div class="border rounded p-3 mb-3"
-                 wire:key="package-season-{{ $index }}">
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="mb-0">Season {{ $index + 1 }}</h6>
-
-                    <button type="button"
-                            wire:click="removeSeason({{ $index }})"
-                            class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-trash"></i> Remove
-                    </button>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Season Name</label>
-                        <input type="text"
-                               wire:model="seasons.{{ $index }}.season_name"
-                               class="form-control"
-                               placeholder="Example: Peak Season">
-
-                        @error("seasons.$index.season_name")
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Price Per Person (INR)</label>
-                        <input type="number" step="0.01" min="0"
-                               wire:model="seasons.{{ $index }}.price"
-                               class="form-control">
-
-                        @error("seasons.$index.price")
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Start Date</label>
-                        <input type="date"
-                               wire:model="seasons.{{ $index }}.start_date"
-                               class="form-control">
-
-                        @error("seasons.$index.start_date")
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">End Date</label>
-                        <input type="date"
-                               wire:model="seasons.{{ $index }}.end_date"
-                               class="form-control">
-
-                        @error("seasons.$index.end_date")
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
-                </div>
-            </div>
-        @endforeach
-
-        @if(empty($seasons))
-            <div class="text-center text-muted py-4">
-                No seasons added yet. Click "Add Season" to begin.
-            </div>
-        @endif
-
+        <a href="{{ route('admin.tours.packages.index', $tour->id) }}" class="btn btn-outline-secondary">Back to Packages</a>
     </div>
-</div>
 
+    @if (session()->has('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+    @error('days') <div class="alert alert-danger">{{ $message }}</div> @enderror
 
-                <div class="card mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Package Itinerary</h5>
-
-                        <button type="button" wire:click="addDay"
-                                class="btn btn-sm btn-primary">
-                            <i class="bi bi-plus-circle me-1"></i> Add Day
-                        </button>
-                    </div>
-
-                    <div class="card-body">
-
-                        @forelse($days as $index => $day)
-                            <div class="border rounded p-3 mb-3"
-                                 wire:key="package-day-{{ $index }}">
-
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h6 class="mb-0">Day {{ $index + 1 }}</h6>
-
-                                    <button type="button"
-                                            wire:click="removeDay({{ $index }})"
-                                            class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Remove Day
-                                    </button>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Day Number</label>
-                                        <input type="number" min="1"
-                                               wire:model="days.{{ $index }}.day_number"
-                                               class="form-control">
-                                        @error("days.$index.day_number")
-                                            <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                    </div>
-
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Day Title <span class="text-danger">*</span></label>
-                                        <input type="text"
-                                               wire:model="days.{{ $index }}.title"
-                                               class="form-control">
-                                        @error("days.$index.title")
-                                            <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                    </div>
-
-                                    <div class="col-12 mb-3">
-                                        <label class="form-label">Description</label>
-                                        <textarea wire:model="days.{{ $index }}.description"
-                                                  class="form-control" rows="3"></textarea>
-                                    </div>
-
-                                    <div class="col-12 mb-3">
-                                        <label class="form-label">Activities</label>
-                                        <textarea wire:model="days.{{ $index }}.activities"
-                                                  class="form-control" rows="2"></textarea>
-                                    </div>
-
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Meals</label>
-                                        <input type="text"
-                                               wire:model="days.{{ $index }}.meals"
-                                               class="form-control">
-                                    </div>
-
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Stay</label>
-                                        <input type="text"
-                                               wire:model="days.{{ $index }}.stay"
-                                               class="form-control">
-                                    </div>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="text-center text-muted py-4">
-                                No itinerary days added yet. Click "Add Day" to begin.
-                            </div>
-                        @endforelse
-
-                    </div>
+    <form wire:submit="save">
+        <div class="card mb-3"><div class="card-header"><strong>Package Configuration</strong></div><div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Tour Package Type</label>
+                    <div class="form-control bg-light">{{ ['travel' => 'Travel Package', 'wellness' => 'Wellness Package', 'combined' => 'Combined Travel + Wellness'][$tour->package_type ?? 'travel'] }}</div>
+                    <input type="hidden" wire:model="package_type">
                 </div>
-
-                <div class="d-flex gap-2 mb-4">
-                    <button type="submit" class="btn btn-success"
-                            wire:loading.attr="disabled">
-                        <span wire:loading.remove>
-                            {{ $package ? 'Update Package' : 'Save Package' }}
-                        </span>
-                        <span wire:loading>
-                            Saving...
-                        </span>
-                    </button>
-
-                    <a href="{{ route('admin.tours.packages.index', $tour->id) }}"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
+                @if(in_array($package_type, ['travel','combined']))
+                <div class="col-md-4"><label class="form-label">Travel Tier *</label>
+                    <select class="form-select" wire:model="travel_tier"><option>Silver</option><option>Gold</option><option>Platinum</option></select>
+                    @error('travel_tier') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
+                @endif
+                @if(in_array($package_type, ['wellness', 'combined']))
+    <div class="col-md-4">
+        <label class="form-label">Wellness Duration *</label>
 
-            </form>
+        <select class="form-select" wire:model.live="wellness_duration_id">
+            <option value="">Select Duration</option>
 
-        </div>
+            @foreach($wellnessDurations as $duration)
+                <option value="{{ $duration->id }}">
+                    {{ $duration->duration_label }} - {{ $duration->name }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('wellness_duration_id')
+            <small class="text-danger">{{ $message }}</small>
+        @enderror
     </div>
+@endif
+                <div class="col-md-4"><label class="form-label">Price (INR) *</label><input type="number" step="0.01" min="0" class="form-control" wire:model="price">@error('price') <small class="text-danger">{{ $message }}</small> @enderror</div>
+                <div class="col-md-4"><label class="form-label">Sort Order</label><input type="number" min="0" class="form-control" wire:model="sort_order"></div>
+                <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" wire:model="is_active" id="is_active"><label class="form-check-label" for="is_active">Active / Available</label></div></div>
+                <div class="col-12"><label class="form-label">Package Description</label><textarea rows="3" class="form-control" wire:model="description"></textarea></div>
+            </div>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-header"><strong>Package Details and Inheritance</strong></div><div class="card-body">
+            <p class="text-muted">When an override is disabled, this package uses the common information saved on the Tour.</p>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" wire:model.live="override_itinerary" id="override_itinerary"><label class="form-check-label" for="override_itinerary">Use a package-specific itinerary instead of the tour itinerary</label></div>
+            @if($override_itinerary)
+                @foreach($days as $i => $day)
+                <div class="border rounded p-3 mb-3" wire:key="pkg-day-{{ $i }}">
+                    <div class="d-flex justify-content-between"><strong>Day {{ $i + 1 }}</strong><button type="button" class="btn btn-sm btn-outline-danger" wire:click="removeDay({{ $i }})">Remove</button></div>
+                    <input type="hidden" wire:model="days.{{ $i }}.day_number">
+                    <div class="row g-2 mt-1"><div class="col-md-6"><label class="form-label">Title *</label><input class="form-control" wire:model="days.{{ $i }}.title"></div><div class="col-md-6"><label class="form-label">Meals</label><input class="form-control" wire:model="days.{{ $i }}.meals"></div><div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="2" wire:model="days.{{ $i }}.description"></textarea></div><div class="col-md-6"><label class="form-label">Activities</label><textarea class="form-control" rows="2" wire:model="days.{{ $i }}.activities"></textarea></div><div class="col-md-6"><label class="form-label">Stay</label><input class="form-control" wire:model="days.{{ $i }}.stay"></div></div>
+                    @foreach(['title','description','activities','meals','stay'] as $field) @error("days.$i.$field") <small class="text-danger">{{ $message }}</small> @enderror @endforeach
+                </div>
+                @endforeach
+                <button type="button" class="btn btn-outline-primary btn-sm" wire:click="addDay">+ Add Itinerary Day</button>
+            @else <div class="alert alert-light border">This package inherits the tour's {{ $tour->days->count() }} default itinerary day(s).</div> @endif
+            <hr>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" wire:model="override_inclusions" id="override_inclusions"><label class="form-check-label" for="override_inclusions">Override tour inclusions for this package</label></div>
+            @if($override_inclusions)<label class="form-label">Package Inclusions (one per line)</label><textarea rows="4" class="form-control mb-3" wire:model="inclusions"></textarea>@else<div class="text-muted small mb-3">Inherits tour inclusions.</div>@endif
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" wire:model="override_exclusions" id="override_exclusions"><label class="form-check-label" for="override_exclusions">Override tour exclusions for this package</label></div>
+            @if($override_exclusions)<label class="form-label">Package Exclusions (one per line)</label><textarea rows="4" class="form-control" wire:model="exclusions"></textarea>@else<div class="text-muted small">Inherits tour exclusions.</div>@endif
+        </div></div>
+
+        <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>Seasonal Pricing</strong><button type="button" class="btn btn-sm btn-outline-primary" wire:click="addSeason">+ Add Season</button></div><div class="card-body">
+            <p class="text-muted small">Optional. If a booking date falls within a season, the seasonal price can be used instead of the base package price.</p>
+            @forelse($seasons as $i => $season)
+            <div class="row g-2 align-items-end mb-3" wire:key="season-{{ $i }}">
+                <div class="col-md-3"><label class="form-label">Season Name</label><input class="form-control" wire:model="seasons.{{ $i }}.season_name">@error("seasons.$i.season_name") <small class="text-danger">{{ $message }}</small> @enderror</div>
+                <div class="col-md-2"><label class="form-label">Start Date</label><input type="date" class="form-control" wire:model="seasons.{{ $i }}.start_date">@error("seasons.$i.start_date") <small class="text-danger">{{ $message }}</small> @enderror</div>
+                <div class="col-md-2"><label class="form-label">End Date</label><input type="date" class="form-control" wire:model="seasons.{{ $i }}.end_date">@error("seasons.$i.end_date") <small class="text-danger">{{ $message }}</small> @enderror</div>
+                <div class="col-md-3"><label class="form-label">Season Price (INR)</label><input type="number" step="0.01" min="0" class="form-control" wire:model="seasons.{{ $i }}.price">@error("seasons.$i.price") <small class="text-danger">{{ $message }}</small> @enderror</div>
+                <div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100" wire:click="removeSeason({{ $i }})">Remove</button></div>
+            </div>
+            @empty <div class="text-muted">No seasonal prices added. Base package price will apply.</div> @endforelse
+        </div></div>
+        <div class="d-flex gap-2"><button type="submit" class="btn btn-primary" wire:loading.attr="disabled">Save Package</button><a href="{{ route('admin.tours.packages.index', $tour->id) }}" class="btn btn-light">Cancel</a></div>
+    </form>
 </div>

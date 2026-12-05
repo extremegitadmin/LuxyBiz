@@ -196,6 +196,9 @@
                                             <i class="bi bi-sliders me-1"></i> Manage
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="{{ route('admin.tours.packages.index', $tour->id) }}">
+                                                <i class="bi bi-box-seam"></i> Package management</a>
+                                            </li>
                                             <li><a class="dropdown-item" href="{{ route('admin.tours.edit', $tour) }}#tab-basics">
                                                 <i class="bi bi-card-text"></i> Basic details</a>
                                             </li>

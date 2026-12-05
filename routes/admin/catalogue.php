@@ -9,8 +9,7 @@ use App\Http\Controllers\Admin\DepartureOperationsController;
 use App\Http\Controllers\Admin\TourPackageController;
 use App\Livewire\Admin\Tours\Packages\Index as PackageIndex;
 use App\Livewire\Admin\Tours\Packages\Form as PackageForm;
-use App\Http\Controllers\Admin\PackageCategoryController;
-use App\Http\Controllers\Admin\TourPackageOptionController;
+use App\Http\Controllers\Admin\WellnessDurationController;
 Route::prefix('admin')->name('admin.')->group(function () {
 
     // Tour categories (the existing category module is reused).
@@ -85,22 +84,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     });
 
-    // Unified Package Categories
-    Route::resource('package-categories', PackageCategoryController::class)
-        ->except(['show']);
-    Route::get('package-options', [TourPackageOptionController::class, 'overview'])
-    ->name('package-options.index');
-    // Package Options
-    Route::prefix('tours/{tour}/package-options')
-        ->name('tours.package-options.')
-        ->controller(TourPackageOptionController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{option}/edit', 'edit')->name('edit');
-            Route::put('/{option}', 'update')->name('update');
-            Route::delete('/{option}', 'destroy')->name('destroy');
-        });
-
+    
+    Route::resource('wellness-durations', WellnessDurationController::class)
+    ->except(['show']);
 });

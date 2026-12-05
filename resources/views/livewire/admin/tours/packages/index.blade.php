@@ -45,7 +45,7 @@
                                         <th width="60">#</th>
                                         <th>Package</th>
                                         <th>Price Per Person</th>
-                                        <th>Itinerary Days</th>
+                                        <th>Itinerary</th>
                                         <th>Status</th>
                                         <th width="150">Actions</th>
                                     </tr>
@@ -58,14 +58,18 @@
 
                                             <td>
                                                 <strong>{{ $package->name }}</strong>
+                                                <div class="small text-muted">{{ ucfirst($package->package_type ?? 'travel') }}
+                                                    @if($package->travel_tier) · {{ $package->travel_tier }} @endif
+                                                    @if($package->duration_label) · {{ $package->duration_label }} @endif
+                                                </div>
                                             </td>
 
                                             <td>
-                                                {{ $tour->currency ?? 'USD' }}
+                                                INR
                                                 {{ number_format($package->price, 2) }}
                                             </td>
 
-                                            <td>{{ $package->days_count }}</td>
+                                            <td>{{ $package->override_itinerary ? $package->days_count . ' custom days' : 'Tour default' }}</td>
 
                                             <td>
                                                 @if($package->is_active)
@@ -113,7 +117,7 @@
                             <h5 class="mt-3">No Packages Added</h5>
 
                             <p class="text-muted">
-                                Add Silver, Gold or Platinum packages for this tour.
+                                Add Travel, Wellness or Combined package options for this tour.
                             </p>
 
                             <a href="{{ route('admin.tours.packages.create', $tour->id) }}"

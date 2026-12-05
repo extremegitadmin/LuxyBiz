@@ -144,16 +144,6 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label" for="tour_category_id">Tour category</label>
-                            <select id="tour_category_id" name="tour_category_id" class="form-select @error('tour_category_id') is-invalid @enderror">
-                                <option value="">Select category</option>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" @selected((string) $field('tour_category_id') === (string) $category->id)>{{ $category->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('tour_category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="col-md-6">
                             <label class="form-label" for="objective_id">Objective</label>
                             <select id="objective_id" name="objective_id" class="form-select @error('objective_id') is-invalid @enderror">
                                 <option value="">Select objective</option>
@@ -165,12 +155,34 @@
                         </div>
 
                         <div class="col-md-6">
+                            <label class="form-label" for="package_type">Package type <span class="text-danger">*</span></label>
+                            <select id="package_type" name="package_type" class="form-select @error('package_type') is-invalid @enderror" required>
+                                <option value="travel" @selected($field('package_type', 'travel') === 'travel')>Travel Package</option>
+                                <option value="wellness" @selected($field('package_type', 'travel') === 'wellness')>Wellness Package</option>
+                                <option value="combined" @selected($field('package_type', 'travel') === 'combined')>Combined Travel + Wellness Package</option>
+                            </select>
+                            @error('package_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="tour_category_id">Tour category</label>
+                            <select id="tour_category_id" name="tour_category_id" class="form-select @error('tour_category_id') is-invalid @enderror">
+                                <option value="">Select category</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" @selected((string) $field('tour_category_id') === (string) $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('tour_category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>                       
+                        
+
+                        <div class="col-md-6">
                             <label class="form-label" for="destination">Destination</label>
                             <input id="destination" name="destination" class="form-control @error('destination') is-invalid @enderror"
                                    value="{{ $field('destination') }}" maxlength="191" placeholder="Example: Kerala, India">
                             @error('destination')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="col-md-6">
+                        <!-- <div class="col-md-6">
                             <label class="form-label" for="duration_days">
                                 Duration <span class="text-danger">*</span>
                             </label>
@@ -185,7 +197,69 @@
                             @error('duration_days')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                        </div>
+                        </div> -->
+
+<div class="row">
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Tour Duration *</label>
+        <input type="text"
+               name="duration_days"
+               class="form-control"
+               placeholder="6 days / 5 nights"
+               value="{{ old('duration_days', $tour->duration_days ?? '') }}"
+               required>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Starts and Ends</label>
+        <input type="text"
+               name="starts_ends"
+               class="form-control"
+               placeholder="Kochi"
+               value="{{ old('starts_ends', $tour->starts_ends ?? '') }}">
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Best Months</label>
+        <input type="text"
+               name="best_months"
+               class="form-control"
+               placeholder="September to March"
+               value="{{ old('best_months', $tour->best_months ?? '') }}">
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Pace</label>
+        <input type="text"
+               name="pace"
+               class="form-control"
+               placeholder="Slow, mostly on foot"
+               value="{{ old('pace', $tour->pace ?? '') }}">
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Where You Stay</label>
+        <input type="text"
+               name="accommodation"
+               class="form-control"
+               placeholder="Estate bungalow, hill resort"
+               value="{{ old('accommodation', $tour->accommodation ?? '') }}">
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Travelling As</label>
+        <input type="text"
+               name="travelling_as"
+               class="form-control"
+               placeholder="Private, for your party only"
+               value="{{ old('travelling_as', $tour->travelling_as ?? '') }}">
+    </div>
+
+</div>
+
+
+
 
                         <div class="col-12">
                             <label class="form-label" for="short_description">Short description</label>
