@@ -36,7 +36,7 @@
                     @method('PUT')
                     <div class="row g-3">
 
-                        <div class="col-md-6">
+                        <div class="col-md-8">
                             <label class="form-label">Category Name *</label>
                             <input type="text"
                                    name="name"
@@ -45,7 +45,7 @@
                                    required>
                         </div>
 
-                         <div class="col-md-2">
+                        <div class="col-md-2">
                             <label class="form-label">Status</label>
                             <select name="status" class="form-select">
                                 <option value="active"
@@ -68,6 +68,15 @@
                                    value="{{ old('sort_order', $category->sort_order) }}"
                                    min="0">
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+
+                            <textarea name="description"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Enter category description">{{ old('description', $category->description) }}</textarea>
+                        </div>                        
 
                         <div class="col-md-2 d-flex align-items-end">
                             <button type="submit" class="btn btn-primary w-100">

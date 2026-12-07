@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -9,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class TourCategoryController extends Controller
 {
-    // Category list and add form
+    // Category list
     public function index()
     {
         $categories = TourCategory::orderBy('sort_order')
@@ -39,7 +40,7 @@ class TourCategoryController extends Controller
             ->with('success', 'Tour category added successfully!');
     }
 
-    // Edit category page
+    // Edit category
     public function edit($id)
     {
         $category = TourCategory::findOrFail($id);
