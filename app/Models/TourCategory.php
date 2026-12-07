@@ -17,6 +17,7 @@ class TourCategory extends Model
         'slug',
         'status',
         'sort_order',
+        'description',
     ];
 
     protected function casts(): array
@@ -25,7 +26,19 @@ class TourCategory extends Model
             'sort_order' => 'integer',
         ];
     }
+    public function up(): void
+    {
+        Schema::table('tour_categories', function (Blueprint $table) {
+            $table->text('description')->nullable()->after('name');
+        });
+    }
 
+    public function down(): void
+    {
+        Schema::table('tour_categories', function (Blueprint $table) {
+            $table->dropColumn('description');
+        });
+    }
     public function tours(): HasMany
     {
         return $this->hasMany(Tour::class, 'tour_category_id');
