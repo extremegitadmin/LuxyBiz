@@ -47,7 +47,7 @@
       </li>
       @endcan
 
-      <li>
+      <!-- <li>
         <a href="{{ route('admin.package-categories.index') }}">
             <div class="parent-icon">
                 <i class="material-icons-outlined">widgets</i>
@@ -63,7 +63,7 @@
         </div>
         <div class="menu-title">Package Options</div>
     </a>
-</li>
+</li> -->
 
       <li class="{{ request()->routeIs('admin.wellness-durations.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.wellness-durations.index') }}">
