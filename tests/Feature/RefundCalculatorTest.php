@@ -101,7 +101,7 @@ class RefundCalculatorTest extends TestCase
         $this->assertSame(0.0, $this->calc($this->booking(), 0)->refund);
         $r = $this->calc($this->booking(), -2);
         $this->assertSame(0.0, $r->refund);
-        $this->assertStringContainsString('passed', $r->notes[0]);
+        $this->assertStringContainsString('already started', $r->notes[0]);
     }
 
     public function test_total_base_with_insurance_not_refundable(): void
@@ -221,11 +221,16 @@ class RefundCalculatorTest extends TestCase
         $this->assertSame(90, $r->percent);
     }
 
-    public function test_time_of_day_does_not_change_the_days(): void
+    public function test_time_of_day_counts_toward_the_notice(): void
     {
+        // Tour starts 30 Jan 09:00. Cancelled 1 Dec 23:59 = 59 days 9 hours before: still the 90% tier of the test policy (60 days not reached -> 50%).
         $b = $this->booking();
         $r = (new RefundCalculator())->calculate($b, CarbonImmutable::parse('2026-12-01 23:59:00'), $this->policy(), CarbonImmutable::parse('2027-01-30 00:01:00'));
-        $this->assertSame(60, $r->daysBefore);
+        $this->assertSame(59, $r->daysBefore);
+        $this->assertSame(50, $r->percent);
+
+        // One minute earlier than exactly 60 days before the start (30 Jan 09:00 minus 60 days = 1 Dec 09:00).
+        $r = (new RefundCalculator())->calculate($b, CarbonImmutable::parse('2026-12-01 08:59:00'), $this->policy(), CarbonImmutable::parse('2027-01-30'));
         $this->assertSame(90, $r->percent);
     }
 

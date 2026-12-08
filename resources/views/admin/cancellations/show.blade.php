@@ -131,18 +131,6 @@
                             </ul>
                         @endif
 
-                        @if (config('booking.credits_enabled'))
-                        <div class="border rounded-3 p-3 mb-3">
-                            <div class="fw-semibold mb-1">Travel credit instead of a refund</div>
-                            @if (($calc['credit'] ?? 0) > 0)
-                                {{ $money($calc['credit']) }}
-                                @if (! empty($calc['credit_valid_until']))<span class="text-secondary">, valid until {{ \Illuminate\Support\Carbon::parse($calc['credit_valid_until'])->format('d M Y') }}</span>@endif
-                            @else
-                                <span class="text-secondary">No credit, because there is no refund.</span>
-                            @endif
-                        </div>
-                        @endif
-
                         @if ($tiers)
                             <div class="small text-secondary">
                                 Rules used: {{ implode(' · ', $tiers) }}.
@@ -239,30 +227,6 @@
                                         <button type="submit" class="btn btn-success px-4">Mark refunded</button>
                                     </form>
                                 </div>
-
-                                @if (config('booking.credits_enabled'))
-                                <div class="col-lg-5">
-                                    <form method="POST" action="{{ route('admin.cancellations.credit', $r) }}"
-                                        onsubmit="return confirm('Issue travel credit instead of a refund and cancel the booking?');">
-                                        @csrf
-                                        <div class="fw-semibold mb-2">Travel credit instead</div>
-                                        @php $creditAmount = round($outstanding['amount'] * $policy->creditPercent / 100, 2); @endphp
-                                        <p class="small text-secondary">
-                                            Credit of <strong>{{ $money($creditAmount) }}</strong> ({{ $policy->creditPercent }}% of the refund), valid {{ $policy->creditMonths }} months from today.
-                                            The money stays with LuxyBiz.
-                                        </p>
-                                        @if (! $booking?->user_id)
-                                            <div class="small text-warning mb-2">This booking has no customer account, so credit cannot be issued.</div>
-                                        @elseif ($outstanding['amount'] <= 0)
-                                            <div class="small text-secondary mb-2">No refund amount, so no credit.</div>
-                                        @elseif ($outstanding['already'] > 0)
-                                            <div class="small text-secondary mb-2">A refund was already recorded, so credit is not possible.</div>
-                                        @endif
-                                        <textarea name="note" rows="2" maxlength="1000" class="form-control mb-2" placeholder="Note (optional)"></textarea>
-                                        <button type="submit" class="btn btn-outline-primary px-4" @disabled(! $booking?->user_id || $outstanding['amount'] <= 0 || $outstanding['already'] > 0)>Issue credit</button>
-                                    </form>
-                                </div>
-                                @endif
                             </div>
                         </div>
                     </div>
@@ -387,12 +351,8 @@
                             <dt class="text-secondary small fw-normal">Decided</dt>
                             <dd>{{ $r->decided_at->format('d M Y, H:i') }}@if ($r->decider) by {{ $r->decider->name }}@endif</dd>
                             @if ($r->decision_note)<dt class="text-secondary small fw-normal">{{ $r->status === 'rejected' ? 'Reason' : 'Note' }}</dt><dd>{{ $r->decision_note }}</dd>@endif
-                            @if ($r->completed_at)<dt class="text-secondary small fw-normal">{{ $r->status === 'credited' ? 'Credit issued' : 'Refund paid' }}</dt><dd>{{ $r->completed_at->format('d M Y, H:i') }}</dd>@endif
+                            @if ($r->completed_at)<dt class="text-secondary small fw-normal">Refund paid</dt><dd>{{ $r->completed_at->format('d M Y, H:i') }}</dd>@endif
                             @if ($r->completion_note)<dt class="text-secondary small fw-normal">Completion note</dt><dd>{{ $r->completion_note }}</dd>@endif
-                            @if ($credit)
-                                <dt class="text-secondary small fw-normal">Travel credit</dt>
-                                <dd>{{ $credit->code }}: {{ $credit->currency }} {{ number_format($credit->amount, 2) }}@if ($credit->expires_at), valid until {{ \Illuminate\Support\Carbon::parse($credit->expires_at)->format('d M Y') }}@endif</dd>
-                            @endif
                         </dl>
                     @else
                         <div class="text-secondary">Not decided yet.</div>

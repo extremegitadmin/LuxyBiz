@@ -185,6 +185,7 @@ class PaymentWebhookTest extends TestCase
         $this->assertSame('pi_test_1', $p->gateway_reference);
         $this->assertNotNull($p->paid_at);
         $this->assertSame('partial', $b->fresh()->payment_status);
+        $this->assertSame('pi_test_1', $b->fresh()->gateway_payment_id, 'the booking keeps the provider payment id');
     }
 
     public function test_paying_the_full_balance_marks_the_booking_paid(): void

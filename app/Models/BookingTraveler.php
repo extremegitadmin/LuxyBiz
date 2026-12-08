@@ -20,6 +20,8 @@ class BookingTraveler extends Model
     {
         return [
             'is_lead' => 'boolean',
+            'price' => 'decimal:2',
+            'cancelled_at' => 'datetime',
             'date_of_birth' => 'date',
             'passport_expiry' => 'date',
             'arrival_date' => 'date',
@@ -31,6 +33,17 @@ class BookingTraveler extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    public function scopeActive($q)
+    {
+        return $q->where('status', 'active');
+    }
+
+    /** True once this traveler was cancelled on their own (the rest of the booking continues). */
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
     }
 
     /**

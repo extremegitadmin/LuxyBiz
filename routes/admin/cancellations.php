@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingCancelController;
 use App\Http\Controllers\Admin\CancellationController;
 use App\Http\Controllers\Admin\CancellationSettingsController;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission'])->grou
         ->middleware('permission:admin.settings.cancellation.view')->name('settings.cancellation');
     Route::put('settings/cancellation', [CancellationSettingsController::class, 'update'])
         ->middleware('permission:admin.settings.cancellation.edit')->name('settings.cancellation.update');
+
+    // Staff start a cancellation from the booking page (whole booking or selected travelers)
+    Route::post('bookings/{booking}/cancel', [BookingCancelController::class, 'store'])
+        ->middleware('permission:admin.cancellations.create')->name('bookings.cancel')->whereNumber('booking');
+
+    Route::post('bookings/{booking}/single-room-settled', [BookingCancelController::class, 'settleSingleRoom'])
+        ->middleware('permission:admin.cancellations.create')->name('bookings.single_room_settled')->whereNumber('booking');
 
     Route::get('cancellations', [CancellationController::class, 'index'])
         ->middleware('permission:admin.cancellations.view')->name('cancellations.index');
@@ -32,6 +40,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission'])->grou
         ->middleware('permission:admin.cancellations.decide')->name('cancellations.resend')->whereNumber('cancellation');
     Route::post('cancellations/{cancellation}/mark-refunded', [CancellationController::class, 'markRefunded'])
         ->middleware('permission:admin.cancellations.complete')->name('cancellations.refunded')->whereNumber('cancellation');
-    Route::post('cancellations/{cancellation}/issue-credit', [CancellationController::class, 'issueCredit'])
-        ->middleware('permission:admin.cancellations.complete')->name('cancellations.credit')->whereNumber('cancellation');
 });

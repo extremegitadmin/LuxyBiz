@@ -49,14 +49,14 @@
         <div class="card rounded-4">
             <div class="card-body p-4">
                 <h5 class="mb-1 fw-semibold">Refund by days before departure</h5>
-                <p class="small text-secondary">A customer who cancels <em>at least</em> this many days before departure gets this percent back. After the departure date the refund is always 0%. The last row must be 0 days.</p>
+                <p class="small text-secondary">A customer who cancels <em>at least</em> this long before the tour starts gets this percent back. The time is counted from the exact moment of the request to the tour start. Use decimals for hours: <strong>2 = 48 hours</strong>, <strong>3 = 72 hours</strong>, <strong>30.001 = more than 30 days</strong>. Once the tour has started the refund is always 0%. The last row must be 0.</p>
 
                 <table class="table align-middle" style="max-width: 560px;" id="tiers">
                     <thead><tr><th>At least (days before departure)</th><th>Refund %</th><th></th></tr></thead>
                     <tbody>
                     @foreach ($tiers as $i => $t)
                         <tr>
-                            <td><input type="number" min="0" max="730" class="form-control" name="tiers[{{ $i }}][min_days]" value="{{ $t['min_days'] }}"></td>
+                            <td><input type="number" min="0" max="730" step="0.001" class="form-control" name="tiers[{{ $i }}][min_days]" value="{{ $t['min_days'] }}"></td>
                             <td><input type="number" min="0" max="100" class="form-control" name="tiers[{{ $i }}][percent]" value="{{ $t['percent'] }}"></td>
                             <td><button type="button" class="btn btn-sm btn-outline-danger remove-tier" title="Remove row">&times;</button></td>
                         </tr>
@@ -185,7 +185,7 @@
     }
     if (add) add.addEventListener('click', function () {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td><input type="number" min="0" max="730" class="form-control"></td>' +
+        tr.innerHTML = '<td><input type="number" min="0" max="730" step="0.001" class="form-control"></td>' +
             '<td><input type="number" min="0" max="100" class="form-control"></td>' +
             '<td><button type="button" class="btn btn-sm btn-outline-danger remove-tier" title="Remove row">&times;</button></td>';
         body.appendChild(tr);

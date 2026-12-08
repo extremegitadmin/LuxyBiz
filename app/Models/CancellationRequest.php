@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
 /** A request to cancel a booking (Day 16). See the migration for what each column is for. */
@@ -25,7 +26,9 @@ class CancellationRequest extends Model
     {
         return [
             'requested_on' => 'date',
+            'requested_at' => 'datetime',
             'calculated_refund' => 'decimal:2',
+            'single_supplement' => 'decimal:2',
             'final_refund' => 'decimal:2',
             'calculation' => 'array',
             'decided_at' => 'datetime',
@@ -46,6 +49,18 @@ class CancellationRequest extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    /** The travelers a partial request is about (empty for a whole-booking request). */
+    public function travelers(): BelongsToMany
+    {
+        return $this->belongsToMany(BookingTraveler::class, 'cancellation_request_travelers')->withPivot('price')->withTimestamps();
+    }
+
+    /** True when only some travelers cancel and the booking continues. */
+    public function isPartial(): bool
+    {
+        return $this->scope === 'travelers';
     }
 
     public function requester(): BelongsTo

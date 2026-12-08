@@ -88,6 +88,21 @@
         @include('admin.bookings._request_payment', ['balance' => $balance])
     @endcan
 
+    @if ($booking->single_room_adjustment)
+        <div class="alert alert-warning border-0 d-flex flex-wrap align-items-center justify-content-between gap-2" id="single-room-alert">
+            <div><strong>Single-room price adjustment needed.</strong> {{ $booking->single_room_note }}
+                <span class="text-secondary small">Flagged {{ $booking->single_room_flagged_at?->format('d M Y') }}.</span></div>
+            @can('admin.cancellations.create')
+                <form method="POST" action="{{ route('admin.bookings.single_room_settled', $booking) }}">@csrf
+                    <button class="btn btn-sm btn-outline-dark">Mark as done</button></form>
+            @endcan
+        </div>
+    @endif
+
+    @can('admin.cancellations.create')
+        @include('admin.bookings._cancel')
+    @endcan
+
     {{-- Travelers --}}
     <div class="card rounded-4">
         <div class="card-body p-4">
@@ -100,7 +115,9 @@
                     <tbody>
                         @forelse ($booking->travelers as $t)
                             <tr>
-                                <td class="fw-semibold">{{ $t->full_name }} @if ($t->is_lead)<span class="badge bg-primary ms-1">Lead</span>@endif</td>
+                                <td class="fw-semibold {{ $t->isCancelled() ? 'text-decoration-line-through text-secondary' : '' }}">{{ $t->full_name }}
+                                    @if ($t->is_lead)<span class="badge bg-primary ms-1">Lead</span>@endif
+                                    @if ($t->isCancelled())<span class="badge bg-secondary ms-1">Cancelled {{ $t->cancelled_at?->format('d M Y') }}</span>@endif</td>
                                 <td>
                                     {{ $t->email ?: '-' }}
                                     @if ($t->phone)<div class="small text-secondary">{{ $t->phone }}</div>@endif

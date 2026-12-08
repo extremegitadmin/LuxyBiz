@@ -34,7 +34,7 @@ class CancellationSettingsController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'tiers' => ['required', 'array', 'min:1', 'max:8'],
-            'tiers.*.min_days' => ['nullable', 'integer', 'min:0', 'max:730'],
+            'tiers.*.min_days' => ['nullable', 'numeric', 'min:0', 'max:730'],
             'tiers.*.percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'base' => ['required', Rule::in(array_keys(CancellationPolicy::BASES))],
             'insurance_refundable' => ['nullable', 'boolean'],
@@ -45,7 +45,7 @@ class CancellationSettingsController extends Controller
             'refund_days_max' => ['required', 'integer', 'min:0', 'max:90', 'gte:refund_days_min'],
             'confirmed' => ['nullable', 'boolean'],
         ], [
-            'tiers.*.min_days.integer' => 'Days must be a whole number.',
+            'tiers.*.min_days.numeric' => 'Days must be a number (use decimals for hours, e.g. 2 = 48 hours).',
             'tiers.*.percent.integer' => 'Refund percent must be a whole number.',
             'refund_days_max.gte' => 'The longest refund time must not be shorter than the shortest.',
         ], [
@@ -68,7 +68,7 @@ class CancellationSettingsController extends Controller
             if ($submitted !== count($tiers)) {
                 $v->errors()->add('tiers', 'Two tiers have the same number of days. Each row needs a different number of days.');
             }
-            if (end($tiers)['min_days'] !== 0) {
+            if ((float) end($tiers)['min_days'] !== 0.0) {
                 $v->errors()->add('tiers', 'The last tier must start at 0 days, so every cancellation date is covered (for example "0 days: 0%").');
             }
             // More notice must never give a smaller refund.

@@ -48,7 +48,9 @@ class Day31ClientRulesTest extends TestCase
         $b = Booking::factory()->create(['user_id' => $this->customer()->id, 'status' => 'confirmed', 'currency' => 'USD', 'subtotal' => 1000, 'insurance_amount' => 0, 'total_amount' => 1000]);
         Payment::factory()->create(['booking_id' => $b->id, 'amount' => 1000, 'currency' => 'USD', 'status' => 'succeeded']);
 
-        return (new RefundCalculator())->calculate($b->fresh(), now(), null, now()->addDays($daysBefore))->percent;
+        $at = \Carbon\CarbonImmutable::parse('2026-12-01 09:00:00');   // the tour starts at 09:00, so N days is exactly N x 24 hours
+
+        return (new RefundCalculator())->calculate($b->fresh(), $at, null, $at->addDays($daysBefore))->percent;
     }
 
     public function test_the_command_saves_the_client_tiers(): void
@@ -233,9 +235,7 @@ class Day31ClientRulesTest extends TestCase
         $r = \App\Models\CancellationRequest::factory()->create(['booking_id' => $b->id, 'status' => 'approved']);
         $this->get(route('admin.cancellations.show', $r))->assertOk()->assertDontSee('Travel credit instead')->assertDontSee('Issue credit');
 
-        $this->post(route('admin.cancellations.credit', $r))->assertSessionHasErrors('completion');
-        $this->assertSame(0, \DB::table('travel_credits')->count());
-        $this->assertSame('approved', $r->fresh()->status);
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.cancellations.credit'), 'the credit route is gone');
     }
 
     public function test_saving_the_settings_still_works_with_credit_hidden(): void

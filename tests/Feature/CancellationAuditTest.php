@@ -23,7 +23,6 @@ class CancellationAuditTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['booking.credits_enabled' => true]);   // these tests cover the credit option, which is off by default
         // The team's activity_logs table is Anakha's. The test makes a copy of it when the project does not have a migration for it.
         if (! Schema::hasTable('activity_logs')) {
             Schema::create('activity_logs', function ($t) {
@@ -153,18 +152,6 @@ class CancellationAuditTest extends TestCase
         $this->assertSame($r->booking->reference, $e[0]->p['booking_reference']);
     }
 
-    public function test_issuing_credit_is_logged_with_the_code(): void
-    {
-        $r = $this->pending(1000);
-        $this->signInAsSuperAdmin();
-        $this->post(route('admin.cancellations.approve', $r))->assertSessionHasNoErrors();
-        $this->post(route('admin.cancellations.credit', $r))->assertSessionHasNoErrors();
-
-        $e = $this->entries('cancellation.credited');
-        $this->assertCount(1, $e);
-        $this->assertNotEmpty($e[0]->p['code']);
-        $this->assertGreaterThan(0, (float) $e[0]->p['credit']);
-    }
 
     public function test_a_failed_decision_email_is_logged_and_the_decision_stands(): void
     {
@@ -224,7 +211,6 @@ class CancellationAuditTest extends TestCase
         $this->put(route('admin.cancellations.override', $r), ['amount' => '10', 'reason' => 'Too late to change'])->assertSessionHasErrors('amount');
         $this->delete(route('admin.cancellations.override.reset', $r))->assertSessionHasErrors('amount');
         $this->post(route('admin.cancellations.refunded', $r), ['method' => 'cash', 'refunded_on' => now()->toDateString()])->assertSessionHasErrors('completion');
-        $this->post(route('admin.cancellations.credit', $r))->assertSessionHasErrors('completion');
 
         $this->assertCount(0, $this->entries());
     }

@@ -6,7 +6,9 @@ use App\Models\Booking;
 use App\Models\BookingTraveler;
 use App\Models\Tour;
 use App\Models\TourDeparture;
+use App\Models\TourPackage;
 use App\Models\User;
+use App\Services\Pricing\PricingEngine;
 use App\Support\SafeAudit;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +21,15 @@ use Illuminate\Support\Facades\DB;
 class BookingEngine
 {
     public const SOURCES = ['web', 'csr'];
+
+    public function __construct(private readonly ?PricingEngine $pricing = null)
+    {
+    }
+
+    private function pricing(): PricingEngine
+    {
+        return $this->pricing ?? app(PricingEngine::class);
+    }
 
     /** Validation rules for the request. The public checkout can reuse them as they are. */
     public static function rules(): array
@@ -36,6 +47,12 @@ class BookingEngine
             'travelers.*.date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
             'travelers.*.email' => ['nullable', 'email:rfc', 'max:160'],
             'travelers.*.phone' => ['nullable', 'string', 'max:30'],
+            // Priced by package (season, guests, room mode, GST, currency). Without tour_package_id the old flat price is used.
+            'tour_package_id' => ['nullable', 'integer'],
+            'room_mode' => ['nullable', 'in:shared,private'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'travelers.*.type' => ['nullable', 'in:adult,child'],
+            'travelers.*.age' => ['nullable', 'integer', 'min:0', 'max:120'],
         ];
     }
 
@@ -92,8 +109,14 @@ class BookingEngine
         return round($per * $travelers, 2);
     }
 
-    /** @throws \DomainException */
-    public function quote(Tour $tour, TourDeparture $departure, int $travelers, bool $insurance, bool $ignoreCutoff = false): BookingQuote
+    /**
+     * The checks every booking must pass (open tour and departure, date, cut-off, group size, seats).
+     *
+     * @return ?int  seats left (null = unlimited)
+     *
+     * @throws \DomainException
+     */
+    private function assertBookable(Tour $tour, TourDeparture $departure, int $travelers, bool $ignoreCutoff): ?int
     {
         $max = (int) config('booking.max_travelers', 10);
 
@@ -122,6 +145,14 @@ class BookingEngine
             throw new \DomainException($left === 0 ? 'This departure is full.' : 'Only ' . $left . ' ' . ($left === 1 ? 'seat is' : 'seats are') . ' left on this departure.');
         }
 
+        return $left;
+    }
+
+    /** @throws \DomainException */
+    public function quote(Tour $tour, TourDeparture $departure, int $travelers, bool $insurance, bool $ignoreCutoff = false): BookingQuote
+    {
+        $left = $this->assertBookable($tour, $departure, $travelers, $ignoreCutoff);
+
         $unit = $this->unitPrice($tour, $departure);
         if ($unit <= 0) {
             throw new \DomainException('This tour has no price set yet.');
@@ -131,6 +162,61 @@ class BookingEngine
         $insuranceAmount = $insurance ? $this->insuranceFor($currency, $travelers) : 0.0;
 
         return new BookingQuote($currency, $unit, $travelers, $subtotal, $insuranceAmount, round($subtotal + $insuranceAmount, 2), $left);
+    }
+
+    /**
+     * Price a booking by package: season for the departure date, adults and children, room mode, GST and currency.
+     *
+     * @param  list<int>  $childAges
+     *
+     * @throws \DomainException
+     */
+    public function quotePackage(Tour $tour, TourDeparture $departure, TourPackage $package, int $adults, array $childAges, string $roomMode, string $currency, bool $insurance, bool $ignoreCutoff = false): BookingQuote
+    {
+        if ((int) $package->tour_id !== (int) $tour->id || ! $package->is_active) {
+            throw new \DomainException('Choose one of the available packages of this tour.');
+        }
+        $travelers = $adults + count($childAges);
+        $left = $this->assertBookable($tour, $departure, $travelers, $ignoreCutoff);
+
+        $package->setRelation('tour', $tour);
+        $b = $this->pricing()->price($package, $departure->departs_on, $adults, $childAges, $roomMode, $currency);
+        $insuranceAmount = $insurance ? $this->insuranceFor($b->currency, $travelers) : 0.0;
+
+        return new BookingQuote(
+            $b->currency, round($b->meta['first_adult_inr'] * $b->exchangeRate, 2), $travelers, $b->subtotal, $insuranceAmount,
+            round($b->total + $insuranceAmount, 2), $left, $b->gstAmount, $b->toArray(),
+        );
+    }
+
+    /**
+     * Split the traveler rows into adults and children. The lead (first row) must be an adult.
+     *
+     * @param  list<array<string, mixed>>  $travelers
+     *
+     * @return array{0: int, 1: list<int>}
+     *
+     * @throws \DomainException
+     */
+    public function guests(array $travelers): array
+    {
+        $adults = 0;
+        $ages = [];
+        foreach (array_values($travelers) as $i => $row) {
+            if (($row['type'] ?? 'adult') === 'child') {
+                if ($i === 0) {
+                    throw new \DomainException('The first traveler must be an adult.');
+                }
+                if (! isset($row['age']) || $row['age'] === '' || ! is_numeric($row['age'])) {
+                    throw new \DomainException('Enter the age of each child.');
+                }
+                $ages[] = (int) $row['age'];
+            } else {
+                $adults++;
+            }
+        }
+
+        return [$adults, $ages];
     }
 
     /**
@@ -152,7 +238,17 @@ class BookingEngine
             $departure = TourDeparture::query()->lockForUpdate()->find($data['tour_departure_id']) ?? throw new \DomainException('Choose a departure.');
 
             $travelers = array_values($data['travelers']);
-            $quote = $this->quote($tour, $departure, count($travelers), (bool) ($data['insurance_selected'] ?? false), $ignoreCutoff);
+            $insurance = (bool) ($data['insurance_selected'] ?? false);
+
+            $package = null;
+            if (! empty($data['tour_package_id'])) {
+                $package = TourPackage::query()->find($data['tour_package_id']) ?? throw new \DomainException('Choose a package.');
+                [$adults, $ages] = $this->guests($travelers);
+                $quote = $this->quotePackage($tour, $departure, $package, $adults, $ages, (string) ($data['room_mode'] ?? 'shared'),
+                    (string) ($data['currency'] ?? config('pricing.default_currency', 'USD')), $insurance, $ignoreCutoff);
+            } else {
+                $quote = $this->quote($tour, $departure, count($travelers), $insurance, $ignoreCutoff);
+            }
 
             $booking = Booking::create([
                 'reference' => Booking::generateReference(),
@@ -170,19 +266,28 @@ class BookingEngine
                 'insurance_selected' => $quote->insuranceAmount > 0,
                 'created_by' => $source === 'csr' ? $by?->id : null,
                 'notes' => $this->clean($data['notes'] ?? null, 2000),
-            ]);
+            ] + ($package ? $this->pricedFields($package, $departure, $quote) : []));
+
+            // Priced bookings: each traveler keeps their own price (children 0), taken from the quote's lines in order.
+            $queues = ['adult' => [], 'child' => []];
+            foreach ($quote->breakdown['lines'] ?? [] as $line) {
+                $queues[$line['type']][] = $line;
+            }
 
             foreach ($travelers as $i => $row) {
+                $kind = $package ? (($row['type'] ?? 'adult') === 'child' ? 'child' : 'adult') : null;
+                $line = $kind ? array_shift($queues[$kind]) : null;
                 BookingTraveler::create([
                     'booking_id' => $booking->id,
                     'is_lead' => $i === 0,
+                    'price' => $line['price'] ?? $quote->unitPrice,   // this traveler's own package price (used by individual cancellation)
                     'full_name' => $this->clean($row['full_name'], 140),
                     'nationality' => $this->clean($row['nationality'] ?? null, 80),
                     'date_of_birth' => $row['date_of_birth'] ?? null,
                     // The lead traveler's contact defaults to the customer's.
                     'email' => $this->clean($row['email'] ?? null, 160) ?? ($i === 0 ? $customer->email : null),
                     'phone' => $this->clean($row['phone'] ?? null, 30) ?? ($i === 0 ? $customer->phone : null),
-                ]);
+                ] + ($line ? ['type' => $kind, 'age' => $kind === 'child' ? (int) $row['age'] : null] : []));
             }
 
             return $booking;
@@ -197,6 +302,31 @@ class BookingEngine
         ]);
 
         return $booking;
+    }
+
+    /** The extra booking columns for a priced booking (client: dates, tier, room mode, guests, season, GST, currency, rate). */
+    private function pricedFields(TourPackage $package, TourDeparture $departure, BookingQuote $quote): array
+    {
+        $b = $quote->breakdown ?? [];
+
+        return [
+            'tour_package_id' => $package->id,
+            'package_tier' => $package->travel_tier ?: $package->name,
+            'travel_start_date' => $b['travel_start'] ?? $departure->departs_on?->toDateString(),
+            'travel_end_date' => $b['travel_end'] ?? null,
+            'room_mode' => $b['room_mode'] ?? null,
+            'adults_count' => $b['adults'] ?? null,
+            'children_count' => $b['children'] ?? 0,
+            'children_ages' => $b['children_ages'] ?? [],
+            'season_name' => $b['season'] ?? null,
+            'first_adult_price_inr' => $b['first_adult_inr'] ?? null,
+            'price_inr' => $b['inr']['subtotal'] ?? null,
+            'gst_rate' => $b['gst_rate'] ?? null,
+            'gst_amount' => $quote->gstAmount,
+            'exchange_rate' => $b['exchange_rate'] ?? null,
+            'exchange_rate_date' => $b['rate_date'] ?? null,
+            'price_breakdown' => $b,
+        ];
     }
 
     private function clean(?string $text, int $max): ?string

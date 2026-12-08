@@ -98,8 +98,8 @@ final class CancellationPolicy
         }
     }
 
-    /** The refund percent for a cancellation this many days before departure (negative = departure has passed). */
-    public function percentFor(int $daysBeforeDeparture): int
+    /** The refund percent for a cancellation this many days before departure, fractions allowed: 2.5 = 60 hours (negative = departure has passed). */
+    public function percentFor(int|float $daysBeforeDeparture): int
     {
         if ($daysBeforeDeparture < 0) {
             return 0;
@@ -119,7 +119,16 @@ final class CancellationPolicy
         $out = [];
         $upper = null;
         foreach ($this->tiers as $t) {
-            $label = $upper === null ? $t['min_days'] . '+ days before departure' : ($t['min_days'] === 0 ? 'Under ' . ($upper) . ' days' : $t['min_days'] . ' to ' . ($upper - 1) . ' days');
+            $from = self::daysText($t['min_days']);
+            if ($upper === null) {
+                $label = self::isJustOver($t['min_days'])
+                    ? 'More than ' . (int) floor($t['min_days']) . ' days before departure'
+                    : (floor($t['min_days']) == $t['min_days'] && $t['min_days'] >= 4 ? (int) $t['min_days'] . '+ days before departure' : $from . ' or more before departure');
+            } elseif ($t['min_days'] == 0) {
+                $label = 'Under ' . self::daysText($upper);
+            } else {
+                $label = $from . ' up to ' . self::daysText($upper);
+            }
             $out[] = $label . ': ' . $t['percent'] . '%';
             $upper = $t['min_days'];
         }
@@ -127,11 +136,31 @@ final class CancellationPolicy
         return $out;
     }
 
+    /** 30.001 is how "more than 30 days" is stored: a tier a hair above a whole number. */
+    public static function isJustOver(int|float $days): bool
+    {
+        return $days > 0 && abs($days - floor($days) - 0.001) < 0.00001;
+    }
+
+    /** Readable length of time: 2 = "2 days (48 hours)", 2.5 = "2.5 days (60 hours)", 30.001 = "over 30 days". */
+    public static function daysText(int|float $days): string
+    {
+        if (self::isJustOver($days)) {
+            return 'over ' . (int) floor($days) . ' days';
+        }
+        $n = rtrim(rtrim(number_format((float) $days, 3, '.', ''), '0'), '.');
+        $hours = (int) round($days * 24);
+        $text = $n . ' day' . ($days == 1 ? '' : 's');
+
+        return $days > 0 && $days < 4 ? $text . ' (' . $hours . ' hours)' : $text;
+    }
+
     /**
-     * Normalise rows: whole numbers, no blank or repeated day counts, highest days first.
+     * Normalise rows: no blank or repeated day counts, highest first. Day counts may have up to 3 decimals
+     * (2 = 48 hours, 2.5 = 60 hours, 30.001 = more than 30 days); whole numbers stay whole.
      *
      * @param  array<int, mixed>  $rows
-     * @return list<array{min_days:int, percent:int}>
+     * @return list<array{min_days:int|float, percent:int}>
      */
     public static function cleanTiers(array $rows): array
     {
@@ -143,9 +172,14 @@ final class CancellationPolicy
             if (! is_numeric($r['min_days']) || ! is_numeric($r['percent'])) {
                 continue;
             }
-            $byDays[(int) $r['min_days']] = ['min_days' => (int) $r['min_days'], 'percent' => (int) $r['percent']];
+            $d = round((float) $r['min_days'], 3);
+            if ($d < 0) {
+                continue;
+            }
+            $d = floor($d) == $d ? (int) $d : $d;
+            $byDays[number_format((float) $d, 3, '.', '')] = ['min_days' => $d, 'percent' => (int) $r['percent']];
         }
-        krsort($byDays);
+        krsort($byDays, SORT_NUMERIC);
 
         return array_values($byDays);
     }

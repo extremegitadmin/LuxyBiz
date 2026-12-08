@@ -10,12 +10,11 @@ use App\Services\Cancellations\CancellationPolicy;
 use App\Services\Cancellations\RefundCalculator;
 use App\Support\SafeAudit;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Cancellation requests: list (F1, Day 16), detail (F2, Day 17), refund override (Day 18), approve/reject (Day 19), refunded/credit (Day 20). */
+/** Cancellation requests: list (F1, Day 16), detail (F2, Day 17), refund override (Day 18), approve/reject (Day 19), refunded (Day 20). */
 class CancellationController extends Controller
 {
     /** Values used for any key an older or partial snapshot does not have, so the detail page never breaks. */
@@ -78,7 +77,7 @@ class CancellationController extends Controller
         // A finished request is history: it keeps the amount it was decided with and is not compared.
         $current = null;
         if ($booking && in_array($cancellation->status, CancellationRequest::OPEN, true)) {
-            $current = $calculator->calculate($booking, $cancellation->requested_on);
+            $current = $calculator->calculate($booking, $cancellation->requested_at ?? $cancellation->requested_on);
         }
 
         return view('admin.cancellations.show', [
@@ -92,7 +91,6 @@ class CancellationController extends Controller
             'outstanding' => $cancellation->status === 'approved' ? $completion->outstanding($cancellation) : null,
             'methods' => CancellationCompletionService::METHODS,
             'policy' => CancellationPolicy::current(),
-            'credit' => Schema::hasTable('travel_credits') ? DB::table('travel_credits')->where('cancellation_request_id', $cancellation->id)->first() : null,
         ]);
     }
 
@@ -259,23 +257,5 @@ class CancellationController extends Controller
         }
 
         return redirect()->route('admin.cancellations.show', $cancellation)->with('success', 'Marked as refunded. The booking is cancelled.');
-    }
-
-    /** End the request as travel credit instead of a refund. */
-    public function issueCredit(Request $request, CancellationRequest $cancellation, CancellationCompletionService $completion)
-    {
-        if (! config('booking.credits_enabled')) {
-            return back()->withErrors(['completion' => 'Travel credit is not offered. Refund the customer instead.']);
-        }
-
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:1000']]);
-
-        try {
-            $code = $completion->issueCredit($cancellation, $request->user(), $data['note'] ?? null);
-        } catch (\DomainException $e) {
-            return back()->withInput()->withErrors(['completion' => $e->getMessage()]);
-        }
-
-        return redirect()->route('admin.cancellations.show', $cancellation)->with('success', 'Travel credit ' . $code . ' issued. The booking is cancelled.');
     }
 }

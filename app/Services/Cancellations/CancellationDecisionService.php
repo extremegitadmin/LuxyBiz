@@ -34,6 +34,9 @@ class CancellationDecisionService
                     . $row->currency . ' ' . number_format($amount, 2) . '. The payments changed after the request was opened: check them, or change the refund amount.');
             }
 
+            // An individual cancellation takes effect now: the travelers are cancelled and their seats released.
+            app(TravelerCancellationService::class)->apply($row);
+
             $row->update([
                 'status' => 'approved',
                 'final_refund' => $amount,                       // the amount is now fixed

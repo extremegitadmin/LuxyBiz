@@ -29,6 +29,19 @@ class Booking extends Model
             'insurance_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'insurance_selected' => 'boolean',
+            'gst_amount' => 'decimal:2',
+            'gst_rate' => 'decimal:2',
+            'exchange_rate' => 'decimal:8',
+            'price_inr' => 'decimal:2',
+            'first_adult_price_inr' => 'decimal:2',
+            'travel_start_date' => 'date',
+            'travel_end_date' => 'date',
+            'exchange_rate_date' => 'date',
+            'children_ages' => 'array',
+            'price_breakdown' => 'array',
+            'single_room_adjustment' => 'boolean',
+            'single_room_flagged_at' => 'datetime',
+            'single_room_settled_at' => 'datetime',
         ];
     }
 
@@ -71,6 +84,23 @@ class Booking extends Model
     public function travelers(): HasMany
     {
         return $this->hasMany(BookingTraveler::class);
+    }
+
+    /** Travelers who are still travelling (not cancelled on their own). */
+    public function activeTravelers(): HasMany
+    {
+        return $this->hasMany(BookingTraveler::class)->where('status', 'active');
+    }
+
+    /** What this traveler paid for the package. Old rows without a price get an equal share of the subtotal. */
+    public function priceOf(BookingTraveler $traveler): float
+    {
+        if ($traveler->price !== null) {
+            return (float) $traveler->price;
+        }
+        $count = max(1, (int) $this->travelers_count);
+
+        return round((float) $this->subtotal / $count, 2);
     }
 
     public function leadTraveler(): HasOne

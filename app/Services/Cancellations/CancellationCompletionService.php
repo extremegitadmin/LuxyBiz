@@ -98,7 +98,10 @@ class CancellationCompletionService
                 'completion_note' => $this->clean($in['note'] ?? null, 1000),
             ]);
 
-            $booking->update(['status' => 'cancelled']);
+            // An individual cancellation keeps the booking going for the other travelers.
+            if (! $row->isPartial()) {
+                $booking->update(['status' => 'cancelled']);
+            }
             $booking->syncPaymentStatus();
 
             SafeAudit::log('cancellation.refunded', 'Cancellation ' . $row->reference . ' marked refunded', [
@@ -121,6 +124,9 @@ class CancellationCompletionService
             $this->mustBeApproved($row);
             $booking = $row->booking()->lockForUpdate()->first();
 
+            if ($row->isPartial()) {
+                throw new \DomainException('Travel credit is not available for an individual cancellation. Refund the money instead.');
+            }
             if (! Schema::hasTable('travel_credits')) {
                 throw new \DomainException('The travel credit table does not exist yet. Run php artisan migrate.');
             }

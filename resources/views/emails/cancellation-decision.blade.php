@@ -14,8 +14,7 @@
 
                     @if ($refund > 0)
                         <p style="margin:0 0 8px;line-height:1.5;">Refund amount: <strong>{{ $currency }} {{ number_format($refund, 2) }}</strong></p>
-                        <p style="margin:0 0 16px;line-height:1.5;">It will be returned to your original payment method within {{ $daysMin }} to {{ $daysMax }} working days.</p>
-                        <p style="margin:0 0 16px;line-height:1.5;color:#44506b;">Prefer travel credit instead? Reply to this email and we will arrange it. Credit is valid for {{ $creditMonths }} months.</p>
+                        <p style="margin:0 0 16px;line-height:1.5;">It will be returned to your original payment method within {{ $daysMin }} to {{ $daysMax }} business days.</p>
                     @else
                         <p style="margin:0 0 16px;line-height:1.5;">Under the cancellation terms no refund is due for this booking.</p>
                     @endif

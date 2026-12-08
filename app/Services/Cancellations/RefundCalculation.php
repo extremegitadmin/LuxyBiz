@@ -34,6 +34,8 @@ final class RefundCalculation
         public readonly array $notes,
         public readonly array $warnings,
         public readonly array $tiers,
+        /** Individual cancellation only: the package and insurance parts, saved so approval can reduce the booking. */
+        public readonly array $partial = [],
     ) {
     }
 

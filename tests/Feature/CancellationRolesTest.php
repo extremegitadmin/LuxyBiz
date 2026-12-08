@@ -28,7 +28,6 @@ class CancellationRolesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['booking.credits_enabled' => true]);   // these tests cover the credit option, which is off by default
         Notification::fake();
     }
 
@@ -60,7 +59,6 @@ class CancellationRolesTest extends TestCase
             'reject' => ['post', route('admin.cancellations.reject', $r), 'admin.cancellations.decide'],
             'resend email' => ['post', route('admin.cancellations.resend', $r), 'admin.cancellations.decide'],
             'mark refunded' => ['post', route('admin.cancellations.refunded', $r), 'admin.cancellations.complete'],
-            'issue credit' => ['post', route('admin.cancellations.credit', $r), 'admin.cancellations.complete'],
             'rules page' => ['get', route('admin.settings.cancellation'), 'admin.settings.cancellation.view'],
             'rules save' => ['put', route('admin.settings.cancellation.update'), 'admin.settings.cancellation.edit'],
         ];
@@ -71,7 +69,7 @@ class CancellationRolesTest extends TestCase
         $this->assertSame([], array_values(array_diff(self::GROUP, Permission::allSlugs())));
 
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with((string) $r->getName(), 'admin.cancellations.') || str_starts_with((string) $r->getName(), 'admin.settings.cancellation'));
-        $this->assertCount(11, $routes);
+        $this->assertCount(10, $routes);
         foreach ($routes as $route) {
             $perm = collect($route->gatherMiddleware())->first(fn ($m) => is_string($m) && str_starts_with($m, 'permission:'));
             $this->assertNotNull($perm, $route->getName() . ' has no permission check');
@@ -164,9 +162,9 @@ class CancellationRolesTest extends TestCase
         $approved = $this->request('approved');
 
         $cases = [
-            'decide' => [['admin.cancellations.decide'], ['approve', 'reject'], ['override', 'refunded', 'credit']],
-            'override' => [['admin.cancellations.override'], ['override'], ['approve', 'reject', 'refunded', 'credit']],
-            'complete' => [['admin.cancellations.complete'], ['refunded', 'credit'], ['approve', 'reject', 'override']],
+            'decide' => [['admin.cancellations.decide'], ['approve', 'reject'], ['override', 'refunded']],
+            'override' => [['admin.cancellations.override'], ['override'], ['approve', 'reject', 'refunded']],
+            'complete' => [['admin.cancellations.complete'], ['refunded'], ['approve', 'reject', 'override']],
         ];
 
         foreach ($cases as $role => [$perms, $sees, $hides]) {
@@ -179,7 +177,7 @@ class CancellationRolesTest extends TestCase
             foreach (['approve', 'reject', 'override'] as $form) {
                 $this->assertSame(in_array($form, $sees, true), str_contains($pendingPage->getContent(), route("admin.cancellations.{$form}", $pending)), "{$role}: {$form} on a pending request");
             }
-            foreach (['refunded', 'credit'] as $form) {
+            foreach (['refunded'] as $form) {
                 $this->assertSame(in_array($form, $sees, true), str_contains($approvedPage->getContent(), route("admin.cancellations.{$form}", $approved)), "{$role}: {$form} on an approved request");
             }
             $this->assertNotEmpty($hides);
@@ -212,7 +210,6 @@ class CancellationRolesTest extends TestCase
 
         $this->actingAs($this->userWith(['admin.cancellations.view', 'admin.cancellations.decide'], 'd@example.test', 'Decider'));
         $this->post(route('admin.cancellations.refunded', $approved), ['method' => 'cash', 'refunded_on' => now()->toDateString()])->assertForbidden();
-        $this->post(route('admin.cancellations.credit', $approved))->assertForbidden();
         $this->assertSame('approved', $approved->fresh()->status);
 
         $this->actingAs($this->userWith(['admin.cancellations.view', 'admin.cancellations.complete'], 'c@example.test', 'Completer'));

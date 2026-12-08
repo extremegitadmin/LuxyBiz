@@ -13,7 +13,7 @@ class CancellationApplyClientRules extends Command
     protected $description = 'Set the refund tiers to the client rules: 31+ days 90%, 15-30 75%, 3-14 50%, 2 days 25%, under 2 days 0%';
 
     public const TIERS = [
-        ['min_days' => 31, 'percent' => 90],
+        ['min_days' => 30.001, 'percent' => 90],
         ['min_days' => 15, 'percent' => 75],
         ['min_days' => 3, 'percent' => 50],
         ['min_days' => 2, 'percent' => 25],

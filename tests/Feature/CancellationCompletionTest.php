@@ -21,8 +21,7 @@ class CancellationCompletionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['booking.credits_enabled' => true]);   // these tests cover the credit option, which is off by default
-    }
+            }
 
     /** Booking 5000 paid in full by a Stripe charge; request approved for $1000. */
     private function approved(float $refund = 1000, array $booking = []): CancellationRequest
@@ -172,14 +171,12 @@ class CancellationCompletionTest extends TestCase
         $r = $this->approved();
         $r->update(['status' => $status]);
         $this->refunded($r)->assertSessionHasErrors('completion');
-        $this->post(route('admin.cancellations.credit', $r))->assertSessionHasErrors('completion');
         $this->assertSame(0, Payment::where('type', 'refund')->count());
-        $this->assertSame(0, DB::table('travel_credits')->count());
     }
 
     public static function notApproved(): array
     {
-        return [['pending'], ['rejected'], ['refunded'], ['credited']];
+        return [['pending'], ['rejected'], ['refunded']];
     }
 
     public function test_finishing_twice_does_not_record_two_refunds(): void
@@ -193,75 +190,9 @@ class CancellationCompletionTest extends TestCase
 
     // ---- credit ----------------------------------------------------------------------
 
-    public function test_issue_credit_creates_the_credit_and_cancels_the_booking(): void
-    {
-        $this->signInAsSuperAdmin();
-        $r = $this->approved(1000);
 
-        $this->post(route('admin.cancellations.credit', $r), ['note' => 'Customer prefers credit'])->assertRedirect()->assertSessionHas('success');
 
-        $r->refresh();
-        $this->assertSame('credited', $r->status);
-        $this->assertSame('credit', $r->resolution);
-        $this->assertSame('Customer prefers credit', $r->completion_note);
 
-        $c = DB::table('travel_credits')->where('cancellation_request_id', $r->id)->sole();
-        $this->assertMatchesRegularExpression('/^TC-[A-Z0-9]{8}$/', $c->code);
-        $this->assertSame($r->booking->user_id, (int) $c->customer_id);
-        $this->assertEquals(1000.00, (float) $c->amount);            // default rules: 100% of the refund
-        $this->assertEquals(1000.00, (float) $c->balance);
-        $this->assertSame('USD', $c->currency);
-        $this->assertSame('active', $c->status);
-        $this->assertSame(now()->addMonthsNoOverflow(12)->toDateString(), $c->expires_at);
-
-        $b = $r->booking->fresh();
-        $this->assertSame('cancelled', $b->status);
-        $this->assertSame(0, Payment::where('type', 'refund')->count());   // no money goes back
-        $this->assertSame(5000.0, $b->paidAmount());
-        $this->get(route('admin.cancellations.show', $r))->assertSee($c->code)->assertSee('Travel credit');
-    }
-
-    public function test_credit_follows_the_saved_credit_rules(): void
-    {
-        $this->signInAsSuperAdmin();
-        \App\Models\PaymentSetting::put('cancel.credit_percent', '110');
-        \App\Models\PaymentSetting::put('cancel.credit_months', '6');
-        $r = $this->approved(1000);
-        $this->post(route('admin.cancellations.credit', $r));
-        $c = DB::table('travel_credits')->sole();
-        $this->assertEquals(1100.00, (float) $c->amount);
-        $this->assertSame(now()->addMonthsNoOverflow(6)->toDateString(), $c->expires_at);
-    }
-
-    public function test_credit_refused_without_a_customer_account_zero_amount_or_existing_refund(): void
-    {
-        $this->signInAsSuperAdmin();
-
-        $guest = $this->approved(1000, ['user_id' => null]);
-        $this->post(route('admin.cancellations.credit', $guest))->assertSessionHasErrors('completion');
-
-        $zero = $this->approved(0);
-        $this->post(route('admin.cancellations.credit', $zero))->assertSessionHasErrors('completion');
-
-        $paidOut = $this->approved(1000);
-        Payment::factory()->refund()->create(['booking_id' => $paidOut->booking_id, 'amount' => 1000, 'currency' => 'USD', 'status' => 'succeeded', 'created_at' => now()]);
-        $this->post(route('admin.cancellations.credit', $paidOut))->assertSessionHasErrors('completion');
-
-        $this->assertSame(0, DB::table('travel_credits')->count());
-        foreach ([$guest, $zero, $paidOut] as $x) {
-            $this->assertSame('approved', $x->fresh()->status);
-        }
-    }
-
-    public function test_credit_cannot_be_issued_twice_for_one_request(): void
-    {
-        $this->signInAsSuperAdmin();
-        $r = $this->approved();
-        $this->post(route('admin.cancellations.credit', $r));
-        $r->update(['status' => 'approved']);   // even if the status were wrong
-        $this->post(route('admin.cancellations.credit', $r))->assertSessionHasErrors('completion');
-        $this->assertSame(1, DB::table('travel_credits')->count());
-    }
 
     // ---- page and permission ---------------------------------------------------------
 
@@ -269,10 +200,7 @@ class CancellationCompletionTest extends TestCase
     {
         $this->signInAsSuperAdmin();
         $r = $this->approved(1000);
-        $this->get(route('admin.cancellations.show', $r))->assertSee('Finish this cancellation')->assertSee('Mark refunded')->assertSee('Travel credit instead')->assertSee('USD 1,000.00');
-
-        $guest = $this->approved(1000, ['user_id' => null]);
-        $this->get(route('admin.cancellations.show', $guest))->assertSee('no customer account');
+        $this->get(route('admin.cancellations.show', $r))->assertSee('Finish this cancellation')->assertSee('Mark refunded')->assertDontSee('Travel credit')->assertDontSee('Issue credit')->assertSee('USD 1,000.00');
     }
 
     public function test_finished_requests_show_how_they_ended_and_have_no_finish_card(): void
@@ -290,7 +218,6 @@ class CancellationCompletionTest extends TestCase
         $this->actingAs($this->userWith(['admin.cancellations.view', 'admin.cancellations.decide', 'admin.cancellations.override']));
         $this->get(route('admin.cancellations.show', $r))->assertOk()->assertDontSee('Finish this cancellation');
         $this->refunded($r)->assertForbidden();
-        $this->post(route('admin.cancellations.credit', $r))->assertForbidden();
         $this->assertSame('approved', $r->fresh()->status);
 
         $this->actingAs($this->userWith(['admin.cancellations.view', 'admin.cancellations.complete'], 'pay@example.test', 'Finance'));

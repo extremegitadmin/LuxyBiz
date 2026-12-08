@@ -42,6 +42,7 @@ class CancellationRequestService
                 'source' => $source,
                 'reason' => $reason !== null ? mb_substr(trim($reason), 0, 2000) : null,
                 'requested_on' => $on->toDateString(),
+                'requested_at' => $on,
                 'status' => 'pending',
                 'currency' => $calc->currency,
                 'calculated_refund' => $calc->refund,

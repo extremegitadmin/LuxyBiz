@@ -38,13 +38,14 @@ return [
         ],
         'Cancellation settings' => [
             'admin.settings.cancellation.view' => 'View cancellation rules',
-            'admin.settings.cancellation.edit' => 'Change cancellation rules (refund percentages, credit, fees)',
+            'admin.settings.cancellation.edit'  => 'Change cancellation rules (refund percentages and fees)',
         ],
         'Cancellations' => [
             'admin.cancellations.view' => 'View cancellation requests',
             'admin.cancellations.override' => 'Change the refund amount of a cancellation request (reason required)',
             'admin.cancellations.decide' => 'Approve or reject cancellation requests (emails the customer)',
-            'admin.cancellations.complete' => 'Mark a refund as paid or issue travel credit (cancels the booking)',
+            'admin.cancellations.create' => 'Start a cancellation from a booking (whole booking or selected travelers, and mark a single-room adjustment as done)',
+            'admin.cancellations.complete'      => 'Mark a refund as paid (cancels the booking)',    
         ],
          'Customer documents' => [
             'admin.documents.view' => 'See the list of documents on a booking (passport, visa, tickets, insurance)',

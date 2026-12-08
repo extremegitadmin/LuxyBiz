@@ -15,7 +15,9 @@ return [
 
     // Most travelers one booking may hold. A bigger group is booked as several bookings or by the owner.
     'max_travelers' => (int) env('BOOKING_MAX_TRAVELERS', 10),
-
+    // Time of day a tour starts. Refund tiers are measured from the exact time of the cancellation request to this moment
+    // on the departure date (client example: a 9:00 AM tour). Change with BOOKING_TOUR_START_TIME=HH:MM in .env.
+    'tour_start_time' => env('BOOKING_TOUR_START_TIME', '09:00'),
     // Travel credit instead of a refund. The client said refunds only, so this is off. The code stays in case it is needed later.
     'credits_enabled' => (bool) env('BOOKING_CREDITS_ENABLED', false),
 
