@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\TourCategoryController;
 use App\Http\Controllers\Admin\DepartureOperationsController;
 use App\Http\Controllers\Admin\CustomizePackageController;
+use App\Http\Controllers\Admin\PromocodeController;
 
 // Redirect home to admin dashboard
 //Route::redirect('/', '/admin/dashboard');
@@ -40,48 +41,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // User management
-        Route::get('users', [UserController::class, 'index'])
-            ->middleware('permission:admin.users.view')->name('users.index');
-        Route::get('users/create', [UserController::class, 'create'])
-            ->middleware('permission:admin.users.create')->name('users.create');
-        Route::post('users', [UserController::class, 'store'])
-            ->middleware('permission:admin.users.create')->name('users.store');
-        Route::get('users/{user}/edit', [UserController::class, 'edit'])
-            ->middleware('permission:admin.users.edit')->name('users.edit');
-        Route::put('users/{user}', [UserController::class, 'update'])
-            ->middleware('permission:admin.users.edit')->name('users.update');
-        Route::patch('users/{user}/toggle', [UserController::class, 'toggle'])
-            ->middleware('permission:admin.users.edit')->name('users.toggle');
-        Route::delete('users/{user}', [UserController::class, 'destroy'])
-            ->middleware('permission:admin.users.delete')->name('users.destroy');
+        Route::get('users', [UserController::class, 'index'])->middleware('permission:admin.users.view')->name('users.index');
+        Route::get('users/create', [UserController::class, 'create'])->middleware('permission:admin.users.create')->name('users.create');
+        Route::post('users', [UserController::class, 'store'])->middleware('permission:admin.users.create')->name('users.store');
+        Route::get('users/{user}/edit', [UserController::class, 'edit'])->middleware('permission:admin.users.edit')->name('users.edit');
+        Route::put('users/{user}', [UserController::class, 'update'])->middleware('permission:admin.users.edit')->name('users.update');
+        Route::patch('users/{user}/toggle', [UserController::class, 'toggle'])->middleware('permission:admin.users.edit')->name('users.toggle');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware('permission:admin.users.delete')->name('users.destroy');
 
         // Role management
-        Route::get('roles', [RoleController::class, 'index'])
-            ->middleware('permission:admin.roles.view')->name('roles.index');
-        Route::get('roles/create', [RoleController::class, 'create'])
-            ->middleware('permission:admin.roles.create')->name('roles.create');
-        Route::post('roles', [RoleController::class, 'store'])
-            ->middleware('permission:admin.roles.create')->name('roles.store');
-        Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
-            ->middleware('permission:admin.roles.edit')->name('roles.edit');
-        Route::put('roles/{role}', [RoleController::class, 'update'])
-            ->middleware('permission:admin.roles.edit')->name('roles.update');
-        Route::delete('roles/{role}', [RoleController::class, 'destroy'])
-            ->middleware('permission:admin.roles.delete')->name('roles.destroy');
+        Route::get('roles', [RoleController::class, 'index'])->middleware('permission:admin.roles.view')->name('roles.index');
+        Route::get('roles/create', [RoleController::class, 'create'])->middleware('permission:admin.roles.create')->name('roles.create');
+        Route::post('roles', [RoleController::class, 'store'])->middleware('permission:admin.roles.create')->name('roles.store');
+        Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->middleware('permission:admin.roles.edit')->name('roles.edit');
+        Route::put('roles/{role}', [RoleController::class, 'update'])->middleware('permission:admin.roles.edit')->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('permission:admin.roles.delete')->name('roles.destroy');
 
         // Insurance options (checkout step 3)
-        Route::get('insurance', [InsuranceController::class, 'index'])
-            ->middleware('permission:admin.insurance.view')
-            ->name('insurance.index');
-        Route::post('insurance', [InsuranceController::class, 'store'])
-            ->middleware('permission:admin.insurance.create')
-            ->name('insurance.store');
-        Route::put('insurance/{option}', [InsuranceController::class, 'update'])
-            ->middleware('permission:admin.insurance.edit')
-            ->name('insurance.update')->whereNumber('option');
-        Route::delete('insurance/{option}', [InsuranceController::class, 'destroy'])
-            ->middleware('permission:admin.insurance.delete')
-            ->name('insurance.destroy')->whereNumber('option');
+        Route::get('insurance', [InsuranceController::class, 'index'])->middleware('permission:admin.insurance.view')->name('insurance.index');
+        Route::post('insurance', [InsuranceController::class, 'store'])->middleware('permission:admin.insurance.create')->name('insurance.store');
+        Route::put('insurance/{option}', [InsuranceController::class, 'update'])->middleware('permission:admin.insurance.edit')->name('insurance.update')->whereNumber('option');
+        Route::delete('insurance/{option}', [InsuranceController::class, 'destroy'])->middleware('permission:admin.insurance.delete')->name('insurance.destroy')->whereNumber('option');
 
         // Fulfillment
         Route::get('fulfillment', [FulfillmentController::class, 'index'])->name('fulfillment.index');
@@ -96,6 +76,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('customize/{package}', [CustomizePackageController::class, 'update'])->middleware('permission:admin.customize.edit')->name('customize.update')->whereNumber('package');
         Route::patch('customize/{package}/toggle', [CustomizePackageController::class, 'toggle'])->middleware('permission:admin.customize.edit')->name('customize.toggle')->whereNumber('package');
         Route::delete('customize/{package}', [CustomizePackageController::class, 'destroy'])->middleware('permission:admin.customize.delete')->name('customize.destroy')->whereNumber('package');
+
+        // Promocode 
+        Route::get('promocode', [PromocodeController::class, 'index'])->middleware('permission:admin.promocode.view')->name('promocode.index');
+        Route::post('promocode', [PromocodeController::class, 'store'])->middleware('permission:admin.promocode.create')->name('promocode.store');
+        Route::put('promocode/{option}', [PromocodeController::class, 'update'])->middleware('permission:admin.promocode.edit')->name('promocode.update')->whereNumber('option');
+        Route::delete('promocode/{option}', [PromocodeController::class, 'destroy'])->middleware('permission:admin.promocode.delete')->name('promocode.destroy')->whereNumber('option');
     });
 });
 
