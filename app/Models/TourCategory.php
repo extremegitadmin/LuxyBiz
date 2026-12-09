@@ -3,58 +3,41 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class TourCategory extends Model
 {
-    use HasFactory;
-
-    protected $table = 'tour_categories';
-
-    protected $fillable = [
-        'name',
-        'slug',
-        'status',
-        'sort_order',
-        'description',
-    ];
-
-    protected function casts(): array
+    protected $guarded = [];
+    protected $casts = ['status' => 'boolean', 'sort_order' => 'integer'];
+    public function subcategories()
     {
-        return [
-            'sort_order' => 'integer',
-        ];
+        return $this->hasMany(
+            TourSubcategory::class,
+            'tour_category_id'
+        );
     }
-    public function up(): void
+    // public function subcategories()
+    // {
+    //     return $this->hasMany(TourSubcategory::class);
+    // }
+
+    public function packages()
     {
-        Schema::table('tour_categories', function (Blueprint $table) {
-            $table->text('description')->nullable()->after('name');
-        });
+        return $this->hasMany(TourPackage::class);
     }
 
-    public function down(): void
+    public function scopeActive($query)
     {
-        Schema::table('tour_categories', function (Blueprint $table) {
-            $table->dropColumn('description');
-        });
-    }
-    public function tours(): HasMany
-    {
-        return $this->hasMany(Tour::class, 'tour_category_id');
-    }
-    public function parent()
-    {
-        return $this->belongsTo(TourCategory::class, 'parent_id');
+        return $query->where('status', true);
     }
 
-    public function children()
+    public function scopeOrdered($query)
     {
-        return $this->hasMany(TourCategory::class, 'parent_id');
+        return $query->orderBy('sort_order')->orderBy('name');
     }
 
-// public function tours()
-// {
-//     return $this->hasMany(Tour::class, 'tour_category_id');
-// }
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
+    }
 }

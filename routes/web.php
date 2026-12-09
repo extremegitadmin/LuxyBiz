@@ -98,3 +98,4 @@ require __DIR__ . '/site.php';
 require __DIR__ . '/admin/customers.php';
 require __DIR__ . '/admin/masters.php';
 require __DIR__ . '/pricing.php';
+require __DIR__ . '/tour.php';
