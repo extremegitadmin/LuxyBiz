@@ -23,52 +23,28 @@
           </div>
           <div class="menu-title">Dashboard</div>
         </a>
-      </li>          
-  
-      @canany([
-          'admin.tour-categories.view',
-          'admin.tours.view',
-          'admin.tour-packages.view',
-          'admin.objectives.view',
-          'admin.departures.view',
-          'admin.departure-operations.view'
-      ])
-      <li class="menu-label">CATALOGUE</li>
-      @endcanany
-
-      @can('admin.tour-categories.view')
-      <li class="{{ request()->routeIs('admin.tour-categories.*') ? 'mm-active' : '' }}">
+      </li>   
+      
+      
+      <li class="menu-label">Tour management</li>
+      <li>
           <a href="{{ route('admin.tour-categories.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">category</i>
-              </div>
-              <div class="menu-title">Tour Categories</div>
+              <div class="parent-icon"><i class="material-icons-outlined">category</i></div>
+              <div class="menu-title">Categories</div>
           </a>
       </li>
-      @endcan
-
-  
-      <li class="{{ request()->routeIs('admin.wellness-durations.*') ? 'mm-active' : '' }}">
-          <a href="{{ route('admin.wellness-durations.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">schedule</i>
-              </div>
-              <div class="menu-title">Wellness Durations</div>
+      <li>
+          <a href="{{ route('admin.tour-subcategories.index') }}">
+              <div class="parent-icon"><i class="material-icons-outlined">account_tree</i></div>
+              <div class="menu-title">Subcategories</div>
           </a>
       </li>
-
-
-     
-      @can('admin.tours.view')
-      <li class="{{ request()->routeIs('admin.tours.*') ? 'mm-active' : '' }}">
-          <a href="{{ route('admin.tours.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">inventory_2</i>
-              </div>
-              <div class="menu-title">Tours</div>
+      <li>
+          <a href="{{ route('admin.tour-packages.index') }}">
+              <div class="parent-icon"><i class="material-icons-outlined">flight_takeoff</i></div>
+              <div class="menu-title">Tour packages</div>
           </a>
       </li>
-      @endcan
 
       {{-- Customize package --}}
       @can('admin.customize.view')
