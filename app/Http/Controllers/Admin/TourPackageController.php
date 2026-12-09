@@ -3,206 +3,225 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tour;
+use App\Http\Requests\TourPackageRequest;
+use App\Models\TourCategory;
 use App\Models\TourPackage;
+use App\Models\TourSubcategory;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TourPackageController extends Controller
 {
-    /**
-     * Display all packages belonging to a tour.
-     */
-    public function index(Tour $tour)
+    public function index()
     {
-        $packages = $tour->packages()
-            ->withCount('days')
-            ->orderBy('sort_order')
-            ->get();
+        $packages = TourPackage::with(['category', 'subcategory'])
+            ->withCount(['tiers', 'seasons'])
+            ->latest()
+            ->paginate(15);
 
-        return view('admin.tours.packages.index', compact(
-            'tour',
-            'packages'
-        ));
+        return view('admin.tour.packages.index', compact('packages'));
     }
 
-    /**
-     * Show package creation form.
-     */
-    public function create(Tour $tour)
+    public function create()
     {
-        $package = new TourPackage();
-
-        return view('admin.tours.packages.form', compact(
-            'tour',
-            'package'
-        ));
+        return view('admin.tour.packages.create', $this->formData(new TourPackage()));
     }
 
-    /**
-     * Store a new package and its itinerary.
-     */
-    public function store(Request $request, Tour $tour)
+    public function store(TourPackageRequest $request)
     {
-        $validated = $this->validatePackage($request, $tour);
+        DB::transaction(function () use ($request) {
+            $package = TourPackage::create(
+                $this->packageFields($request) + ['slug' => $this->uniqueSlug($request->input('title'))]
+            );
 
-        $days = $validated['days'] ?? [];
-
-        unset($validated['days']);
-
-        $validated['is_active'] = $request->boolean('is_active');
-
-        DB::transaction(function () use (
-            $tour,
-            $validated,
-            $days
-        ) {
-            $package = $tour->packages()->create($validated);
-
-            if (!empty($days)) {
-                $package->days()->createMany($days);
-            }
+            $package->update(['tour_code' => 'TR-' . str_pad((string) $package->id, 6, '0', STR_PAD_LEFT)]);
+            $this->syncRelations($package, $request);
         });
 
-        return redirect()
-            ->route('admin.tours.packages.index', $tour->id)
-            ->with('success', 'Tour package created successfully.');
+        return redirect()->route('admin.tour-packages.index')->with('success', 'Package created.');
     }
 
-    /**
-     * Show package editing form.
-     */
-    public function edit(Tour $tour, TourPackage $package)
+    public function edit(TourPackage $package)
     {
-        abort_unless($package->tour_id === $tour->id, 404);
+        $package->load(['images', 'facts', 'seasons', 'tiers.itineraries', 'tiers.inclusions', 'tiers.exclusions']);
 
-        $package->load('days');
-
-        return view('admin.tours.packages.form', compact(
-            'tour',
-            'package'
-        ));
+        return view('admin.tour.packages.edit', $this->formData($package));
     }
 
-    /**
-     * Update package and its itinerary.
-     */
-    public function update(
-        Request $request,
-        Tour $tour,
-        TourPackage $package
-    ) {
-        abort_unless($package->tour_id === $tour->id, 404);
-
-        $validated = $this->validatePackage(
-            $request,
-            $tour,
-            $package
-        );
-
-        $days = $validated['days'] ?? null;
-
-        unset($validated['days']);
-
-        $validated['is_active'] = $request->boolean('is_active');
-
-        DB::transaction(function () use (
-            $package,
-            $validated,
-            $days
-        ) {
-            $package->update($validated);
-
-            // Update itinerary only when days were submitted.
-            if ($days !== null) {
-                $package->days()->delete();
-
-                if (!empty($days)) {
-                    $package->days()->createMany($days);
-                }
-            }
+    public function update(TourPackageRequest $request, TourPackage $package)
+    {
+        DB::transaction(function () use ($request, $package) {
+            $package->update($this->packageFields($request));
+            $this->syncRelations($package, $request);
         });
 
-        return redirect()
-            ->route('admin.tours.packages.index', $tour->id)
-            ->with('success', 'Tour package updated successfully.');
+        return redirect()->route('admin.tour-packages.index')->with('success', 'Package updated.');
     }
 
-    /**
-     * Delete a package and its itinerary.
-     */
-    public function destroy(Tour $tour, TourPackage $package)
+    public function destroy(TourPackage $package)
     {
-        abort_unless($package->tour_id === $tour->id, 404);
-
-        $package->delete();
-
-        return redirect()
-            ->route('admin.tours.packages.index', $tour->id)
-            ->with('success', 'Tour package deleted successfully.');
-    }
-
-    /**
-     * Validate package information and itinerary.
-     */
-    private function validatePackage(
-        Request $request,
-        Tour $tour,
-        ?TourPackage $package = null
-    ): array {
-        $nameRule = Rule::unique('tour_packages', 'name')
-            ->where(function ($query) use ($tour) {
-                $query->where('tour_id', $tour->id);
-            });
-
-        if ($package) {
-            $nameRule->ignore($package->id);
+        foreach ($package->images as $image) {
+            Storage::disk('public')->delete($image->image_path);
+        }
+        if ($package->cover_image) {
+            Storage::disk('public')->delete($package->cover_image);
         }
 
-        return $request->validate([
-            // Package details
-            'name' => [
-                'required',
-                'string',
-                Rule::in(['Silver', 'Gold', 'Platinum']),
-                $nameRule,
-            ],
+        $package->delete(); // seasons, tiers, itineraries, inclusions cascade
 
-            'price' => [
-                'required',
-                'numeric',
-                'min:0',
-                'max:99999999.99',
-            ],
+        return redirect()->route('admin.tour-packages.index')->with('success', 'Package deleted.');
+    }
 
-            'description' => ['nullable', 'string'],
-            'inclusions' => ['nullable', 'string'],
-            'exclusions' => ['nullable', 'string'],
-
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-
-            // Package itinerary
-            'days' => ['sometimes', 'array'],
-
-            'days.*.day_number' => [
-                'required',
-                'integer',
-                'min:1',
-                'distinct',
-            ],
-
-            'days.*.title' => [
-                'required',
-                'string',
-                'max:160',
-            ],
-
-            'days.*.description' => ['nullable', 'string'],
-            'days.*.activities' => ['nullable', 'string'],
-            'days.*.meals' => ['nullable', 'string', 'max:120'],
-            'days.*.stay' => ['nullable', 'string', 'max:160'],
+    /**
+     * Public endpoint: prices of ALL tiers for a travel date.
+     * final price = tier price + season price.
+     */
+    public function prices(Request $request, TourPackage $package)
+    {
+        $request->validate([
+            'date'       => 'nullable|date|after_or_equal:today',
+            'currency'   => 'nullable|string|size:3',
+            'travellers' => 'nullable|integer|min:1|max:50',
         ]);
+
+        abort_unless($package->status, 404);
+
+        return response()->json($package->load('tiers')->pricesForDate(
+            $request->input('date'),
+            $request->input('currency'),
+            (int) $request->input('travellers', 1)
+        ));
+    }
+
+    // ------------------------------------------------------------------
+
+    private function formData(TourPackage $package): array
+    {
+        $categoryId = old('tour_category_id', $package->tour_category_id);
+
+        return [
+            'package'       => $package,
+            'categories'    => TourCategory::active()->ordered()->get(),
+            'subcategories' => $categoryId
+                ? TourSubcategory::where('tour_category_id', $categoryId)->ordered()->get()
+                : collect(),
+        ];
+    }
+
+    private function packageFields(TourPackageRequest $request): array
+    {
+        return Arr::only($request->validated(), [
+            'tour_category_id', 'tour_subcategory_id', 'title', 'location',
+            'days', 'nights', 'short_description', 'tagline', 'overview', 'personal_information',
+        ]) + [
+            'status'      => $request->boolean('status'),
+            'is_featured' => $request->boolean('is_featured'),
+        ];
+    }
+
+    private function uniqueSlug(string $title): string
+    {
+        $slug = Str::slug($title);
+
+        return TourPackage::where('slug', $slug)->exists()
+            ? $slug . '-' . Str::lower(Str::random(4))
+            : $slug;
+    }
+
+    /**
+     * Gallery + seasons + tiers (with itinerary / included / excluded).
+     * Existing seasons and tiers are updated by id, new ones are created,
+     * removed ones are deleted. Tier ids stay stable.
+     */
+    private function syncRelations(TourPackage $package, TourPackageRequest $request): void
+    {
+        $data = $request->validated();
+
+        // ---- Cover image (listing card): replace the old file
+        if ($request->hasFile('cover_image')) {
+            if ($package->cover_image) {
+                Storage::disk('public')->delete($package->cover_image);
+            }
+            $package->update(['cover_image' => $request->file('cover_image')->store('tour-packages/covers', 'public')]);
+        }
+
+        // ---- Overview key facts
+        $package->facts()->delete();
+        foreach (array_values($data['facts'] ?? []) as $index => $fact) {
+            $package->facts()->create([
+                'label'      => $fact['label'],
+                'value'      => $fact['value'] ?? null,
+                'sort_order' => $index,
+            ]);
+        }
+
+        // ---- Gallery: delete ticked images, add new uploads
+        if (!empty($data['delete_images'])) {
+            foreach ($package->images()->whereIn('id', $data['delete_images'])->get() as $image) {
+                Storage::disk('public')->delete($image->image_path);
+                $image->delete();
+            }
+        }
+
+        $order = ($package->images()->max('sort_order') ?? -1) + 1;
+        foreach ($request->file('gallery', []) as $file) {
+            $package->images()->create([
+                'image_path' => $file->store('tour-packages', 'public'),
+                'sort_order' => $order++,
+            ]);
+        }
+
+        // ---- Seasons (package level)
+        $keepSeasons = [];
+        foreach ($data['seasons'] ?? [] as $row) {
+            $payload = Arr::only($row, ['name', 'start_date', 'end_date', 'price']);
+            $season  = !empty($row['id']) ? $package->seasons()->find($row['id']) : null;
+
+            if ($season) {
+                $season->update($payload);
+            } else {
+                $season = $package->seasons()->create($payload);
+            }
+            $keepSeasons[] = $season->id;
+        }
+        $package->seasons()->whereNotIn('id', $keepSeasons)->delete();
+
+        // ---- Tiers
+        $keepTiers = [];
+        foreach (array_values($data['tiers']) as $index => $row) {
+            $payload = [
+                'name'        => $row['name'],
+                'price'       => $row['price'],
+                'description' => $row['description'] ?? null,
+                'highlights'  => array_values(array_filter($row['highlights'] ?? [])),
+                'sort_order'  => $index,
+            ];
+            $tier    = !empty($row['id']) ? $package->tiers()->find($row['id']) : null;
+
+            if ($tier) {
+                $tier->update($payload);
+            } else {
+                $tier = $package->tiers()->create($payload);
+            }
+            $keepTiers[] = $tier->id;
+
+            // Itinerary
+            $tier->itineraries()->delete();
+            foreach (array_values($row['itineraries'] ?? []) as $day) {
+                $tier->itineraries()->create(Arr::only($day, ['day_number', 'title', 'description']));
+            }
+
+            // Included / excluded
+            $tier->allInclusions()->delete();
+            foreach (['included', 'excluded'] as $type) {
+                foreach (array_filter($row[$type] ?? []) as $item) {
+                    $tier->allInclusions()->create(['type' => $type, 'item' => $item]);
+                }
+            }
+        }
+        $package->tiers()->whereNotIn('id', $keepTiers)->delete();
     }
 }

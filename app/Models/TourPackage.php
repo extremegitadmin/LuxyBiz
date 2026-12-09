@@ -1,102 +1,132 @@
 <?php
 
 namespace App\Models;
-use App\Models\WellnessDuration;
+
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class TourPackage extends Model
 {
-    // protected $fillable = [
-    //     'tour_id',
-    //     'name',
-    //     'package_type',
-    //     'travel_tier',
-    //     'wellness_duration',
-    //     'wellness_duration_id',
-    //     'duration_label',
-    //     'price',
-    //     'description',
-    //     'inclusions',
-    //     'exclusions',
-    //     'override_itinerary',
-    //     'override_inclusions',
-    //     'override_exclusions',
-    //     'is_active',
-    //     'sort_order',
-    // ];
-    protected $fillable = [
-    'tour_id',
-    'name',
-    'package_type',
-    'travel_tier',
-    'wellness_duration',
-    'wellness_duration_id',
-    'duration_label',
-    'price',
-    'description',
-    'inclusions',
-    'exclusions',
-    'override_itinerary',
-    'override_inclusions',
-    'override_exclusions',
-    'is_active',
-    'sort_order',
-];
+    protected $guarded = [];
+    protected $casts = ['status' => 'boolean', 'is_featured' => 'boolean'];
 
-    protected function casts(): array
+    public function category()
     {
+        return $this->belongsTo(TourCategory::class, 'tour_category_id');
+    }
+
+    public function subcategory()
+    {
+        return $this->belongsTo(TourSubcategory::class, 'tour_subcategory_id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(TourPackageImage::class)->orderBy('sort_order');
+    }
+
+    public function facts()
+    {
+        return $this->hasMany(TourPackageFact::class)->orderBy('sort_order');
+    }
+
+    public function seasons()
+    {
+        return $this->hasMany(TourPackageSeason::class)->orderBy('start_date');
+    }
+
+    public function tiers()
+    {
+        return $this->hasMany(TourPackageTier::class)->orderBy('sort_order');
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', true);
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
+    }
+
+    /** Listing card image: the cover image, else the first gallery image. */
+    public function getCoverUrlAttribute(): ?string
+    {
+        if ($this->cover_image) {
+            return Storage::disk('public')->url($this->cover_image);
+        }
+
+        $first = $this->images->first();
+
+        return $first ? $first->url : null;
+    }
+
+    /** Lowest tier price in the base currency ("from" price on cards). */
+    public function startingPrice(): ?float
+    {
+        $min = $this->tiers()->min('price');
+
+        return $min === null ? null : (float) $min;
+    }
+
+    /**
+     * The season (if any) that covers the given travel date.
+     */
+    public function seasonForDate($date): ?TourPackageSeason
+    {
+        return $this->seasons()->forDate($date)->first();
+    }
+
+    /**
+     * Every tier with its price for the given travel date.
+     *
+     *   price per traveller = tier price + season price   (season price is 0 when no season matches)
+     *   total               = price per traveller x travellers
+     *
+     * $date may be null (no season applied). Amounts are converted to $currency
+     * using the stored daily rate; an unknown currency falls back to the base currency.
+     */
+    public function pricesForDate($date = null, ?string $currency = null, int $travellers = 1): array
+    {
+        $base     = config('tour.base_currency', 'INR');
+        $currency = strtoupper($currency ?: $base);
+        $rate     = TourExchangeRate::rateFor($currency);
+
+        if ($rate === null) {
+            $currency = $base;
+            $rate     = 1.0;
+        }
+
+        $convert     = fn (float $amount) => round($amount * $rate, 2);
+        $travellers  = max(1, $travellers);
+        $season      = $date ? $this->seasonForDate($date) : null;
+        $seasonPrice = $season ? (float) $season->price : 0.0;
+
         return [
-            'price' => 'decimal:2',
-            'is_active' => 'boolean',
-            'sort_order' => 'integer',
-            'override_itinerary' => 'boolean',
-            'override_inclusions' => 'boolean',
-            'override_exclusions' => 'boolean',
+            'date'          => $date ? Carbon::parse($date)->toDateString() : null,
+            'currency'      => $currency,
+            'base_currency' => $base,
+            'rates_date'    => $currency === $base ? null : TourExchangeRate::ratesDate(),
+            'travellers'    => $travellers,
+            'season'        => $season ? [
+                'id'    => $season->id,
+                'name'  => $season->name,
+                'price' => $convert($seasonPrice),
+            ] : null,
+            'tiers'         => $this->tiers->map(function ($tier) use ($seasonPrice, $convert, $travellers) {
+                $perTraveller = (float) $tier->price + $seasonPrice;
+
+                return [
+                    'id'           => $tier->id,
+                    'name'         => $tier->name,
+                    'tier_price'   => $convert((float) $tier->price),
+                    'season_price' => $convert($seasonPrice),
+                    'final_price'  => $convert($perTraveller),            // per traveller
+                    'total_price'  => $convert($perTraveller * $travellers),
+                ];
+            })->values()->all(),
         ];
-    }
-
-    public function tour(): BelongsTo
-    {
-        return $this->belongsTo(Tour::class);
-    }
-
-    public function wellnessDuration(): BelongsTo
-    {
-        return $this->belongsTo(WellnessDuration::class);
-    }
-
-    public function days(): HasMany
-    {
-        return $this->hasMany(TourPackageDay::class)
-            ->orderBy('day_number');
-    }
-
-    public function seasons(): HasMany
-    {
-        return $this->hasMany(TourPackageSeason::class)
-            ->orderBy('start_date');
-    }
-
-    public function effectiveDays()
-    {
-        return $this->override_itinerary
-            ? $this->days
-            : $this->tour->days;
-    }
-
-    public function effectiveInclusions(): string
-    {
-        return $this->override_inclusions
-            ? (string) $this->inclusions
-            : (string) $this->tour->inclusions;
-    }
-
-    public function effectiveExclusions(): string
-    {
-        return $this->override_exclusions
-            ? (string) $this->exclusions
-            : (string) $this->tour->exclusions;
     }
 }

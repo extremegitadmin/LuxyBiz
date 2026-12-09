@@ -3,117 +3,117 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TourCategoryRequest;
 use App\Models\TourCategory;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class TourCategoryController extends Controller
 {
-    // Category list
     public function index()
     {
-        $categories = TourCategory::orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $categories = TourCategory::withCount('subcategories')->ordered()->paginate(20);
 
-        return view('admin.tour-categories.index', compact('categories'));
+        return view('admin.tour.categories.index', compact('categories'));
     }
 
-    // Store new category
-    public function store(Request $request)
+    public function create()
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255|unique:tour_categories,name',
-            'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
-            'sort_order' => 'nullable|integer|min:0',
-        ]);
+        return view('admin.tour.categories.create', ['category' => new TourCategory(['status' => true, 'sort_order' => 0])]);
+    }
 
-        $data['slug'] = $this->generateSlug($data['name']);
-        $data['sort_order'] = $data['sort_order'] ?? 0;
+    public function store(TourCategoryRequest $request)
+    {
+        $data = $this->fields($request);
+        $data['slug'] = $data['slug'] ?: $this->uniqueSlug($data['name']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('tour-categories', 'public');
+        }
 
         TourCategory::create($data);
 
-        return redirect()
-            ->route('admin.tour-categories.index')
-            ->with('success', 'Tour category added successfully!');
+        return redirect()->route('admin.tour-categories.index')->with('success', 'Category added.');
     }
 
-    // Edit category
-    public function edit($id)
+    public function edit(TourCategory $category)
     {
-        $category = TourCategory::findOrFail($id);
-
-        return view('admin.tour-categories.edit', compact('category'));
+        return view('admin.tour.categories.edit', compact('category'));
     }
 
-    // Update category
-    public function update(Request $request, $id)
+    public function update(TourCategoryRequest $request, TourCategory $category)
     {
-        $category = TourCategory::findOrFail($id);
+        $data = $this->fields($request);
+        $data['slug'] = $data['slug'] ?: $this->uniqueSlug($data['name'], $category->id);
 
-        $data = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('tour_categories', 'name')->ignore($category->id),
-            ],
-            'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
-            'sort_order' => 'nullable|integer|min:0',
-        ]);
-
-        $data['slug'] = $this->generateSlug(
-            $data['name'],
-            $category->id
-        );
-
-        $data['sort_order'] = $data['sort_order'] ?? 0;
+        if ($request->hasFile('image')) {
+            $this->deleteImage($category->image);
+            $data['image'] = $request->file('image')->store('tour-categories', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $this->deleteImage($category->image);
+            $data['image'] = null;
+        }
 
         $category->update($data);
 
-        return redirect()
-            ->route('admin.tour-categories.index')
-            ->with('success', 'Tour category updated successfully!');
+        return redirect()->route('admin.tour-categories.index')->with('success', 'Category updated.');
     }
 
-    // Delete category
-    public function destroy($id)
+    public function destroy(TourCategory $category)
     {
-        $category = TourCategory::findOrFail($id);
-
-        $category->delete();
-
-        return redirect()
-            ->route('admin.tour-categories.index')
-            ->with('success', 'Tour category deleted successfully!');
-    }
-
-    // Generate unique slug
-    private function generateSlug($value, $ignoreId = null)
-    {
-        $slug = Str::slug($value);
-
-        if ($slug === '') {
-            $slug = 'category';
+        if ($category->subcategories()->exists() || $category->packages()->exists()) {
+            return back()->withErrors('Remove this category\'s subcategories and packages first.');
         }
 
-        $originalSlug = $slug;
-        $count = 1;
+        $this->deleteImage($category->image);
+        $category->delete();
 
-        while (
-            TourCategory::where('slug', $slug)
-                ->when($ignoreId, function ($query) use ($ignoreId) {
-                    $query->where('id', '!=', $ignoreId);
-                })
-                ->exists()
-        ) {
-            $count++;
-            $slug = $originalSlug . '-' . $count;
+        return redirect()->route('admin.tour-categories.index')->with('success', 'Category deleted.');
+    }
+
+    // ------------------------------------------------------------------
+
+    /** Text/number/boolean columns only. The image file is handled separately. */
+    private function fields(TourCategoryRequest $request): array
+    {
+        $v = $request->validated();
+
+        return [
+            'name'              => $v['name'],
+            'slug'              => $v['slug'] ?? null,
+            'short_description' => $v['short_description'] ?? null,
+            'sort_order'        => (int) ($v['sort_order'] ?? 0),
+            'status'            => $request->boolean('status'),
+        ];
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'category';
+        $slug = $base;
+        $i = 2;
+
+        while (TourCategory::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $i++;
         }
 
         return $slug;
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    public function subcategories(TourCategory $category)
+    {
+        return response()->json(
+            $category->subcategories()
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get()
+        );
     }
 }
