@@ -72,28 +72,26 @@ return [
             'admin.tour-categories.delete' => 'Delete tour categories',
         ],
 
-        'Tours' => [
-            'admin.tours.view' => 'View tours',
-            'admin.tours.create' => 'Create tours',
-            'admin.tours.edit' => 'Edit tours',
-            'admin.tours.delete' => 'Delete tours',
-            'admin.tours.preview' => 'Preview tours',
-            'admin.tours.duplicate' => 'Duplicate tours',
-            'admin.tours.publish' => 'Publish or unpublish tours',
-            'admin.tours.permanent-delete' => 'Permanently delete tours',
-            'admin.tours.itinerary.view' => 'View tour itineraries',
-            'admin.tours.itinerary.create' => 'Add itinerary days',
-            'admin.tours.itinerary.edit' => 'Edit itinerary days',
-            'admin.tours.itinerary.delete' => 'Delete itinerary days',
-            'admin.tours.gallery.delete' => 'Delete tour gallery images',
+        'Tour Subcategories' => [
+            'admin.tour-subcategories.view' => 'View tour subcategories',
+            'admin.tour-subcategories.create' => 'Create tour subcategories',
+            'admin.tour-subcategories.edit' => 'Edit tour subcategories',
+            'admin.tour-subcategories.delete' => 'Delete tour subcategories',
         ],
+
         'Tour Packages' => [
             'admin.tour-packages.view' => 'View tour packages',
             'admin.tour-packages.create' => 'Create tour packages',
             'admin.tour-packages.edit' => 'Edit tour packages',
             'admin.tour-packages.delete' => 'Delete tour packages',
+            'admin.tour-packages.prices' => 'View package prices',
         ],
 
+        'Departure Summary' => [
+            'admin.departures.view' => 'View departure summary and booking counts',
+            'admin.departures.bookings' => 'View bookings for a package travel date',
+        ],
+      
         'Objectives' => [
             'admin.objectives.view' => 'View objectives',
             'admin.objectives.create' => 'Create objectives',

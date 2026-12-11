@@ -1,89 +1,136 @@
+
 @extends('admin.layouts.master')
-@section('title', 'Departures')
-<style>
-    .panel {
-    background: #ffffff;
-    border: 1px solid #e3e8ef;
-    border-radius: 8px;
-}
-</style>
+
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4>Tour Departures</h4>
+<div class="container-fluid">
 
-    <a href="{{ route('admin.tours.index') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Back to Tours
-    </a>
-    <!-- <a href="{{ url()->previous() }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Back to Tours
-    </a> -->
-</div>
-<form method="POST" action="{{ route('admin.departures.store') }}" class="panel panel-body mb-3 row g-2 align-items-end">
-    @csrf
-    <div class="col-12 fw-semibold">Add a departure</div>
-    <div class="col-md-4"><label class="form-label small" for="n-tour">Tour</label>
-        <select id="n-tour" name="tour_id" class="form-select">
-            <option value="">Choose a tour</option>
-            @foreach ($tours as $t)<option value="{{ $t->id }}" @selected(old('tour_id', request('tour_id')) == $t->id)>{{ $t->title }}</option>@endforeach
-        </select></div>
-    <div class="col-md-2"><label class="form-label small" for="n-date">Departure date</label>
-        <input id="n-date" type="date" name="departs_on" class="form-control" value="{{ old('departs_on') }}" min="{{ today()->toDateString() }}"></div>
-    <div class="col-md-2"><label class="form-label small" for="n-cap">Capacity</label>
-        <input id="n-cap" type="number" min="1" name="capacity" class="form-control" value="{{ old('capacity', 12) }}"></div>
-    <div class="col-md-2"><label class="form-label small" for="n-price">Price override</label>
-        <input id="n-price" type="number" step="0.01" min="0" name="price_override" class="form-control" value="{{ old('price_override') }}" placeholder="Tour price"></div>
-    <div class="col-md-2"><button class="btn btn-primary w-100">Add departure</button></div>
-</form>
-
-<form method="GET" class="d-flex flex-wrap gap-2 mb-3">
-    <select name="tour_id" class="form-select w-auto" aria-label="Filter by tour">
-        <option value="">All tours</option>
-        @foreach ($tours as $t)<option value="{{ $t->id }}" @selected(request('tour_id') == $t->id)>{{ $t->title }}</option>@endforeach
-    </select>
-    <select name="status" class="form-select w-auto" aria-label="Filter by status">
-        <option value="">Any status</option>
-        <option value="open" @selected(request('status') === 'open')>Open</option>
-        <option value="closed" @selected(request('status') === 'closed')>Closed</option>
-    </select>
-    <div class="form-check align-self-center ms-1">
-        <input class="form-check-input" type="checkbox" name="past" value="1" id="past" @checked(request()->boolean('past'))>
-        <label class="form-check-label" for="past">Show past departures</label>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>Departure Summary</h4>
     </div>
-    <button class="btn btn-outline-primary">Apply</button>
-</form>
 
-<div class="panel">
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>Tour</th><th>Date</th><th>Capacity</th><th>Price override</th><th>Status</th><th>Booked</th><th class="text-end">Save</th></tr></thead>
-            <tbody>
-            @forelse ($departures as $d)
-                @php $booked = (int) $d->seats_booked; $form = 'dep-' . $d->id; @endphp
-                <tr>
-                    <td>{{ $d->tour?->title }}
-                        <div class="small text-secondary">Tour price {{ $d->tour?->currency }} {{ number_format($d->tour?->base_price ?? 0, 2) }}</div></td>
-                    <td><input form="{{ $form }}" type="date" name="departs_on" value="{{ $d->departs_on->toDateString() }}" class="form-control form-control-sm" aria-label="Departure date"></td>
-                    <td style="width:100px"><input form="{{ $form }}" type="number" min="{{ max(1, $booked) }}" name="capacity" value="{{ $d->capacity }}" class="form-control form-control-sm" aria-label="Capacity"></td>
-                    <td style="width:140px"><input form="{{ $form }}" type="number" step="0.01" min="0" name="price_override" value="{{ $d->price_override }}" class="form-control form-control-sm" aria-label="Price override"></td>
-                    <td style="width:120px"><select form="{{ $form }}" name="status" class="form-select form-select-sm" aria-label="Status">
-                        <option value="open" @selected($d->status === 'open')>Open</option>
-                        <option value="closed" @selected($d->status === 'closed')>Closed</option></select></td>
-                    <td>{{ $booked }} of {{ $d->capacity }}</td>
-                    <td class="text-end text-nowrap">
-                        <form id="{{ $form }}" method="POST" action="{{ route('admin.departures.update', $d) }}" class="d-inline">@csrf @method('PUT')
-                            <button class="btn btn-sm btn-primary">Save</button></form>
-                        @if ($booked === 0 && ! $d->bookings()->exists())
-                            <form method="POST" action="{{ route('admin.departures.destroy', $d) }}" class="d-inline" onsubmit="return confirm('Delete this departure?')">@csrf @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger">Delete</button></form>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="p-4 text-secondary">No departures found. Add one above to open a tour for booking.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+    {{-- Filters --}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.departures.index') }}">
+                <div class="row align-items-end">
+
+                    <div class="col-md-4 mb-3">
+                        <label>Package Name</label>
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search package..."
+                            value="{{ request('search') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label>Category</label>
+                        <select name="category_id" class="form-control">
+                            <option value="">All Categories</option>
+                            @foreach($categories as $category)
+                                <option
+                                    value="{{ $category->id }}"
+                                    {{ request('category_id') == $category->id ? 'selected' : '' }}
+                                >
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label>Travel Date</label>
+                        <input
+                            type="date"
+                            name="travel_date"
+                            class="form-control"
+                            value="{{ request('travel_date') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-2 mb-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Filter
+                        </button>
+                    </div>
+
+                </div>
+
+                <a href="{{ route('admin.departures.index') }}" class="btn btn-sm btn-secondary">
+                    Reset Filters
+                </a>
+            </form>
+        </div>
     </div>
+
+    {{-- Summary table --}}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Package Travel Summary</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Package Name</th>
+                        <th>Category</th>
+                        <th>Travel Date</th>
+                        <th>Booking Count</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse($summaries as $summary)
+                        <tr>
+                            <td>{{ $summaries->firstItem() + $loop->index }}</td>
+
+                            <td>{{ $summary->package_title }}</td>
+
+                            <td>{{ $summary->category_name ?? '-' }}</td>
+
+                            <td>
+                                {{ \Carbon\Carbon::parse($summary->travel_start_date)->format('d M Y') }}
+                            </td>
+
+                            <td>
+                                <a href="{{ route('admin.departures.bookings', [
+                                    'package' => $summary->package_id,
+                                    'travel_date' => $summary->travel_start_date
+                                ]) }}">
+                                    {{ $summary->booking_count }}
+                                </a>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ route('admin.departures.bookings', [
+                                        'package' => $summary->package_id,
+                                        'travel_date' => $summary->travel_start_date
+                                    ]) }}"
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    View Bookings
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No booking records found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            {{ $summaries->links() }}
+        </div>
+    </div>
+
 </div>
-<div class="mt-3">{{ $departures->links() }}</div>
 @endsection
