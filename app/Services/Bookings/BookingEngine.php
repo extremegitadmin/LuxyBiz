@@ -62,7 +62,7 @@ class BookingEngine
         if ($departure->capacity === null) {
             return null;   // blank capacity = no seat limit
         }
-        $booked = (int) Booking::query()->where('tour_departure_id', $departure->id)->where('status', '!=', 'cancelled')->sum('travelers_count');
+        $booked = (int) Booking::query()->where('tour_departure_id', $departure->id)->whereNotIn('status', Booking::RELEASED_STATUSES)->sum('travelers_count');
 
         return max(0, (int) $departure->capacity - $booked);
     }
@@ -245,7 +245,7 @@ class BookingEngine
                 $package = TourPackage::query()->find($data['tour_package_id']) ?? throw new \DomainException('Choose a package.');
                 [$adults, $ages] = $this->guests($travelers);
                 $quote = $this->quotePackage($tour, $departure, $package, $adults, $ages, (string) ($data['room_mode'] ?? 'shared'),
-                    (string) ($data['currency'] ?? config('pricing.default_currency', 'USD')), $insurance, $ignoreCutoff);
+                    (string) ($data['currency'] ?? config('pricing.default_currency', 'INR')), $insurance, $ignoreCutoff);
             } else {
                 $quote = $this->quote($tour, $departure, count($travelers), $insurance, $ignoreCutoff);
             }

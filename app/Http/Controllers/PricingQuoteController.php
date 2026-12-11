@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
  */
 class PricingQuoteController extends Controller
 {
-    /** Countries/currencies for the dropdown. USD is the default (client). */
+    /** Countries/currencies for the dropdown. INR is the default (client). */
     public function currencies(ExchangeRateService $rates): JsonResponse
     {
         $list = [];
@@ -24,7 +24,7 @@ class PricingQuoteController extends Controller
             $list[] = ['code' => $code, 'name' => $c['name'], 'symbol' => $c['symbol'], 'country' => $c['country']];
         }
 
-        return response()->json(['default' => config('pricing.default_currency'), 'currencies' => $list])->header('Cache-Control', 'public, max-age=300');
+        return response()->json(['default' => config('pricing.default_currency'), 'airfare_note' => (string) config('pricing.airfare_note'), 'currencies' => $list])->header('Cache-Control', 'public, max-age=300');
     }
 
     public function quote(Request $request, BookingEngine $engine): JsonResponse
@@ -50,7 +50,7 @@ class PricingQuoteController extends Controller
         try {
             $quote = $engine->quotePackage(
                 $tour, $departure, $package, (int) $data['adults'], array_map('intval', $data['children_ages'] ?? []),
-                $data['room_mode'] ?? 'shared', $data['currency'] ?? (string) config('pricing.default_currency', 'USD'), false,
+                $data['room_mode'] ?? 'shared', $data['currency'] ?? (string) config('pricing.default_currency', 'INR'), false,
             );
         } catch (\DomainException $e) {
             return response()->json(['ok' => false, 'error' => $e->getMessage()], 422);
@@ -63,6 +63,8 @@ class PricingQuoteController extends Controller
             'quote' => $quote->toArray(),
             // Shown at checkout (client): bookings are unlimited, but close a few days before the tour.
             'availability_note' => 'Booking for this departure is open until ' . $departure->departs_on->copy()->subDays($days)->format('d M Y') . ' (' . $days . ' ' . ($days === 1 ? 'day' : 'days') . ' before it starts).',
+            // Checkout summary notes (client): airfare is excluded.
+            'notes' => [(string) config('pricing.airfare_note')],
             'show_room_toggle' => (int) $data['adults'] >= (int) config('pricing.room_toggle_min_adults', 2),
         ])->header('Cache-Control', 'no-store');
     }

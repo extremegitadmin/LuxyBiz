@@ -32,7 +32,7 @@ class DepartureController extends Controller
     {
         $departure->load('tour:id,title,currency,base_price');
 
-        $bookings = $departure->bookings()->where('status', '!=', 'cancelled')
+        $bookings = $departure->bookings()->whereNotIn('status', \App\Models\Booking::RELEASED_STATUSES)
             ->with(['user:id,name,email', 'travelers'])->orderBy('created_at')->get();
 
         return view('admin.departures.show', [
@@ -74,7 +74,7 @@ class DepartureController extends Controller
             'status' => ['required', Rule::in(['open', 'closed'])],
         ]);
 
-        $booked = (int) $departure->bookings()->where('status', '!=', 'cancelled')->sum('travelers_count');
+        $booked = (int) $departure->bookings()->whereNotIn('status', \App\Models\Booking::RELEASED_STATUSES)->sum('travelers_count');
         if ($data['capacity'] < $booked) {
             return back()->with('error', "Capacity cannot be lower than the {$booked} seats already booked.");
         }

@@ -26,6 +26,7 @@ return [
             'admin.bookings.view' => 'View bookings (list and detail)',
             'admin.bookings.edit' => 'Edit bookings',
             'admin.bookings.export' => 'Export bookings to CSV',
+            'admin.bookings.confirm' => 'Change the booking status and confirm hotel, taxi, houseboat and Ayurveda arrangements one by one (the customer is emailed)',
         ],
         'Payments' => [
             'admin.payments.view' => 'View payments (list and detail)',
