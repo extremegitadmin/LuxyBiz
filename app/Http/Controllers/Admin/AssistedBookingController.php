@@ -60,7 +60,7 @@ class AssistedBookingController extends Controller
         // Tabs and money follow the search, staff and dates, but not the payment tab itself.
         $counts = (clone $base)->selectRaw('payment_status, count(*) as n')->groupBy('payment_status')->pluck('n', 'payment_status');
 
-        $owing = (clone $base)->whereNotIn('status', ['cancelled'])->whereIn('payment_status', ['unpaid', 'partial'])
+        $owing = (clone $base)->whereNotIn('status', Booking::RELEASED_STATUSES)->whereIn('payment_status', ['unpaid', 'partial'])
             ->withSum(['payments as charged_total' => fn ($q) => $q->where('type', 'charge')->where('status', 'succeeded')], 'amount')
             ->withSum(['payments as refunded_total' => fn ($q) => $q->where('type', 'refund')->where('status', 'succeeded')], 'amount')
             ->get(['id', 'total_amount', 'currency'])

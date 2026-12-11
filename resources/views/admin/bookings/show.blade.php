@@ -99,6 +99,8 @@
         </div>
     @endif
 
+    @include('admin.bookings._status')
+
     @can('admin.cancellations.create')
         @include('admin.bookings._cancel')
     @endcan

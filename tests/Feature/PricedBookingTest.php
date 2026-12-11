@@ -237,6 +237,7 @@ class PricedBookingTest extends TestCase
         $this->assertSame('Winter', $q['breakdown']['season']);
         $this->assertTrue($r->json('show_room_toggle'));
         $this->assertStringContainsString('05 Feb 2027', $r->json('availability_note'));   // cut-off: 10 Feb minus 5 days
+        $this->assertSame(['Airfare is excluded.'], $r->json('notes'));
         $r->assertHeader('Cache-Control', 'no-store, private');
     }
 
@@ -254,10 +255,11 @@ class PricedBookingTest extends TestCase
         $this->getJson($this->quoteUrl(['currency' => 'JPY']))->assertStatus(422)->assertJsonPath('ok', false);
     }
 
-    public function test_the_currency_list_has_usd_as_the_default(): void
+    public function test_the_currency_list_has_inr_as_the_default(): void
     {
         $r = $this->getJson(route('pricing.currencies'))->assertOk();
-        $this->assertSame('USD', $r->json('default'));
+        $this->assertSame('INR', $r->json('default'));
+        $this->assertSame('Airfare is excluded.', $r->json('airfare_note'));
         $codes = array_column($r->json('currencies'), 'code');
         $this->assertContains('INR', $codes);
         $this->assertContains('USD', $codes);

@@ -99,3 +99,4 @@ require __DIR__ . '/admin/customers.php';
 require __DIR__ . '/admin/masters.php';
 require __DIR__ . '/pricing.php';
 require __DIR__ . '/tour.php';
+require __DIR__ . '/admin/booking_status.php';
