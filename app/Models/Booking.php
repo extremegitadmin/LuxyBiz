@@ -76,6 +76,11 @@ class Booking extends Model
         return $ref;
     }
 
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(TourPackage::class, 'tour_id');
+    }
+
     // ---- Relations -------------------------------------------------------
 
     /** The customer. */

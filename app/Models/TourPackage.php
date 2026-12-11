@@ -5,12 +5,16 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
-
+use App\Models\Objective;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TourPackage extends Model
 {
     protected $guarded = [];
-    protected $casts = ['status' => 'boolean', 'is_featured' => 'boolean'];
-
+    protected $casts = [ 'is_featured' => 'boolean'];
+    public function objective(): BelongsTo
+    {
+        return $this->belongsTo(Objective::class);
+    }
     public function category()
     {
         return $this->belongsTo(TourCategory::class, 'tour_category_id');
@@ -41,15 +45,15 @@ class TourPackage extends Model
         return $this->hasMany(TourPackageTier::class)->orderBy('sort_order');
     }
 
-    public function scopeActive($query)
-    {
-        return $query->where('status', true);
-    }
+    // public function scopeActive($query)
+    // {
+    //     return $query->where('status', true);
+    // }
 
-    public function scopeFeatured($query)
-    {
-        return $query->where('is_featured', true);
-    }
+    // public function scopeFeatured($query)
+    // {
+    //     return $query->where('is_featured', true);
+    // }
 
     /** Listing card image: the cover image, else the first gallery image. */
     public function getCoverUrlAttribute(): ?string

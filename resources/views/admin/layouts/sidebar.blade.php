@@ -27,24 +27,38 @@
       
       
       <li class="menu-label">Tour management</li>
+      @can('admin.tour-categories.view')
       <li>
           <a href="{{ route('admin.tour-categories.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">category</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">category</i>
+              </div>
               <div class="menu-title">Categories</div>
           </a>
       </li>
+      @endcan
+
+      @can('admin.tour-subcategories.view')
       <li>
           <a href="{{ route('admin.tour-subcategories.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">account_tree</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">account_tree</i>
+              </div>
               <div class="menu-title">Subcategories</div>
           </a>
       </li>
+      @endcan
+
+      @can('admin.tour-packages.view')
       <li>
           <a href="{{ route('admin.tour-packages.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">flight_takeoff</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">flight_takeoff</i>
+              </div>
               <div class="menu-title">Tour packages</div>
           </a>
       </li>
+      @endcan
 
       {{-- Customize package --}}
       @can('admin.customize.view')
@@ -67,27 +81,16 @@
       </li>
       @endcan
 
-      <!-- @can('admin.departures.view')
-      <li class="{{ request()->routeIs('admin.departures.*') ? 'mm-active' : '' }}">
+      @can('admin.departures.view')
+      <li>
           <a href="{{ route('admin.departures.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">event</i>
-              </div>
-              <div class="menu-title">Departures</div>
-          </a>
-      </li>
-      @endcan -->
-
-      <!-- @can('admin.departure-operations.view')
-      <li class="{{ request()->routeIs('admin.departure-operations.*') ? 'mm-active' : '' }}">
-          <a href="{{ route('admin.departure-operations.index') }}">
               <div class="parent-icon">
                   <i class="material-icons-outlined">event_available</i>
               </div>
-              <div class="menu-title">Departure Operations</div>
+              <div class="menu-title">Departure Summary</div>
           </a>
       </li>
-      @endcan     -->
+      @endcan
       <!-- END TOUR -->
 
       @canany(['admin.bookings.view', 'admin.assisted.view', 'admin.customers.view', 'admin.payments.view', 'admin.payments.events.view'])

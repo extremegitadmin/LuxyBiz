@@ -90,11 +90,11 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-5">
                 <label class="form-label">Package title</label>
                 <input type="text" id="package_title" name="title" class="form-control" value="{{ old('title', $package->title) }}" required>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label class="form-label">Slug</label>
                 <input type="text"
                     name="slug"
@@ -103,6 +103,19 @@
                     value="{{ old('slug', $package->slug) }}"
                     required>
                 <small class="text-muted">Auto-generated from title. You can edit it manually.</small>
+            </div>
+            <div class="col-md-3">
+                <label for="objective_id" class="form-label">Objective</label>
+                <select name="objective_id" id="objective_id" class="form-select @error('objective_id') is-invalid @enderror">
+                    <option value="">Select Objective</option>
+                    @foreach($objectives as $objective)
+                        <option value="{{ $objective->id }}" {{ old('objective_id', $package->objective_id) == $objective->id ? 'selected' : '' }}>{{ $objective->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('objective_id')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label">Location</label>
@@ -130,8 +143,12 @@
             <div class="col-md-6">
                 <input type="hidden" name="status" value="0">
                 <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="status" value="1" id="status" @checked(old('status', $package->exists ? $package->status : true))>
-                    <label class="form-check-label" for="status">Active (visible on the website)</label>
+                     <input class="form-check-input" type="checkbox"
+                    name="status" value="1" id="status"
+                    @checked(old('status', $package->exists ? $package->status : true))>
+                    <label class="form-check-label" for="status">
+                        Active (visible on the website)
+                    </label>
                 </div>
                 <input type="hidden" name="is_featured" value="0">
                 <div class="form-check">
@@ -139,6 +156,7 @@
                     <label class="form-check-label" for="is_featured">Featured journey (homepage)</label>
                 </div>
             </div>
+            
         </div>
     </div>
 

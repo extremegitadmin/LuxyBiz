@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\TourPackageController;
 use App\Livewire\Admin\Tours\Packages\Index as PackageIndex;
 use App\Livewire\Admin\Tours\Packages\Form as PackageForm;
 use App\Http\Controllers\Admin\WellnessDurationController;
+use App\Http\Controllers\Admin\DepartureSummaryController;
 Route::prefix('admin')->name('admin.')->group(function () {
 
     // Tour categories (the existing category module is reused).
@@ -39,15 +40,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Objectives
     Route::resource('objectives', ObjectiveController::class)->only(['index', 'store', 'update', 'destroy']);
 
-    // Tour Packages (Silver, Gold, Platinum)
-    // Route::prefix('tours/{tour}/packages')->name('tours.packages.')->controller(TourPackageController::class)->group(function () {
-    //     Route::get('/', 'index')->name('index');
-    //     Route::get('/create', 'create')->name('create');
-    //     Route::post('/', 'store')->name('store');
-    //     Route::get('/{package}/edit', 'edit')->name('edit');
-    //     Route::put('/{package}', 'update')->name('update');
-    //     Route::delete('/{package}', 'destroy')->name('destroy');
-    // });
     // Tour Packages - Livewire listing page.
     Route::get('tours/{tour}/packages', PackageIndex::class)
         ->name('tours.packages.index');
@@ -71,17 +63,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
     // Departures
-    Route::resource('departures', DepartureController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
-    Route::patch('departures/{departure}/toggle', [DepartureController::class, 'toggle'])
-        ->name('departures.toggle');
-
-    // Departure Operations
-    Route::prefix('departure-operations')->name('departure-operations.')->group(function () {
-        Route::get('/', [DepartureOperationsController::class, 'index'])->name('index');
-        Route::get('/{departure}', [DepartureOperationsController::class, 'show'])->name('show');
-        Route::get('/{departure}/manifest', [DepartureOperationsController::class, 'manifest'])->name('manifest');
-        Route::patch('/{departure}/toggle-sales', [DepartureOperationsController::class, 'toggleSales'])->name('toggle-sales');
-
+    Route::prefix('departures')->name('departures.')->controller(DepartureSummaryController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{package}/bookings', 'bookings')->name('bookings');
     });
 
     
