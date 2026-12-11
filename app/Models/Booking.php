@@ -16,7 +16,28 @@ class Booking extends Model
 {
     use HasFactory;
 
-    public const STATUSES = ['pending', 'confirmed', 'cancellation_requested', 'cancelled', 'completed'];
+    public const STATUSES = [
+        'pending', 'availability_pending', 'supplier_pending', 'payment_pending', 'partially_confirmed', 'confirmed',
+        'rejected', 'cancellation_requested', 'refund_processing', 'cancelled', 'completed',
+    ];
+
+    /** What staff and customers read. "pending" is the first step: the request has arrived. */
+    public const STATUS_LABELS = [
+        'pending' => 'Booking request received',
+        'availability_pending' => 'Availability verification pending',
+        'supplier_pending' => 'Supplier confirmation pending',
+        'payment_pending' => 'Payment pending',
+        'partially_confirmed' => 'Partially confirmed',
+        'confirmed' => 'Confirmed',
+        'rejected' => 'Rejected / unavailable',
+        'cancellation_requested' => 'Cancellation requested',
+        'refund_processing' => 'Refund processing',
+        'cancelled' => 'Cancelled',
+        'completed' => 'Completed',
+    ];
+
+    /** These bookings no longer hold seats on a departure. */
+    public const RELEASED_STATUSES = ['cancelled', 'rejected', 'refund_processing'];
     public const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid', 'refunded'];
     public const SOURCES = ['web', 'csr'];
 
@@ -144,6 +165,24 @@ class Booking extends Model
         };
 
         $this->update(['payment_status' => $status]);
+
+        // Once every arrangement is confirmed, payment decides between "payment pending" and "confirmed".
+        app(\App\Services\Bookings\BookingStatusService::class)->recalculate($this, null, 'payment');
+    }
+
+    public function services(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BookingService::class)->orderBy('id');
+    }
+
+    public function statusLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BookingStatusLog::class)->latest('id');
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status));
     }
     protected static function booted(): void
 {

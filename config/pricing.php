@@ -19,8 +19,11 @@ return [
         'AED' => ['name' => 'UAE Dirham', 'symbol' => 'AED', 'country' => 'United Arab Emirates'],
     ],
 
-    // Shown first in the country dropdown (client: USD is the default).
-    'default_currency' => env('PRICING_DEFAULT_CURRENCY', 'USD'),
+    // Shown first in the country dropdown (client review: INR is the default).
+    'default_currency' => env('PRICING_DEFAULT_CURRENCY', 'INR'),
+
+    // Shown in the checkout summary and on package pages (client: airfare is not included).
+    'airfare_note' => 'Airfare is excluded.',
 
     // Live rates: free Frankfurter API (no key). Rates are saved in the database; a saved rate older than this is refreshed
     // on use, and if the API is down the last saved rate is used (client: "fall back to the last saved rate").
