@@ -33,8 +33,8 @@ class PaymentLinkNotification extends Notification
             ->view('emails.payment-link', [
                 'name' => $booking->user?->name ?? $booking->leadTraveler?->full_name ?? 'there',
                 'bookingReference' => $booking->reference,
-                'tour' => $booking->tour?->title,
-                'departsOn' => $booking->departure?->departs_on?->format('d M Y'),
+                'tour' => $booking->displayTitle(),
+                'departsOn' => $booking->startsOn()?->format('d M Y'),
                 'currency' => $this->request->currency,
                 'amount' => (float) $this->request->amount,
                 'url' => $this->url,

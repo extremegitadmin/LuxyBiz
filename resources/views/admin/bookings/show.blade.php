@@ -59,7 +59,7 @@
                     <div class="fw-semibold">{{ $booking->user->name ?? 'Guest' }}</div>
                     @if ($booking->user?->email)<div class="small text-secondary">{{ $booking->user->email }}</div>@endif
                 </div>
-                <div class="col-6 col-md-3"><div class="text-secondary small">Tour</div><div class="fw-semibold">Tour #{{ $booking->tour_id }}</div>
+                <div class="col-6 col-md-3"><div class="text-secondary small">{{ $booking->tour_id ? 'Tour' : 'Package' }}</div><div class="fw-semibold">{{ $booking->tour_id ? 'Tour #' . $booking->tour_id : ($booking->displayTitle() ?? 'Package #' . $booking->tour_package_id) }}</div>
                     @if ($booking->tour_departure_id)<div class="small text-secondary">Departure #{{ $booking->tour_departure_id }}</div>@endif
                 </div>
                 <div class="col-6 col-md-3"><div class="text-secondary small">Travelers</div><div class="fw-semibold">{{ $booking->travelers_count }}</div>

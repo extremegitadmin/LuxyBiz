@@ -42,7 +42,7 @@ class CancellationDecisionNotification extends Notification
                 'approved' => $approved,
                 'bookingReference' => $booking->reference,
                 'requestReference' => $r->reference,
-                'tour' => $booking->tour?->title,
+                'tour' => $booking->displayTitle(),
                 'currency' => $r->currency,
                 'refund' => $approved ? $r->refundAmount() : 0.0,
                 'creditPercent' => $policy->creditPercent,
