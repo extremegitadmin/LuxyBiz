@@ -300,7 +300,7 @@
                             </dd>
                             <dt class="text-secondary small fw-normal">Customer</dt>
                             <dd>{{ $customer }}@if ($booking->user?->email)<div class="small text-secondary">{{ $booking->user->email }}</div>@endif</dd>
-                            <dt class="text-secondary small fw-normal">Tour</dt><dd>{{ $booking->tour?->title ?: '-' }}</dd>
+                            <dt class="text-secondary small fw-normal">Tour</dt><dd>{{ $booking->displayTitle() ?: '-' }}</dd>
                             <dt class="text-secondary small fw-normal">Departure</dt>
                             <dd>{!! $departs ? e($departs->format('d M Y')) : '<span class="text-secondary">not set</span>' !!}</dd>
                             <dt class="text-secondary small fw-normal">Travelers</dt><dd>{{ $booking->travelers_count }}</dd>

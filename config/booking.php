@@ -5,6 +5,8 @@
  * PLACEHOLDER VALUES until the client confirms them (open questions: insurance price, maximum group size).
  */
 return [
+    'insurance_enabled' => (bool) env('BOOKING_INSURANCE_ENABLED', false),
+
     // Travel insurance price per traveler, in each currency. Placeholder (85 USD is what the demo data uses).
     'insurance_per_traveler' => [
         'USD' => (float) env('BOOKING_INSURANCE_USD', 85),

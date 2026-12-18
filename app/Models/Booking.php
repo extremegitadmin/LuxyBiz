@@ -52,6 +52,7 @@ class Booking extends Model
             'insurance_selected' => 'boolean',
             'gst_amount' => 'decimal:2',
             'gst_rate' => 'decimal:2',
+            'group_discount_percent' => 'decimal:2',
             'exchange_rate' => 'decimal:8',
             'price_inr' => 'decimal:2',
             'first_adult_price_inr' => 'decimal:2',
@@ -75,7 +76,24 @@ class Booking extends Model
 
         return $ref;
     }
+    public function startsOn(): ?\Illuminate\Support\Carbon
+    {
+        $d = $this->departure?->departs_on ?? $this->travel_start_date ?? $this->tour_date;
 
+        return $d ? \Illuminate\Support\Carbon::parse($d)->startOfDay() : null;
+    }
+
+    /** The catalogue package this booking was made for (bookings made by package and date have no tour). */
+    public function tourPackage(): BelongsTo
+    {
+        return $this->belongsTo(TourPackage::class, 'tour_package_id');
+    }
+
+    /** Name to show for what was booked: the tour, else the package. */
+    public function displayTitle(): ?string
+    {
+        return $this->tour?->title ?? $this->tourPackage?->title;
+    }
     public function package(): BelongsTo
     {
         return $this->belongsTo(TourPackage::class, 'tour_id');

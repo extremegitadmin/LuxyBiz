@@ -81,10 +81,12 @@
                     <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="add-traveler">Add traveler</button>
                 </div>
                 <div id="travelers"></div>
+                @if (config('booking.insurance_enabled'))
                 <div class="form-check mt-3">
                     <input class="form-check-input" type="checkbox" name="insurance_selected" value="1" id="insurance" @checked(old('insurance_selected'))>
                     <label class="form-check-label" for="insurance">Add travel insurance</label>
                 </div>
+                @endif
                 <div class="mt-3"><label class="form-label" for="notes">Notes (optional)</label>
                     <textarea name="notes" id="notes" rows="2" maxlength="1000" class="form-control">{{ old('notes') }}</textarea>
                     <div class="form-text">Do not type medical details or card numbers here.</div></div>
@@ -200,7 +202,7 @@
         qTimer = setTimeout(async () => {
             const tour = $('tour_id').value, dep = $('tour_departure_id').value, n = $('travelers').children.length;
             if (!tour || !dep || !n) { $('quote').textContent = 'Choose a tour and a departure to see the price.'; return; }
-            const qs = new URLSearchParams({tour_id: tour, tour_departure_id: dep, travelers: n, insurance: $('insurance').checked ? 1 : 0});
+            const qs = new URLSearchParams({tour_id: tour, tour_departure_id: dep, travelers: n, insurance: $('insurance') && $('insurance').checked ? 1 : 0});
             const r = await fetch(@json(route('admin.assisted.quote')) + '?' + qs, {headers: {'Accept': 'application/json'}});
             if (!r.ok) { $('quote').textContent = 'Could not calculate the price.'; return; }
             const d = await r.json();
@@ -212,7 +214,7 @@
     }
     $('tour_id').addEventListener('change', fillDepartures);
     $('tour_departure_id').addEventListener('change', refreshQuote);
-    $('insurance').addEventListener('change', refreshQuote);
+    if ($('insurance')) { $('insurance').addEventListener('change', refreshQuote); }
     $('assisted-form').addEventListener('submit', () => { $('submit-btn').disabled = true; });
     fillDepartures();
 })();

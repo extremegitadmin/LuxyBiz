@@ -100,3 +100,4 @@ require __DIR__ . '/admin/masters.php';
 require __DIR__ . '/pricing.php';
 require __DIR__ . '/tour.php';
 require __DIR__ . '/admin/booking_status.php';
+require __DIR__ . '/site_api.php';

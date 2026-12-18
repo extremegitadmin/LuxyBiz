@@ -32,7 +32,7 @@ class BookingStatusNotification extends Notification
             ->view('emails.booking-status', [
                 'name' => $b->user?->name ?? $b->leadTraveler?->full_name ?? 'there',
                 'reference' => $b->reference,
-                'tour' => $b->tour?->title,
+                'tour' => $b->displayTitle(),
                 'status' => $this->status,
                 'label' => $label,
                 'message' => self::messageFor($this->status),

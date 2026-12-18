@@ -31,7 +31,7 @@
                     @forelse ($bookings as $b)
                         <tr>
                             <td class="fw-semibold"><a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a></td>
-                            <td>{{ $b->tour->title ?? '-' }}</td>
+                            <td>{{ $b->displayTitle() ?? '-' }}</td>
                             <td class="text-nowrap">{{ $b->departure?->departs_on?->format('d M Y') ?? '-' }}</td>
                             <td class="text-center">{{ $b->travelers_count }}</td>
                             <td class="text-end text-nowrap">{{ $b->currency }} {{ number_format($b->total_amount, 2) }}</td>
@@ -60,7 +60,7 @@
                 @continue($rows->isEmpty())
                 <div class="fw-semibold mt-3 mb-2">
                     <a href="{{ route('admin.bookings.show', $b) }}#documents">{{ $b->reference }}</a>
-                    <span class="text-secondary fw-normal">· {{ $b->tour->title ?? '-' }} · {{ $b->departure?->departs_on?->format('d M Y') }}</span>
+                    <span class="text-secondary fw-normal">· {{ $b->displayTitle() ?? '-' }} · {{ $b->departure?->departs_on?->format('d M Y') }}</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
