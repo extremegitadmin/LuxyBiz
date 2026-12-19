@@ -213,7 +213,7 @@
       <li class="menu-label">CONTENT MANAGEMENT</li>
       @endcanany
 
-      @can('admin.cms.pages.view')
+      <!-- @can('admin.cms.pages.view')
       <li class="{{ request()->routeIs('admin.cms.pages.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.pages.index') }}">
               <div class="parent-icon">
@@ -222,9 +222,9 @@
               <div class="menu-title">CMS Pages</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
-      @can('admin.cms.homepage.view')
+      <!-- @can('admin.cms.homepage.view')
       <li class="{{ request()->routeIs('admin.cms.homepage.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.homepage.edit') }}">
               <div class="parent-icon">
@@ -233,7 +233,7 @@
               <div class="menu-title">Homepage</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
       @can('admin.cms.testimonials.view')
       <li class="{{ request()->routeIs('admin.cms.testimonials.*') ? 'mm-active' : '' }}">
@@ -257,7 +257,7 @@
       </li>
       @endcan
 
-      @can('admin.cms.menus.view')
+      <!-- @can('admin.cms.menus.view')
       <li class="{{ request()->routeIs('admin.cms.menus.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.menus.index') }}">
               <div class="parent-icon">
@@ -266,7 +266,7 @@
               <div class="menu-title">Menus & Footer</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
       @can('admin.cms.site-settings.view')
       <li class="{{ request()->routeIs('admin.cms.site-settings.*') ? 'mm-active' : '' }}">
