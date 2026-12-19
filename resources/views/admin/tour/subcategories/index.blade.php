@@ -3,17 +3,32 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
 <style>
-     #example2 thead th {
-        background: #f8f9fa;
-        white-space: nowrap;
+<style>
+    #example2 {
+        border-collapse: collapse !important;
+        width: 100%;
     }
 
-    .dataTables_wrapper .dataTables_filter input,
-    .dataTables_wrapper .dataTables_length select {
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-        padding: 6px 10px;
+    #example2 th,
+    #example2 td {
+        border: 1px solid #dee2e6 !important;
+        padding: 12px 15px;
+        vertical-align: middle;
     }
+
+    #example2 thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    #example2 tbody tr {
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    #example2 tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
 </style>
 @endpush
 @section('content')
@@ -41,25 +56,22 @@
                 <table class="table table-bordered align-middle" id="example2">
                     <thead>
                         <tr>
-                            <th style="width:90px">Image</th>
+                            <th style="width:20px">#</th>
                             <th>Category</th>
                             <th>Subcategory</th>
                             <th>Slug</th>
-                            <th style="width:100px">Sort order</th>
+                            <th style="width:100px">order</th>
                             <th style="width:100px">Packages</th>
                             <th style="width:100px">Status</th>
-                            <th style="width:150px"></th>
+                            <th style="width:15px"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($subcategories as $sub)
+                        <?php $i=1; ?>
+                        @foreach($subcategories as $sub)
                             <tr>
                                 <td>
-                                    @if ($sub->image_url)
-                                        <img src="{{ $sub->image_url }}" alt="" class="rounded" style="width:70px;height:50px;object-fit:cover">
-                                    @else
-                                        <span class="text-muted small">&mdash;</span>
-                                    @endif
+                                    {{$i}}
                                 </td>
                                 <td>{{ $sub->category?->name }}</td>
                                 <td><strong>{{ $sub->name }}</strong></td>
@@ -81,9 +93,8 @@
                                     </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="8" class="text-center text-muted">No subcategories yet. Add a category first, then add a subcategory.</td></tr>
-                        @endforelse
+                            <?php $i++; ?>
+                        @endforeach                        
                     </tbody>
                 </table>
             </div>

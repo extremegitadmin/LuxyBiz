@@ -5,7 +5,9 @@
     <h4 class="mb-3">Edit category</h4>
     @include('admin.tour.partials.alerts')
 
-    <form method="POST" action="{{ route('admin.tour-categories.update', $category) }}" enctype="multipart/form-data">
+    <form action="{{ route('admin.tour-categories.update', $category->id) }}"
+      method="POST"
+      enctype="multipart/form-data">
         @csrf @method('PUT')
         @include('admin.tour.categories.partials.form')
     </form>

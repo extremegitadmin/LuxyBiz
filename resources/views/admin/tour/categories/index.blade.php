@@ -2,6 +2,32 @@
 @push('css')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+<style>
+    #example2 {
+        border-collapse: collapse !important;
+        width: 100%;
+    }
+
+    #example2 th,
+    #example2 td {
+        border: 1px solid #dee2e6 !important;
+        padding: 12px 15px;
+        vertical-align: middle;
+    }
+
+    #example2 thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    #example2 tbody tr {
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    #example2 tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
 @endpush
 @section('content')
 <div class="container-fluid card-body">
@@ -18,25 +44,22 @@
                     <table class="table table-bordered align-middle" id="example2">
                         <thead>
                             <tr>
-                                <th style="width:90px">Image</th>
+                                <th style="width:12px">#</th>
                                 <th>Category</th>
                                 <th>Slug</th>
-                                <th style="width:100px">Sort order</th>
-                                <th style="width:120px">Subcategories</th>
-                                <th style="width:100px">Status</th>
-                                <th style="width:150px"></th>
+                                <th style="width:10px">order</th>
+                                <!-- <th style="width:10px">Subcategories</th> -->
+                                <th style="width:5px">Status</th>
+                                <th style="width:15px"></th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($categories as $category)
+                            <?php $i=1; ?>
+                            @foreach($categories as $category)
+                            
                                 <tr>
                                     <td>
-                                        @if ($category->image_url)
-                                            <img src="{{ $category->image_url }}" 
-                                            alt="" class="rounded"style="width:70px;height:50px;object-fit:cover">
-                                        @else
-                                            <span class="text-muted small">No image</span>
-                                        @endif
+                                      {{$i}}
                                     </td>
                                     <td>
                                         <strong>{{ $category->name }}</strong>
@@ -48,7 +71,7 @@
                                     </td>
                                     <td><code>{{ $category->slug }}</code></td>
                                     <td>{{ $category->sort_order }}</td>
-                                    <td>{{ $category->subcategories_count }}</td>
+                                    <!-- <td>{{ $category->subcategories_count }}</td> -->
                                     <td>
                                         <span class="badge {{ $category->status ? 'bg-success' : 'bg-secondary' }}">
                                             {{ $category->status ? 'Active' : 'Inactive' }}
@@ -56,8 +79,10 @@
                                     </td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="{{ route('admin.tour-categories.edit', $category) }}" 
-                                            class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <a href="{{ route('admin.tour-categories.edit', $category->id) }}"
+                                            class="btn btn-sm btn-outline-primary">
+                                                Edit
+                                            </a>
                                             <form method="POST" 
                                             action="{{ route('admin.tour-categories.destroy',$category) }}"
                                             onsubmit="return confirm('Delete this category?')">
@@ -67,9 +92,9 @@
                                         </div>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr><td colspan="7" class="text-center text-muted">No categories yet. Add the first one.</td></tr>
-                            @endforelse
+                            <?php $i++; ?>
+                            @endforeach
+                            
                         </tbody>
                     </table>
                 </div>
