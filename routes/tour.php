@@ -3,7 +3,7 @@
 use App\Http\Controllers\Admin\TourCategoryController;
 use App\Http\Controllers\Admin\TourPackageController;
 use App\Http\Controllers\Admin\TourSubcategoryController;
-use App\Http\Controllers\TourController;
+use App\Http\Controllers\Admin\TourController;
 use Illuminate\Support\Facades\Route;
 
 // Admin dashboard
