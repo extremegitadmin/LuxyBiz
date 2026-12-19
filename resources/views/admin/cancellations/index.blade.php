@@ -102,7 +102,7 @@
                                         @else
                                             {{ $b->reference }}
                                         @endcan
-                                        @if ($b->tour?->title)<div class="small text-secondary">{{ \Illuminate\Support\Str::limit($b->tour->title, 32) }}</div>@endif
+                                        @if ($b->displayTitle())<div class="small text-secondary">{{ \Illuminate\Support\Str::limit($b->displayTitle(), 32) }}</div>@endif
                                     @else
                                         -
                                     @endif

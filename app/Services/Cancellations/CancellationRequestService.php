@@ -49,7 +49,7 @@ class CancellationRequestService
                 'calculation' => $calc->toArray(),
             ]);
 
-            $booking->update(['status' => 'cancellation_requested']);
+            app(\App\Services\Bookings\BookingStatusService::class)->record($booking, 'cancellation_requested', $by, 'cancellation', 'Cancellation requested: ' . $request->reference);
 
             SafeAudit::log('cancellation.requested', 'Cancellation request ' . $request->reference . ' for booking ' . $booking->reference, [
                 ...$request->setRelation('booking', $booking)->auditContext(),

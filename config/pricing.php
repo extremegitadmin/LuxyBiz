@@ -19,8 +19,11 @@ return [
         'AED' => ['name' => 'UAE Dirham', 'symbol' => 'AED', 'country' => 'United Arab Emirates'],
     ],
 
-    // Shown first in the country dropdown (client: USD is the default).
-    'default_currency' => env('PRICING_DEFAULT_CURRENCY', 'USD'),
+    // Shown first in the country dropdown (client review: INR is the default).
+    'default_currency' => env('PRICING_DEFAULT_CURRENCY', 'INR'),
+
+    // Shown in the checkout summary and on package pages (client: airfare is not included).
+    'airfare_note' => 'Airfare is excluded.',
 
     // Live rates: free Frankfurter API (no key). Rates are saved in the database; a saved rate older than this is refreshed
     // on use, and if the API is down the last saved rate is used (client: "fall back to the last saved rate").
@@ -30,9 +33,24 @@ return [
     // A rate older than this many days is flagged "old" to staff (it is still used).
     'rates_old_after_days' => (int) env('PRICING_RATES_OLD_AFTER_DAYS', 3),
 
-    // Guest rules (client): children under 12 travel free, at most 1 free child per paying adult.
-    'free_child_under_age' => (int) env('PRICING_FREE_CHILD_UNDER_AGE', 12),
-    'free_children_per_adult' => (int) env('PRICING_FREE_CHILDREN_PER_ADULT', 1),
-    // The shared/private room toggle only appears from this many adults.
+    // Traveller prices by age on the travel start date (client, Dec 2026):
+    // under 6 free (hotel charges may apply), 6 to 12 get a discount on the adult price, 13 and older pay the adult price.
+    'child_free_under_age' => (int) env('PRICING_CHILD_FREE_UNDER_AGE', 6),
+    'child_discount_up_to_age' => (int) env('PRICING_CHILD_DISCOUNT_UP_TO_AGE', 12),
+    'child_discount_percent' => (float) env('PRICING_CHILD_DISCOUNT_PERCENT', 30),
+    // Anyone older than this is entered as an adult.
+    'max_child_age' => 17,
+
+    // Traveller types (same limits as the website's traveller-type.js; more than the group maximum: contact support).
+    // Family 2 to 4 travellers, Group 3 to 6. PLACEHOLDER for the group discount: ask the client.
+    'family_min_travelers' => 2,
+    'family_max_travelers' => 4,
+    'group_min_travelers' => (int) env('PRICING_GROUP_MIN', 3),
+    'group_max_travelers' => (int) env('PRICING_GROUP_MAX', 6),
+    'group_discount_percent' => (float) env('PRICING_GROUP_DISCOUNT', 0),
+
+    // Rooms no longer change the price (couple = adult price x 2), so the website needs no shared/private toggle.
+    // The shared/private room toggle only appears from this many adults. Kept for the day the client brings it back.
     'room_toggle_min_adults' => 2,
+    'room_toggle_enabled' => false,
 ];

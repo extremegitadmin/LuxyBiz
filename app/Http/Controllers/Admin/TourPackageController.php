@@ -12,7 +12,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-
+use App\Models\Objective;
 class TourPackageController extends Controller
 {
     public function index()
@@ -30,24 +30,53 @@ class TourPackageController extends Controller
         return view('admin.tour.packages.create', $this->formData(new TourPackage()));
     }
 
+    // public function store(TourPackageRequest $request)
+    // {
+    //     DB::transaction(function () use ($request) {
+    //         $package = TourPackage::create(
+    //             $this->packageFields($request) + ['slug' => $this->uniqueSlug($request->input('title'))]
+    //         );
+    //         $package->update(['tour_code' => 'TR-' . str_pad((string) $package->id, 6, '0', STR_PAD_LEFT)]);
+    //         $this->syncRelations($package, $request);
+    //     });
+    //     return redirect()->route('admin.tour-packages.index')->with('success', 'Package created.');
+    // }
     public function store(TourPackageRequest $request)
     {
         DB::transaction(function () use ($request) {
             $package = TourPackage::create(
-                $this->packageFields($request) + ['slug' => $this->uniqueSlug($request->input('title'))]
+                $this->packageFields($request) + [
+                    'slug' => $this->uniqueSlug($request->input('title')),
+                    'status' => 'draft',
+                ]
             );
-
-            $package->update(['tour_code' => 'TR-' . str_pad((string) $package->id, 6, '0', STR_PAD_LEFT)]);
+            $package->update([
+                'tour_code' => 'TR-' . str_pad(
+                    (string) $package->id,
+                    6,
+                    '0',
+                    STR_PAD_LEFT
+                ),
+            ]);
             $this->syncRelations($package, $request);
         });
-
-        return redirect()->route('admin.tour-packages.index')->with('success', 'Package created.');
+        return redirect()
+            ->route('admin.tour-packages.index')
+            ->with('success', 'Package saved as Draft.');
     }
 
     public function edit(TourPackage $package)
     {
-        $package->load(['images', 'facts', 'seasons', 'tiers.itineraries', 'tiers.inclusions', 'tiers.exclusions']);
-
+        // $package->load(['images', 'facts', 'seasons', 'tiers.itineraries', 'tiers.inclusions', 'tiers.exclusions']);
+        $package->load([
+            'objective',
+            'images',
+            'facts',
+            'seasons',
+            'tiers.itineraries',
+            'tiers.inclusions',
+            'tiers.exclusions'
+        ]);
         return view('admin.tour.packages.edit', $this->formData($package));
     }
 
@@ -87,7 +116,7 @@ class TourPackageController extends Controller
             'travellers' => 'nullable|integer|min:1|max:50',
         ]);
 
-        abort_unless($package->status, 404);
+        abort_unless($package->status === 'published', 404);
 
         return response()->json($package->load('tiers')->pricesForDate(
             $request->input('date'),
@@ -98,26 +127,64 @@ class TourPackageController extends Controller
 
     // ------------------------------------------------------------------
 
+    // private function formData(TourPackage $package): array
+    // {
+    //     $categoryId = old('tour_category_id', $package->tour_category_id);
+    //     return [
+    //         'package'       => $package,
+    //         'categories'    => TourCategory::active()->ordered()->get(),
+    //         'subcategories' => $categoryId
+    //             ? TourSubcategory::where('tour_category_id', $categoryId)->ordered()->get()
+    //             : collect(),
+    //     ];
+    // }
     private function formData(TourPackage $package): array
     {
         $categoryId = old('tour_category_id', $package->tour_category_id);
 
         return [
-            'package'       => $package,
-            'categories'    => TourCategory::active()->ordered()->get(),
+            'package' => $package,
+
+            'categories' => TourCategory::active()
+                ->ordered()
+                ->get(),
+
             'subcategories' => $categoryId
-                ? TourSubcategory::where('tour_category_id', $categoryId)->ordered()->get()
+                ? TourSubcategory::where('tour_category_id', $categoryId)
+                    ->ordered()
+                    ->get()
                 : collect(),
+
+            'objectives' => Objective::orderBy('name')->get(),
         ];
     }
 
+    // private function packageFields(TourPackageRequest $request): array
+    // {
+    //     return Arr::only($request->validated(), [
+    //         'tour_category_id', 'tour_subcategory_id', 'title', 'location',
+    //         'days', 'nights', 'short_description', 'tagline', 'overview', 'personal_information',
+    //     ]) + [
+    //         'status'      => $request->boolean('status'),
+    //         'is_featured' => $request->boolean('is_featured'),
+    //     ];
+    // }
     private function packageFields(TourPackageRequest $request): array
     {
         return Arr::only($request->validated(), [
-            'tour_category_id', 'tour_subcategory_id', 'title', 'location',
-            'days', 'nights', 'short_description', 'tagline', 'overview', 'personal_information',
+            'tour_category_id',
+            'tour_subcategory_id',
+            'objective_id',
+            'title',
+            'slug',
+            'location',
+            'days',
+            'nights',
+            'short_description',
+            'tagline',
+            'overview',
+            'personal_information',
         ]) + [
-            'status'      => $request->boolean('status'),
             'is_featured' => $request->boolean('is_featured'),
         ];
     }
@@ -223,5 +290,22 @@ class TourPackageController extends Controller
             }
         }
         $package->tiers()->whereNotIn('id', $keepTiers)->delete();
+    }
+    public function publish(TourPackage $package)
+    {
+        $package->update([
+            'status' => 'published',
+        ]);
+
+        return back()->with('success', 'Package published successfully.');
+    }
+
+    public function moveToDraft(TourPackage $package)
+    {
+        $package->update([
+            'status' => 'draft',
+        ]);
+
+        return back()->with('success', 'Package moved back to Draft.');
     }
 }

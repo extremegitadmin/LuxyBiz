@@ -100,7 +100,7 @@ class CancellationCompletionService
 
             // An individual cancellation keeps the booking going for the other travelers.
             if (! $row->isPartial()) {
-                $booking->update(['status' => 'cancelled']);
+                app(\App\Services\Bookings\BookingStatusService::class)->record($booking, 'cancelled', null, 'cancellation', 'Refund paid: ' . $row->reference);
             }
             $booking->syncPaymentStatus();
 
@@ -169,7 +169,7 @@ class CancellationCompletionService
             ]);
 
             // The money stays with LuxyBiz as credit: the payments are not touched, the booking is cancelled.
-            $booking->update(['status' => 'cancelled']);
+            app(\App\Services\Bookings\BookingStatusService::class)->record($booking, 'cancelled', null, 'cancellation', 'Ended as travel credit: ' . $row->reference);
 
             SafeAudit::log('cancellation.credited', 'Cancellation ' . $row->reference . ' ended as travel credit ' . $code, [
                 ...$row->auditContext(),

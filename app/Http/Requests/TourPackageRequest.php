@@ -57,10 +57,10 @@ class TourPackageRequest extends FormRequest
             'overview'             => 'nullable|string',
             'personal_information' => 'nullable|string',
             'tagline'              => 'nullable|string|max:255',
-            'status'               => 'nullable|boolean',
+            // 'status'               => 'nullable|boolean',
             'is_featured'          => 'nullable|boolean',
             'cover_image'          => 'nullable|image|max:4096',
-
+            'objective_id'         => ['nullable','integer','exists:objectives,id',],
             // Overview key facts (Starts and ends, Best months, Pace...)
             'facts'                => 'nullable|array',
             'facts.*.label'        => 'required|string|max:100',

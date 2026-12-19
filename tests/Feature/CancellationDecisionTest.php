@@ -61,7 +61,7 @@ class CancellationDecisionTest extends TestCase
         $this->assertSame('Approved in full', $r->decision_note);
         $this->assertNotNull($r->customer_notified_at);
         $this->assertNull($r->notification_error);
-        $this->assertSame('cancellation_requested', $r->booking->fresh()->status);   // money not moved yet
+        $this->assertSame('refund_processing', $r->booking->fresh()->status);   // approved: the refund is being processed, money not moved yet
 
         Notification::assertSentOnDemand(CancellationDecisionNotification::class, function ($n, $channels, AnonymousNotifiable $to) use ($r) {
             return array_key_exists($r->booking->user->email, $to->routes['mail']);
@@ -148,7 +148,7 @@ class CancellationDecisionTest extends TestCase
     {
         Notification::fake();
         $this->signInAsSuperAdmin();
-        $r = $this->req([], ['payment_status' => 'unpaid']);
+        $r = $this->req([], ['payment_status' => 'unpaid', 'status' => 'pending']);
         $this->reject($r);
         $this->assertSame('pending', $r->booking->fresh()->status);
     }

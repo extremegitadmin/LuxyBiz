@@ -33,7 +33,7 @@ class RefundCalculator
         $policy ??= CancellationPolicy::current();
         $cancelled = CarbonImmutable::instance($cancelledOn ?? now());   // the exact moment the request is made
 
-        $departsOn ??= $booking->departure?->departs_on;
+        $departsOn ??= $booking->startsOn();
         $departs = $departsOn ? CarbonImmutable::instance($departsOn)->startOfDay() : null;
 
         $notes = [];
@@ -148,7 +148,7 @@ class RefundCalculator
     ): RefundCalculation {
         $policy ??= CancellationPolicy::current();
         $cancelled = CarbonImmutable::instance($cancelledOn ?? now());
-        $departs = $booking->departure?->departs_on ? CarbonImmutable::instance($booking->departure->departs_on)->startOfDay() : null;
+        $departs = $booking->startsOn() ? CarbonImmutable::instance($booking->startsOn())->startOfDay() : null;
 
         $notes = [];
         $warnings = [];

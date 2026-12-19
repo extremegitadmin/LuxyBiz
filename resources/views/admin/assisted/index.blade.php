@@ -65,7 +65,7 @@
                         <td class="fw-semibold"><a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a>
                             @if (($openLinks[$b->id] ?? 0) > 0)<div class="small text-primary">{{ $openLinks[$b->id] }} link(s) out</div>@endif</td>
                         <td>{{ $b->user->name ?? 'Guest' }}</td>
-                        <td>{{ $b->tour->title ?? '-' }}<div class="small text-secondary">{{ $b->departure?->departs_on?->format('d M Y') }}</div></td>
+                        <td>{{ $b->displayTitle() ?? '-' }}<div class="small text-secondary">{{ $b->departure?->departs_on?->format('d M Y') }}</div></td>
                         <td class="text-center">{{ $b->travelers_count }}</td>
                         <td class="text-end text-nowrap">{{ $b->currency }} {{ number_format($b->total_amount, 2) }}</td>
                         <td class="text-end">{{ number_format($net, 2) }}</td>

@@ -32,7 +32,7 @@
             <div class="row g-3">
                 <div class="col-md-4"><div class="text-secondary small">Booking</div>
                     <a class="fw-semibold" href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>
-                    <div>{{ $booking->tour->title ?? 'Tour' }} · {{ $booking->departure?->departs_on?->format('d M Y') }}</div></div>
+                    <div>{{ $booking->displayTitle() ?? 'Tour' }} · {{ $booking->departure?->departs_on?->format('d M Y') }}</div></div>
                 <div class="col-md-3"><div class="text-secondary small">Customer</div>{{ $booking->user->name ?? 'Guest' }}</div>
                 <div class="col-md-5">
                     <div class="d-flex gap-4">

@@ -37,6 +37,11 @@ class CancellationDecisionService
             // An individual cancellation takes effect now: the travelers are cancelled and their seats released.
             app(TravelerCancellationService::class)->apply($row);
 
+            // A whole-booking cancellation is now in the refund step: the seats are released and the status says so.
+            if (! $row->isPartial() && $row->booking->status === 'cancellation_requested') {
+                app(\App\Services\Bookings\BookingStatusService::class)->record($row->booking, 'refund_processing', $by, 'cancellation', 'Cancellation approved: ' . $row->reference);
+            }
+
             $row->update([
                 'status' => 'approved',
                 'final_refund' => $amount,                       // the amount is now fixed
@@ -80,7 +85,12 @@ class CancellationDecisionService
             // The booking goes back to where it was: still on, and unpaid bookings go back to "pending".
             $booking = $row->booking;
             if ($booking->status === 'cancellation_requested') {
-                $booking->update(['status' => $booking->payment_status === 'unpaid' ? 'pending' : 'confirmed']);
+                // Back to the step it was in before the request (read from the status log), else a safe default.
+                $before = \App\Models\BookingStatusLog::query()->where('booking_id', $booking->id)->where('to_status', 'cancellation_requested')->latest('id')->value('from_status');
+                $back = in_array($before, \App\Models\Booking::STATUSES, true) && ! in_array($before, ['cancellation_requested', 'cancelled', 'refund_processing'], true)
+                    ? $before
+                    : ($booking->payment_status === 'unpaid' ? 'pending' : 'confirmed');
+                app(\App\Services\Bookings\BookingStatusService::class)->record($booking, $back, $by, 'cancellation', 'Cancellation rejected: ' . $row->reference);
             }
 
             SafeAudit::log('cancellation.rejected', 'Cancellation ' . $row->reference . ' rejected', [

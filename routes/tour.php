@@ -3,7 +3,7 @@
 use App\Http\Controllers\Admin\TourCategoryController;
 use App\Http\Controllers\Admin\TourPackageController;
 use App\Http\Controllers\Admin\TourSubcategoryController;
-use App\Http\Controllers\TourController;
+use App\Http\Controllers\Admin\TourController;
 use Illuminate\Support\Facades\Route;
 
 // Admin dashboard
@@ -16,7 +16,8 @@ Route::get('/tours/{package:slug}', [TourController::class, 'show'])->name('tour
 // Public: tier prices (tier price + season price) for a travel date, currency and traveller count
 Route::get('/tour-package-prices/{package}', [TourPackageController::class, 'prices'])
     ->name('tour-packages.prices');
-Route::get('/tour-categories/{category}/subcategories',
+Route::get(
+    '/tour-categories/{category}/subcategories',
     [TourCategoryController::class, 'subcategories']
 )->name('admin.tour-categories.subcategories');
 // Admin
@@ -35,4 +36,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('tour-packages', TourPackageController::class)
         ->except('show')
         ->parameters(['tour-packages' => 'package']);
+
+    Route::post('tour-packages/{package}/publish',
+        [TourPackageController::class, 'publish']
+    )->name('tour-packages.publish');
+
+    Route::post('tour-packages/{package}/move-to-draft',
+        [TourPackageController::class, 'moveToDraft']
+    )->name('tour-packages.move-to-draft');
 });

@@ -27,24 +27,38 @@
       
       
       <li class="menu-label">Tour management</li>
+      @can('admin.tour-categories.view')
       <li>
           <a href="{{ route('admin.tour-categories.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">category</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">category</i>
+              </div>
               <div class="menu-title">Categories</div>
           </a>
       </li>
+      @endcan
+
+      @can('admin.tour-subcategories.view')
       <li>
           <a href="{{ route('admin.tour-subcategories.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">account_tree</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">account_tree</i>
+              </div>
               <div class="menu-title">Subcategories</div>
           </a>
       </li>
+      @endcan
+
+      @can('admin.tour-packages.view')
       <li>
           <a href="{{ route('admin.tour-packages.index') }}">
-              <div class="parent-icon"><i class="material-icons-outlined">flight_takeoff</i></div>
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">flight_takeoff</i>
+              </div>
               <div class="menu-title">Tour packages</div>
           </a>
       </li>
+      @endcan
 
       {{-- Customize package --}}
       @can('admin.customize.view')
@@ -67,27 +81,16 @@
       </li>
       @endcan
 
-      <!-- @can('admin.departures.view')
-      <li class="{{ request()->routeIs('admin.departures.*') ? 'mm-active' : '' }}">
+      @can('admin.departures.view')
+      <li>
           <a href="{{ route('admin.departures.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">event</i>
-              </div>
-              <div class="menu-title">Departures</div>
-          </a>
-      </li>
-      @endcan -->
-
-      <!-- @can('admin.departure-operations.view')
-      <li class="{{ request()->routeIs('admin.departure-operations.*') ? 'mm-active' : '' }}">
-          <a href="{{ route('admin.departure-operations.index') }}">
               <div class="parent-icon">
                   <i class="material-icons-outlined">event_available</i>
               </div>
-              <div class="menu-title">Departure Operations</div>
+              <div class="menu-title">Departure Summary</div>
           </a>
       </li>
-      @endcan     -->
+      @endcan
       <!-- END TOUR -->
 
       @canany(['admin.bookings.view', 'admin.assisted.view', 'admin.customers.view', 'admin.payments.view', 'admin.payments.events.view'])
@@ -225,7 +228,7 @@
       <li class="menu-label">CONTENT MANAGEMENT</li>
       @endcanany
 
-      @can('admin.cms.pages.view')
+      <!-- @can('admin.cms.pages.view')
       <li class="{{ request()->routeIs('admin.cms.pages.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.pages.index') }}">
               <div class="parent-icon">
@@ -234,9 +237,9 @@
               <div class="menu-title">CMS Pages</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
-      @can('admin.cms.homepage.view')
+      <!-- @can('admin.cms.homepage.view')
       <li class="{{ request()->routeIs('admin.cms.homepage.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.homepage.edit') }}">
               <div class="parent-icon">
@@ -245,7 +248,7 @@
               <div class="menu-title">Homepage</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
       @can('admin.cms.testimonials.view')
       <li class="{{ request()->routeIs('admin.cms.testimonials.*') ? 'mm-active' : '' }}">
@@ -269,7 +272,7 @@
       </li>
       @endcan
 
-      @can('admin.cms.menus.view')
+      <!-- @can('admin.cms.menus.view')
       <li class="{{ request()->routeIs('admin.cms.menus.*') ? 'mm-active' : '' }}">
           <a href="{{ route('admin.cms.menus.index') }}">
               <div class="parent-icon">
@@ -278,7 +281,7 @@
               <div class="menu-title">Menus & Footer</div>
           </a>
       </li>
-      @endcan
+      @endcan -->
 
       @can('admin.cms.site-settings.view')
       <li class="{{ request()->routeIs('admin.cms.site-settings.*') ? 'mm-active' : '' }}">
@@ -301,9 +304,26 @@
           </a>
       </li>
       @endcan
-            @canany(['admin.insurance.view', 'admin.room_types.view', 'admin.gst_rates.view'])
+          @canany(['admin.insurance.view', 'admin.room_types.view', 'admin.gst_rates.view', 'admin.travel_categories.view', 'admin.health_intake_master.view'])
       <li class="menu-label">SETTINGS</li>
       @endcanany      
+       @can('admin.travel_categories.view')
+      <li class="{{ request()->routeIs('admin.travel-categories.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.travel-categories.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">groups</i></div>
+          <div class="menu-title">Travel categories</div>
+        </a>
+      </li>
+      @endcan
+
+      @can('admin.health_intake_master.view')
+      <li class="{{ request()->routeIs('admin.health-intake-master.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.health-intake-master.edit') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">health_and_safety</i></div>
+          <div class="menu-title">Health &amp; intake</div>
+        </a>
+      </li>
+      @endcan
 
       @can('admin.room_types.view')
       <li class="{{ request()->routeIs('admin.room-types.*') ? 'mm-active' : '' }}">

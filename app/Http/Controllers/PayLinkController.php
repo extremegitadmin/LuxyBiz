@@ -27,8 +27,8 @@ class PayLinkController extends Controller
         return $this->page($state, [
             'token' => $token,
             'reference' => $booking?->reference,
-            'tour' => $booking?->tour?->title,
-            'departsOn' => $booking?->departure?->departs_on?->format('d M Y'),
+            'tour' => $booking?->displayTitle(),
+            'departsOn' => $booking?->startsOn()?->format('d M Y'),
             'currency' => $request->currency,
             'amount' => $state === 'open' ? $links->amountDue($request) : null,
         ]);
