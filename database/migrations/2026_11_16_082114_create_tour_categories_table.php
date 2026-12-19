@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('tour_categories', function (Blueprint $table) {
             $table->id();
-            $table->string('name',191)->unique();
-            $table->string('slug',191)->unique();
-            // $table->text('description')->nullable();
+
+            $table->string('name', 150)->unique();
+            $table->string('slug', 100)->unique();
+
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->unsignedInteger('sort_order')->default(0);
+
             $table->timestamps();
         });
     }

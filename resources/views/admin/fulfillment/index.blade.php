@@ -1,5 +1,36 @@
 @extends('admin.layouts.master')
 @section('title', 'Fulfillment Desk')
+<style>
+    .print-only { display: none; }
+
+    @media print {
+        @page { size: A4 landscape; margin: 10mm; }
+
+        /* Hide everything, then show only the print area */
+        body * { visibility: hidden !important; }
+        #printArea, #printArea * { visibility: visible !important; }
+
+        #printArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
+        /* Inside the print area */
+        #printArea .no-print { display: none !important; }
+        #printArea .print-only { display: inline !important; }
+        #printArea .table-responsive { overflow: visible !important; }
+        #printArea table { font-size: 12px; width: 100% !important; }
+        #printArea thead { display: table-header-group;font-size:14px;!important }
+        #printArea tr { page-break-inside: avoid; }
+    }
+
+    .fulfillment-summary .summary-line span { margin-right: 24px; color: #6c757d; }
+    .fulfillment-summary .summary-line strong { color: #000; }
+</style>
 
 @section('content')
     <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
@@ -7,8 +38,8 @@
         <div class="ms-auto">
             <div class="btn-group">
                 @can('admin.fulfillment.manifest')
-                    <a class="btn btn-outline-primary ms-auto" href="{{ route('admin.fulfillment.manifest', ['date' => $date]) }}">
-                        <i class="bi bi-printer me-1"></i>Daily manifest
+                    <a class="btn btn-outline-primary ms-auto" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>manifest
                     </a>
                 @endcan
             </div>
@@ -55,26 +86,37 @@
     </div>
 
     @php
-        $canEdit   = auth()->user()->can('admin.fulfillment.edit');
         $canHealth = auth()->user()->can('admin.health.view');
+        $canEdit   = auth()->user()->can('admin.fulfillment.edit');        
         $cols      = 5 + ($canHealth ? 1 : 0) + ($canEdit ? 1 : 0);
     @endphp
 
     <div class="row">
         <div class="col-12">
-            <div class="card">
+            <div class="card" id="printArea">
                 <div class="card-body">
-                    <h5 class="mb-4">Travelers</h5>
+                    <div class="fulfillment-summary mb-4">
+                        <h5 class="mb-4">Travelers</h5>
+                        {{-- <h4 class="mb-1">{{ $tourName ?: 'Fulfillment Desk' }}</h4> --}}
+                        <div class="summary-line">
+                            <span>Departure <strong>{{ \Carbon\Carbon::parse($date)->format('l, d F Y') }}</strong></span>
+                            <span>Travelers <strong>{{ $travelers->count() }}</strong></span>
+                            @if ($canHealth)
+                                <span>Medical alerts <strong>{{ $travelers->filter(fn ($t) => !empty($t->health_notes))->count() }}</strong></span>
+                            @endif
+                        </div>
+                    </div>
                     <div class="table-responsive">
                         <table id="example" class="table table-striped table-bordered" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th>Traveler</th>
-                                    <th>Booking</th>
-                                    <th>Insurance</th>
+                                    <th style="font-size:14px;">Tour Package</th>
+                                    <th style="font-size:14px;">Travelers</th>
+                                    <th style="font-size:14px;">Booking ID</th>
+                                    {{-- <th>Insurance</th> --}}
                                     @if ($canHealth)<th>Medical</th>@endif
-                                    <th style="min-width:240px">Arrival details</th>
-                                    <th style="min-width:220px">Flag for ground team</th>
+                                    <th style="font-size:14px;">Arrival details</th>
+                                    {{-- <th style="min-width:220px">Flag for ground team</th> --}}
                                     @if ($canEdit)<th></th>@endif
                                 </tr>
                             </thead>
@@ -95,13 +137,13 @@
                                                 Booked {{ \Carbon\Carbon::parse($t->booking->booking_date)->format('d M Y') }}
                                             </div>
                                         </td>
-                                        <td>
+                                        {{-- <td>
                                             @if ($t->booking->insurance_selected)
                                                 <span class="badge badge-soft-success">Yes</span>
                                             @else
                                                 <span class="badge badge-soft-secondary">No</span>
                                             @endif
-                                        </td>
+                                        </td> --}}
                                         @if ($canHealth)
                                             <td>
                                                 @if ($t->health_notes)
@@ -115,15 +157,15 @@
                                         @if ($canEdit)
                                             <td><input form="{{ $f }}" name="arrival_details" value="{{ $t->arrival_details }}" class="form-control form-control-sm" placeholder="Flight, time, airport" aria-label="Arrival details"></td>
                                             <td><input form="{{ $f }}" name="flag_note" value="{{ $t->flag_note }}" class="form-control form-control-sm" placeholder="e.g. needs wheelchair assistance" aria-label="Flag"></td>
-                                            <td class="text-end">
+                                            {{-- <td class="text-end">
                                                 <form id="{{ $f }}" method="POST" action="{{ route('admin.fulfillment.traveler', $t) }}">
                                                     @csrf @method('PATCH')
                                                     <button class="btn btn-sm btn-primary">Save</button>
                                                 </form>
-                                            </td>
+                                            </td> --}}
                                         @else
                                             <td>{{ $t->arrival_details ?: '-' }}</td>
-                                            <td>{{ $t->flag_note ?: '-' }}</td>
+                                            {{-- <td>{{ $t->flag_note ?: '-' }}</td> --}}
                                         @endif
                                     </tr>
                                 @endforeach

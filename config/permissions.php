@@ -192,6 +192,10 @@ return [
             'admin.customize.delete' => 'Delete customize packages',
         ],
 
+        'Fulfillment' => [
+            'admin.fulfillment.index' => 'See the list of bookings made by staff for customers',
+        ],
+
 
         // 'Products (sample module)' => [
         //     'products.view' => 'View products',
