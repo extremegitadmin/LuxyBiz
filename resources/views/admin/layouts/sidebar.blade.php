@@ -179,9 +179,24 @@
       </li>
       @endcan
       
+      @canany([
+          'admin.fulfillment.index'
+      ])
+      <li class="menu-label">OPERATIONS</li>
+      @endcanany
+      @can('admin.fulfillment.index')
+      <li class="{{ request()->routeIs('admin.fulfillment.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.fulfillment.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">toc</i></div>
+          <div class="menu-title">Fulfillment Desk</div>
+        </a>
+      </li>
+      @endcan
+
       @canany(['admin.roles.view', 'admin.users.view'])
       <li class="menu-label">ROLES & PERMISSIONS</li>
       @endcanany
+      
 
       @can('admin.roles.view')
       <li class="{{ request()->routeIs('admin.roles.*') ? 'mm-active' : '' }}">

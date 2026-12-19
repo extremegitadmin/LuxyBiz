@@ -28,19 +28,24 @@ class FulfillmentController extends Controller
             ->get();
 
         $bookings = Booking::query()
-            ->whereDate('tour_date', $date)
-            ->whereIn('status', ['confirmed', 'paid'])
-            ->with('travelers')
-            ->orderBy('booking_date')
-            ->get();
+        ->whereDate('tour_date', $date)
+        ->whereIn('status', ['confirmed', 'paid'])
+        ->with([
+            'travelers',
+            'tourPackage:id,title,tour_code',   // id is required for the relation to match
+        ])
+        ->orderBy('booking_date')
+        ->get();
 
         $travelers = $bookings->flatMap->travelers;
 
-        // if (auth()->user()->can('admin.health.view')
-        //     && $travelers->contains(fn ($t) => filled($t->health_notes))) {
-        //     Audit::log('manifest.health_viewed', null, ['date' => $date]);
-        // }
+        // "Munnar Mist (TP-001), Kovalam Escape (TP-002)"
+        $tourName = $bookings->pluck('tourPackage')
+            ->filter()
+            ->unique('id')
+            ->map(fn ($p) => $p->title . ($p->tour_code ? ' (' . $p->tour_code . ')' : ''))
+            ->implode(', '); 
 
-        return view('admin.fulfillment.index', compact('dates', 'date', 'bookings', 'travelers'));
+        return view('admin.fulfillment.index', compact('dates', 'date', 'bookings', 'travelers', 'tourName'));
     }
 }

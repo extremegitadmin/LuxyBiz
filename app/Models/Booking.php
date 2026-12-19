@@ -152,6 +152,11 @@ class Booking extends Model
         return $this->hasOne(BookingTraveler::class)->where('is_lead', true);
     }
 
+    public function tourPackage()
+{
+    return $this->belongsTo(TourPackage::class, 'tour_id');
+}
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
