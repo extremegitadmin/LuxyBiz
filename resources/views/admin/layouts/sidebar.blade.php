@@ -289,9 +289,26 @@
           </a>
       </li>
       @endcan
-            @canany(['admin.insurance.view', 'admin.room_types.view', 'admin.gst_rates.view'])
+          @canany(['admin.insurance.view', 'admin.room_types.view', 'admin.gst_rates.view', 'admin.travel_categories.view', 'admin.health_intake_master.view'])
       <li class="menu-label">SETTINGS</li>
       @endcanany      
+       @can('admin.travel_categories.view')
+      <li class="{{ request()->routeIs('admin.travel-categories.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.travel-categories.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">groups</i></div>
+          <div class="menu-title">Travel categories</div>
+        </a>
+      </li>
+      @endcan
+
+      @can('admin.health_intake_master.view')
+      <li class="{{ request()->routeIs('admin.health-intake-master.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.health-intake-master.edit') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">health_and_safety</i></div>
+          <div class="menu-title">Health &amp; intake</div>
+        </a>
+      </li>
+      @endcan
 
       @can('admin.room_types.view')
       <li class="{{ request()->routeIs('admin.room-types.*') ? 'mm-active' : '' }}">

@@ -177,6 +177,18 @@ return [
             'admin.room_types.delete' => 'Delete room types',
         ],
 
+        'Travel categories' => [
+            'admin.travel_categories.view'   => 'View travel categories',
+            'admin.travel_categories.create' => 'Create travel categories',
+            'admin.travel_categories.edit'   => 'Edit travel categories',
+            'admin.travel_categories.delete' => 'Delete travel categories',
+        ],
+
+        'Health & intake master' => [
+            'admin.health_intake_master.view' => 'View the health & intake master text',
+            'admin.health_intake_master.edit' => 'Change the health & intake master text',
+        ],
+        
         'GST rates' => [
             'admin.gst_rates.view'   => 'View GST rates',
             'admin.gst_rates.create' => 'Create GST rates',
