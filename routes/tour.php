@@ -16,8 +16,7 @@ Route::get('/tours/{package:slug}', [TourController::class, 'show'])->name('tour
 // Public: tier prices (tier price + season price) for a travel date, currency and traveller count
 Route::get('/tour-package-prices/{package}', [TourPackageController::class, 'prices'])
     ->name('tour-packages.prices');
-Route::get(
-    '/tour-categories/{category}/subcategories',
+Route::get('/tour-categories/{category}/subcategories',
     [TourCategoryController::class, 'subcategories']
 )->name('admin.tour-categories.subcategories');
 // Admin
