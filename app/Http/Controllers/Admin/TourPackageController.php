@@ -15,14 +15,26 @@ use Illuminate\Support\Str;
 use App\Models\Objective;
 class TourPackageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search     = trim((string) $request->query('search'));
+        $categoryId = $request->integer('category');
+
         $packages = TourPackage::with(['category', 'subcategory'])
             ->withCount(['tiers', 'seasons'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('title', 'like', "%{$search}%")
+                ->orWhere('tour_code', 'like', "%{$search}%")
+                ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$search}%"))))
+            ->when($categoryId, fn ($query) => $query->where('tour_category_id', $categoryId))
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('admin.tour.packages.index', compact('packages'));
+        $categories = TourCategory::ordered()->get();
+        $filtering  = $search !== '' || $categoryId;
+
+        return view('admin.tour.packages.index', compact('packages', 'categories', 'search', 'categoryId', 'filtering'));
     }
 
     public function create()
@@ -75,7 +87,10 @@ class TourPackageController extends Controller
             'seasons',
             'tiers.itineraries',
             'tiers.inclusions',
-            'tiers.exclusions'
+            'tiers.exclusions',
+            'itineraries',
+            'inclusions',
+            'exclusions',
         ]);
         return view('admin.tour.packages.edit', $this->formData($package));
     }
@@ -185,8 +200,17 @@ class TourPackageController extends Controller
             'overview',
             'personal_information',
         ]) + [
-            'is_featured' => $request->boolean('is_featured'),
+            'is_featured'   => $request->boolean('is_featured'),
+            'default_price' => $this->defaultPrice($request),
         ];
+    }
+
+    /** Entered value, else the lowest tier price, else the configured fallback. */
+    private function defaultPrice(TourPackageRequest $request): float
+    {
+        return (float) ($request->validated('default_price')
+            ?? collect($request->validated('tiers'))->min('price')
+            ?? config('tour.default_price', 0));
     }
 
     private function uniqueSlug(string $title): string
@@ -255,6 +279,24 @@ class TourPackageController extends Controller
             $keepSeasons[] = $season->id;
         }
         $package->seasons()->whereNotIn('id', $keepSeasons)->delete();
+
+        // ---- No tiers: itinerary / included / excluded sit on the package.
+        // Tiers saved earlier are left untouched (bookings may refer to them).
+        if (! $request->usesTiers()) {
+            $package->itineraries()->delete();
+            foreach ($data['itineraries'] ?? [] as $day) {
+                $package->itineraries()->create(Arr::only($day, ['day_number', 'title', 'description']));
+            }
+
+            $package->allInclusions()->delete();
+            foreach (['included', 'excluded'] as $type) {
+                foreach (array_filter($data[$type] ?? []) as $item) {
+                    $package->allInclusions()->create(['type' => $type, 'item' => $item]);
+                }
+            }
+
+            return;
+        }
 
         // ---- Tiers
         $keepTiers = [];

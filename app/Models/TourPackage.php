@@ -15,6 +15,38 @@ class TourPackage extends Model
     {
         return $this->belongsTo(Objective::class);
     }
+    public function usesTiers(): bool
+    {
+        return $this->category?->usesTiers() ?? true;
+    }
+
+    /** The default price, or the configured fallback when it is empty. */
+    public function effectiveDefaultPrice(): float
+    {
+        return (float) ($this->default_price ?? config('tour.default_price', 0));
+    }
+
+    /** Itinerary and includes / excludes of packages without tiers. */
+    public function itineraries()
+    {
+        return $this->hasMany(TourPackageItinerary::class)->orderBy('day_number');
+    }
+
+    public function inclusions()
+    {
+        return $this->hasMany(TourPackageInclusion::class)->where('type', 'included');
+    }
+
+    public function exclusions()
+    {
+        return $this->hasMany(TourPackageInclusion::class)->where('type', 'excluded');
+    }
+
+    public function allInclusions()
+    {
+        return $this->hasMany(TourPackageInclusion::class);
+    }
+
     public function category()
     {
         return $this->belongsTo(TourCategory::class, 'tour_category_id');
@@ -70,6 +102,10 @@ class TourPackage extends Model
     /** Lowest tier price in the base currency ("from" price on cards). */
     public function startingPrice(): ?float
     {
+        if (! $this->usesTiers()) {
+            return $this->effectiveDefaultPrice();
+        }
+
         $min = $this->tiers()->min('price');
 
         return $min === null ? null : (float) $min;
@@ -108,7 +144,7 @@ class TourPackage extends Model
         $season      = $date ? $this->seasonForDate($date) : null;
         $seasonPrice = $season ? (float) $season->price : 0.0;
 
-        return [
+        $result = [
             'date'          => $date ? Carbon::parse($date)->toDateString() : null,
             'currency'      => $currency,
             'base_currency' => $base,
@@ -132,5 +168,17 @@ class TourPackage extends Model
                 ];
             })->values()->all(),
         ];
+
+        // No tiers: the season price is the price; without a matching season, the default price.
+        if (! $this->usesTiers()) {
+            $perTraveller    = $season ? $seasonPrice : $this->effectiveDefaultPrice();
+            $result['tiers'] = [];
+            $result['price'] = [
+                'final_price' => $convert($perTraveller),
+                'total_price' => $convert($perTraveller * $travellers),
+            ];
+        }
+
+        return $result;
     }
 }
