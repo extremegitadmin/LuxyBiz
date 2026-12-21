@@ -14,7 +14,7 @@
         <input type="date" name="seasons[{{ $i }}][end_date]" class="form-control" value="{{ $season['end_date'] ?? '' }}">
     </div>
     <div class="col-md-2">
-        <label class="form-label">Season price (added)</label>
+        <label class="form-label"><span class="season-price-label">Season price (added)</span></label>
         <input type="number" step="0.01" min="0" name="seasons[{{ $i }}][price]" class="form-control" value="{{ $season['price'] ?? '' }}">
     </div>
     <div class="col-md-1">

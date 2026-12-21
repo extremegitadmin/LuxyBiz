@@ -1,248 +1,171 @@
-
 @extends('admin.layouts.master')
 
 @push('css')
 <style>
-.tour-page{--tour-ink:#17243b;--tour-muted:#718096;color:var(--tour-ink)}
-.tour-hero{background:linear-gradient(115deg,#142b4a,#245c72);color:#fff;border-radius:18px;padding:26px 28px;margin-bottom:22px;box-shadow:0 12px 30px rgba(22,48,76,.12)}
-.tour-hero p{color:rgba(255,255,255,.72);margin:5px 0 0}
-.tour-hero .btn{background:#fff;color:#173b59;border:0;font-weight:600;border-radius:10px;padding:10px 17px}
-.tour-panel{background:#fff;border:1px solid #e8edf3;border-radius:16px;box-shadow:0 5px 22px rgba(30,55,90,.045);overflow:hidden}
-.tour-table{margin:0}
-.tour-table thead th{background:#f6f8fb;color:#66758b;text-transform:uppercase;font-size:11px;letter-spacing:.07em;font-weight:700;border:0;padding:15px 16px;white-space:nowrap}
-.tour-table tbody td{padding:15px 16px;border-color:#edf1f5;vertical-align:middle}
-.tour-code{display:inline-flex;background:#eef5fb;color:#245878;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700}
-.tour-title{font-weight:700;color:#1b2b43}
-.tour-sub{font-size:12px;color:#8793a4;margin-top:3px}
-.tour-status{border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}
-.tour-status.published{background:#e8f7ef;color:#218653}
-.tour-status.draft{background:#fff4df;color:#a66b0a}
-.tour-metric{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 8px;background:#f2f5f9;border-radius:8px;font-weight:700;color:#43536a;font-size:12px}
-.tour-actions .btn{border-radius:8px}
-.tour-empty{padding:42px!important;color:#8793a4!important}
-.section-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.section-links a{font-size:11px;padding:4px 7px;border:1px solid #e4eaf0;border-radius:6px;color:#53677e;text-decoration:none}
-.section-links a:hover{background:#eef5fb}
-@media(max-width:767px){.tour-hero{padding:20px}.tour-panel{overflow-x:auto}}
+.pk{--line:#e3e9ef;--ink:#16263d;--muted:#6b7a90;--brand:#1e5874}
+.pk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.pk-head h4{margin:0;font-weight:700}
+.pk-bar{background:var(--bs-body-bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:20px}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.pk-card{display:flex;flex-direction:column;background:var(--bs-body-bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:box-shadow .2s}
+.pk-card:hover{box-shadow:0 10px 26px rgba(22,38,61,.12)}
+.pk-cover{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1e5874,#6babc1);display:flex;align-items:center;justify-content:center}
+.pk-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pk-cover>i{font-size:46px;color:rgba(255,255,255,.7)}
+.pk-badge{position:absolute;top:10px;display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;background:#fff;color:#56657a}
+.pk-badge i{font-size:15px}
+.pk-badge.status{left:10px}
+.pk-badge.live{color:#1b7446}
+.pk-badge.featured{right:10px;background:#ffc53d;color:#4a3300}
+.pk-body{padding:14px 16px;flex:1}
+.pk-cat{font-size:12px;color:var(--brand);font-weight:600}
+.pk-title{font-size:16px;font-weight:700;margin:4px 0 2px;color:var(--bs-emphasis-color)}
+.pk-code{font-size:12px;color:var(--muted)}
+.pk-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0;font-size:13px;color:var(--muted)}
+.pk-meta span{display:inline-flex;align-items:center;gap:4px}
+.pk-meta i{font-size:16px}
+.pk-price{font-size:19px;font-weight:700;color:var(--bs-emphasis-color)}
+.pk-price small{font-size:12px;font-weight:400;color:var(--muted)}
+.pk-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pk-links a{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 9px;border-radius:8px;background:rgba(30,88,116,.08);color:var(--brand);text-decoration:none}
+.pk-links a:hover{background:var(--brand);color:#fff}
+.pk-links i{font-size:14px}
+.pk-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.pk-foot form{margin:0}
+.pk-foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:9px}
+.pk-foot i{font-size:17px}
+.pk-empty{text-align:center;padding:50px 20px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+[data-bs-theme="dark"] .pk{--line:var(--bs-border-color);--brand:#7cc0d6}
 </style>
 @endpush
 
 @section('content')
-<div class="container-fluid tour-page">
+<div class="container-fluid pk">
 
-    <div class="tour-hero">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <div class="small text-uppercase fw-semibold"
-                     style="letter-spacing:.12em;color:#a9d5e5">
-                    Travel inventory
-                </div>
-
-                <h3 class="text-white mb-0 mt-1">Tour packages</h3>
-
-                <p>Manage package details, pricing tiers and travel seasons.</p>
-            </div>
-
-            <a href="{{ route('admin.tour-packages.create') }}" class="btn">
-                <i class="material-icons-outlined align-middle me-1"
-                   style="font-size:18px">add</i>
-                Add tour package
-            </a>
+    <div class="pk-head">
+        <div>
+            <h4>Tour packages</h4>
+            <div class="text-muted small">{{ $packages->total() }} package(s) {{ $filtering ? 'found' : 'in your catalogue' }}</div>
         </div>
+        <a href="{{ route('admin.tour-packages.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-1">
+            <i class="material-icons-outlined" style="font-size:18px">add</i> Add tour package
+        </a>
     </div>
 
     @include('admin.tour.partials.alerts')
 
-    <div class="tour-panel">
-
-        <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom">
-            <div>
-                <h6 class="mb-1 fw-bold">All packages</h6>
-                <div class="text-muted small">
-                    {{ $packages->total() }} package(s) in your tour catalogue
-                </div>
-            </div>
-
-            <span class="badge bg-light text-secondary">
-                Page {{ $packages->currentPage() }}
-            </span>
+    <form method="GET" action="{{ route('admin.tour-packages.index') }}" class="pk-bar row g-2 mx-0">
+        <div class="col-md-6">
+            <input type="search" name="search" value="{{ $search }}" class="form-control"
+                   placeholder="Search by name, code or category" aria-label="Search packages">
         </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select" aria-label="Category" onchange="this.form.submit()">
+                <option value="">All categories</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Search</button>
+            @if ($filtering)
+                <a href="{{ route('admin.tour-packages.index') }}" class="btn btn-light border">Clear</a>
+            @endif
+        </div>
+    </form>
 
-        <div class="table-responsive">
-            <table class="table tour-table align-middle">
+    @if ($packages->isEmpty())
+        <div class="pk-empty">
+            <i class="material-icons-outlined" style="font-size:40px">luggage</i>
+            <div class="fw-bold mt-2">{{ $filtering ? 'No packages match your search' : 'No tour packages yet' }}</div>
+            <div class="small">{{ $filtering ? 'Try another name, code or category.' : 'Add your first tour package to get started.' }}</div>
+        </div>
+    @else
+        <div class="pk-grid">
+            @foreach ($packages as $package)
+                @php
+                    $live = $package->status === 'published';
+                    $tiered = $package->usesTiers();
+                    $price = $package->startingPrice();
+                    $edit = route('admin.tour-packages.edit', $package);
+                    $links = ['basic' => ['info', 'Basic details']]
+                        + ($tiered ? ['tiers' => ['layers', 'Tiers']] : ['details' => ['map', 'Itinerary']])
+                        + [
+                            'seasons' => ['event', 'Seasons'],
+                            'overview' => ['article', 'Overview'],
+                            'gallery' => ['photo_library', 'Gallery'],
+                            'personal' => ['person', 'Personal'],
+                        ];
+                @endphp
+                <div class="pk-card">
+                    <div class="pk-cover">
+                        <i class="material-icons-outlined">landscape</i>
+                        @if ($package->cover_url)
+                            <img src="{{ $package->cover_image ? asset('storage/' . $package->cover_image) : $package->cover_url }}" alt="" loading="lazy">
+                        @endif
+                        <span class="pk-badge status {{ $live ? 'live' : '' }}">
+                            <i class="material-icons-outlined">{{ $live ? 'check_circle' : 'edit_note' }}</i>{{ $live ? 'Published' : 'Draft' }}
+                        </span>
+                        @if ($package->is_featured)
+                            <span class="pk-badge featured"><i class="material-icons-outlined">star</i>Featured</span>
+                        @endif
+                    </div>
 
-                <thead>
-                    <tr>
-                        <th>Tour / Code</th>
-                        <th>Category</th>
-                        <th>Duration</th>
-                        <th>Tiers</th>
-                        <th>Seasons</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
+                    <div class="pk-body">
+                        <div class="pk-cat">{{ $package->category->name ?? 'No category' }}{{ $package->subcategory ? ' / ' . $package->subcategory->name : '' }}</div>
+                        <div class="pk-title">{{ $package->title }}</div>
+                        <div class="pk-code">{{ $package->tour_code }}</div>
 
-                <tbody>
+                        <div class="pk-meta">
+                            <span><i class="material-icons-outlined">schedule</i>{{ $package->days }} days, {{ $package->nights }} nights</span>
+                            <span><i class="material-icons-outlined">event</i>{{ $package->seasons_count }} seasons</span>
+                            @if ($tiered)
+                                <span><i class="material-icons-outlined">layers</i>{{ $package->tiers_count }} tiers</span>
+                            @endif
+                        </div>
 
-                @forelse ($packages as $package)
-
-                    <tr>
-                        <td>
-                            <div class="tour-title">{{ $package->title }}</div>
-
-                            <div class="mt-1">
-                                <span class="tour-code">{{ $package->tour_code }}</span>
-                            </div>
-
-                            <div class="section-links">
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}">
-                                    Basic details
-                                </a>
-
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}#tab-tiers">
-                                    Tiers
-                                </a>
-
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}#tab-seasons">
-                                    Seasons
-                                </a>
-
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}#tab-overview">
-                                    Overview
-                                </a>
-
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}#tab-gallery">
-                                    Gallery
-                                </a>
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="fw-semibold small">
-                                {{ $package->category->name ?? '—' }}
-                            </div>
-                            <div class="tour-sub">
-                                {{ $package->subcategory->name ?? '—' }}
-                            </div>
-                        </td>
-
-                        <td class="fw-semibold">
-                            {{ $package->days }}D
-                            <span class="text-muted">/</span>
-                            {{ $package->nights }}N
-                        </td>
-
-                        <td>
-                            <span class="tour-metric">{{ $package->tiers_count }}</span>
-                        </td>
-
-                        <td>
-                            <span class="tour-metric">{{ $package->seasons_count }}</span>
-                        </td>
-
-                        <td>
-                            @if($package->status === 'published')
-                                <span class="tour-status published">
-                                    ● Published
-                                </span>
+                        <div class="pk-price">
+                            @if ($price)
+                                ₹{{ number_format($price) }} <small>{{ $tiered ? 'lowest tier' : 'default price' }}</small>
                             @else
-                                <span class="tour-status draft">
-                                    ● Draft
-                                </span>
+                                <small>No price set</small>
                             @endif
+                        </div>
 
-                            @if($package->is_featured)
-                                <div class="tour-sub mt-1">★ Featured</div>
-                            @endif
-                        </td>
+                        <div class="pk-links">
+                            @foreach ($links as $hash => [$icon, $label])
+                                <a href="{{ $edit }}#{{ $hash }}"><i class="material-icons-outlined">{{ $icon }}</i>{{ $label }}</a>
+                            @endforeach
+                        </div>
+                    </div>
 
-                        <td>
-                            <div class="tour-actions d-flex justify-content-end flex-wrap gap-1">
-
-                                <a href="{{ route('admin.tour-packages.edit', $package) }}"
-                                   class="btn btn-sm btn-outline-primary">
-                                    <i class="material-icons-outlined align-middle"
-                                       style="font-size:16px">edit</i>
-                                    
-                                </a>
-
-                                @if($package->status === 'draft')
-
-                                    <form method="POST"
-                                          action="{{ route('admin.tour-packages.publish', $package) }}"
-                                          onsubmit="return confirm('Publish this package? It will become visible on the website.')">
-                                        @csrf
-
-                                        <button class="btn btn-sm btn-success">
-                                            <i class="material-icons-outlined align-middle"
-                                               style="font-size:16px">publish</i>
-                                            Publish
-                                        </button>
-                                    </form>
-
-                                @else
-
-                                    <form method="POST"
-                                          action="{{ route('admin.tour-packages.move-to-draft', $package) }}"
-                                          onsubmit="return confirm('Move this package back to Draft? It will no longer be visible on the website.')">
-                                        @csrf
-
-                                        <button class="btn btn-sm btn-warning">
-                                            <i class="material-icons-outlined align-middle"
-                                               style="font-size:16px">unpublished</i>
-                                            
-                                        </button>
-                                    </form>
-
-                                @endif
-
-                                <form method="POST"
-                                      action="{{ route('admin.tour-packages.destroy', $package) }}"
-                                      onsubmit="return confirm('Delete this package with all its tiers and seasons?')">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button class="btn btn-sm btn-outline-danger">
-                                        <i class="material-icons-outlined align-middle"
-                                           style="font-size:16px">delete_outline</i>
-                                    </button>
-                                </form>
-
-                            </div>
-                        </td>
-                    </tr>
-
-                @empty
-
-                    <tr>
-                        <td colspan="7" class="text-center tour-empty">
-                            <div class="mb-2">
-                                <i class="material-icons-outlined" style="font-size:34px">
-                                    luggage
-                                </i>
-                            </div>
-
-                            <strong>No tour packages yet</strong>
-
-                            <div class="small mt-1">
-                                Create your first package to start building your tour catalogue.
-                            </div>
-                        </td>
-                    </tr>
-
-                @endforelse
-
-                </tbody>
-            </table>
+                    <div class="pk-foot">
+                        <a href="{{ $edit }}" class="btn btn-sm btn-outline-primary flex-fill">
+                            <i class="material-icons-outlined">edit</i>Edit
+                        </a>
+                        <form method="POST" class="flex-fill"
+                              action="{{ route($live ? 'admin.tour-packages.move-to-draft' : 'admin.tour-packages.publish', $package) }}"
+                              onsubmit="return confirm('{{ $live ? 'Move this package back to Draft? It will no longer be visible on the website.' : 'Publish this package? It will become visible on the website.' }}')">
+                            @csrf
+                            <button class="btn btn-sm w-100 {{ $live ? 'btn-outline-secondary' : 'btn-success' }}">
+                                <i class="material-icons-outlined">{{ $live ? 'visibility_off' : 'publish' }}</i>{{ $live ? 'Unpublish' : 'Publish' }}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.tour-packages.destroy', $package) }}"
+                              onsubmit="return confirm('Delete this package with all its details and seasons?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete">
+                                <i class="material-icons-outlined">delete_outline</i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
-        @if($packages->hasPages())
-            <div class="px-3 px-md-4 py-3 border-top">
-                {{ $packages->links() }}
-            </div>
-        @endif
-
-    </div>
+        <div class="mt-4">{{ $packages->links() }}</div>
+    @endif
 </div>
 @endsection

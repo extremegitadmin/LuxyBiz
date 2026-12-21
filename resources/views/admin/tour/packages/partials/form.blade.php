@@ -45,6 +45,20 @@
         $tiersData = [$newTier];
     }
 
+    // Packages without tiers
+    $itinerariesData = old('itineraries', $package->exists
+        ? $package->itineraries->map(fn ($i) => [
+            'day_number' => $i->day_number,
+            'title' => $i->title,
+            'description' => $i->description,
+        ])->all()
+        : []);
+    $includedData = old('included', $package->exists ? $package->inclusions->pluck('item')->all() : []) ?: [''];
+    $excludedData = old('excluded', $package->exists ? $package->exclusions->pluck('item')->all() : []) ?: [''];
+
+    $selectedCategory = $categories->firstWhere('id', (int) old('tour_category_id', $package->tour_category_id));
+    $usesTiers = $selectedCategory?->usesTiers() ?? true;
+
     // Overview key facts. New packages start with the usual labels.
     $defaultFacts = array_map(fn ($label) => ['label' => $label, 'value' => ''],
         ['Starts and ends', 'Best months', 'Pace', 'Where you stay', 'Travelling as']);
@@ -55,8 +69,8 @@
 @endphp
 
 <ul class="nav nav-tabs tour-form-tabs mb-3" role="tablist">
-    @foreach (['basic' => 'Basic details', 'overview' => 'Overview', 'gallery' => 'Gallery', 'personal' => 'Personal information', 'seasons' => 'Seasons', 'tiers' => 'Tiers'] as $id => $label)
-        <li class="nav-item" role="presentation">
+    @foreach (['basic' => 'Basic details', 'overview' => 'Overview', 'gallery' => 'Gallery', 'personal' => 'Personal information', 'seasons' => 'Seasons', 'tiers' => 'Tiers', 'details' => 'Itinerary & inclusions'] as $id => $label)
+        <li class="nav-item {{ ($id === 'tiers' && ! $usesTiers) || ($id === 'details' && $usesTiers) ? 'd-none' : '' }}" data-nav="{{ $id }}" role="presentation">
             <button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-{{ $id }}" type="button" role="tab">{{ $label }}</button>
         </li>
     @endforeach
@@ -77,7 +91,7 @@
                 <select name="tour_category_id" id="tour_category_id" class="form-select" required>
                     <option value="">Select category</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected((string) old('tour_category_id', $package->tour_category_id) === (string) $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" data-uses-tiers="{{ $category->usesTiers() ? 1 : 0 }}" @selected((string) old('tour_category_id', $package->tour_category_id) === (string) $category->id)>{{ $category->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -128,6 +142,11 @@
             <div class="col-md-3">
                 <label class="form-label">Nights</label>
                 <input type="number" min="0" name="nights" class="form-control" value="{{ old('nights', $package->nights ?? 0) }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Default price per traveller</label>
+                <input type="number" step="0.01" min="0" name="default_price" class="form-control" value="{{ old('default_price', $package->default_price) }}">
+                <small class="text-muted">Fallback price. Filled automatically if left empty.</small>
             </div>
             <div class="col-md-12">
                 <label class="form-label">Short description</label>
@@ -211,7 +230,11 @@
 
     {{-- SEASONS --}}
     <div class="tab-pane fade" id="tab-seasons" role="tabpanel">
-        <p class="text-muted">
+        <p class="text-muted {{ $usesTiers ? 'd-none' : '' }}" data-note="flat">
+            The season price is the price per traveller for travel dates inside the range.
+            Other dates use the default price. Seasons must not overlap.
+        </p>
+        <p class="text-muted {{ $usesTiers ? '' : 'd-none' }}" data-note="tiered">
             The season price is added to every tier price for travel dates inside the range.
             Seasons must not overlap.
         </p>
@@ -225,12 +248,41 @@
 
     {{-- TIERS --}}
     <div class="tab-pane fade" id="tab-tiers" role="tabpanel">
+        <fieldset id="tiers-fields" @disabled(! $usesTiers)>
         <div id="tiers-wrap">
             @foreach ($tiersData as $t => $tier)
                 @include('admin.tour.packages.partials.tier_card', ['t' => $t, 'tier' => $tier])
             @endforeach
         </div>
         <button type="button" class="btn btn-outline-primary" data-add="tier">Add tier</button>
+        </fieldset>
+    </div>
+
+    {{-- ITINERARY / INCLUDES / EXCLUDES (categories without tiers) --}}
+    <div class="tab-pane fade" id="tab-details" role="tabpanel">
+        <fieldset id="details-fields" @disabled($usesTiers)>
+            <h6>Itinerary</h6>
+            <div id="pkg-itinerary-wrap">
+                @foreach ($itinerariesData as $k => $day)
+                    @include('admin.tour.packages.partials.itinerary_row', ['inputBase' => 'itineraries', 'k' => $k, 'day' => $day])
+                @endforeach
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary mb-4" data-add="pkg-itinerary">Add day</button>
+
+            <div class="row">
+                @foreach (['included' => $includedData, 'excluded' => $excludedData] as $field => $items)
+                    <div class="col-md-6">
+                        <h6>{{ ucfirst($field) }}</h6>
+                        <div id="pkg-{{ $field }}-wrap">
+                            @foreach ($items as $k => $value)
+                                @include('admin.tour.packages.partials.item_row', ['inputBase' => $field, 'k' => $k, 'value' => $value])
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-add="pkg-{{ $field }}">Add {{ $field }} item</button>
+                    </div>
+                @endforeach
+            </div>
+        </fieldset>
     </div>
 </div>
 
@@ -243,6 +295,15 @@
 </template>
 <template id="tpl-tier">
     @include('admin.tour.packages.partials.tier_card', ['t' => '__T__', 'tier' => $newTier])
+</template>
+<template id="tpl-pkg-itinerary">
+    @include('admin.tour.packages.partials.itinerary_row', ['inputBase' => 'itineraries', 'k' => '__K__', 'day' => []])
+</template>
+<template id="tpl-pkg-included">
+    @include('admin.tour.packages.partials.item_row', ['inputBase' => 'included', 'k' => '__K__', 'value' => ''])
+</template>
+<template id="tpl-pkg-excluded">
+    @include('admin.tour.packages.partials.item_row', ['inputBase' => 'excluded', 'k' => '__K__', 'value' => ''])
 </template>
 <template id="tpl-itinerary">
     @include('admin.tour.packages.partials.itinerary_row', ['t' => '__T__', 'k' => '__K__', 'day' => []])
@@ -504,6 +565,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
 
+        // Itinerary / included / excluded of packages without tiers
+        if (type.startsWith('pkg-')) {
+
+            const wrap = document.getElementById(type + '-wrap');
+
+            wrap.insertAdjacentHTML(
+                'beforeend',
+                tpl('tpl-' + type).replaceAll('__K__', uid++)
+            );
+
+            if (type === 'pkg-itinerary') {
+                wrap.lastElementChild.querySelector('input[type="number"]').value = wrap.children.length;
+            }
+
+            return;
+
+        }
+
+
         // ==========================================
         // 6. TIER CHILD ELEMENTS
         // ==========================================
@@ -569,7 +649,77 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // ==========================================
-    // 7. END
+    // 7. CATEGORY -> TIERS OR ITINERARY TABS
+    // ==========================================
+
+    const tabButton = (id) => document.querySelector('.tour-form-tabs [data-bs-target="#tab-' + id + '"]');
+
+    function applyCategoryLayout() {
+
+        const option = categorySelect.selectedOptions[0];
+        const tiered = !option || option.dataset.usesTiers !== '0';
+
+        document.querySelector('[data-nav="tiers"]').classList.toggle('d-none', !tiered);
+        document.querySelector('[data-nav="details"]').classList.toggle('d-none', tiered);
+        document.querySelector('[data-note="tiered"]').classList.toggle('d-none', !tiered);
+        document.querySelector('[data-note="flat"]').classList.toggle('d-none', tiered);
+
+        // Disabled fields are not submitted
+        document.getElementById('tiers-fields').disabled = !tiered;
+        document.getElementById('details-fields').disabled = tiered;
+
+        const label = tiered ? 'Season price (added)' : 'Season price';
+        document.querySelectorAll('.season-price-label').forEach((el) => el.textContent = label);
+        document.getElementById('tpl-season').content
+            .querySelectorAll('.season-price-label').forEach((el) => el.textContent = label);
+
+        const active = document.querySelector('.tour-form-tabs .nav-link.active');
+        if (active && active.closest('.nav-item').classList.contains('d-none')) {
+            tabButton('basic').click();
+        }
+
+    }
+
+    categorySelect.addEventListener('change', applyCategoryLayout);
+    applyCategoryLayout();
+
+
+    // ==========================================
+    // 8. URL HASH <-> ACTIVE TAB
+    // ==========================================
+
+    // Accepts both #gallery and #tab-gallery
+    function openTabFromHash() {
+
+        let id = window.location.hash.replace('#', '').replace(/^tab-/, '');
+
+        if (!/^[a-z]+$/.test(id)) return;
+
+        let button = tabButton(id);
+
+        if (!button) return;
+
+        // A Tiers link on a package without tiers (and the reverse)
+        if (button.closest('.nav-item').classList.contains('d-none')) {
+            button = tabButton(id === 'tiers' ? 'details' : 'tiers');
+        }
+
+        button.click();
+
+    }
+
+    document.querySelectorAll('.tour-form-tabs .nav-link').forEach(function (button) {
+        button.addEventListener('shown.bs.tab', function () {
+            history.replaceState(null, '', button.dataset.bsTarget.replace('#tab-', '#'));
+        });
+    });
+
+    window.addEventListener('hashchange', openTabFromHash);
+    openTabFromHash();
+
+
+    // ==========================================
+    // 9. END
     // ==========================================
 
 });

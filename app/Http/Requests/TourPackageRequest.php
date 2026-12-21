@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\TourCategory;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,12 @@ class TourPackageRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** Does the selected category use tiers? (yes when no category is picked) */
+    public function usesTiers(): bool
+    {
+        return TourCategory::find($this->input('tour_category_id'))?->usesTiers() ?? true;
     }
 
     /**
@@ -37,12 +44,21 @@ class TourPackageRequest extends FormRequest
             ->filter(fn ($f) => filled($f['label'] ?? null) || filled($f['value'] ?? null))
             ->values()->all();
 
-        $this->merge(['seasons' => $seasons, 'tiers' => $tiers, 'facts' => $facts]);
+        $itineraries = collect($this->input('itineraries', []))
+            ->filter(fn ($d) => filled($d['title'] ?? null) || filled($d['description'] ?? null))
+            ->values()->all();
+
+        $this->merge([
+            'seasons'     => $seasons,
+            'tiers'       => $this->usesTiers() ? $tiers : [],
+            'facts'       => $facts,
+            'itineraries' => $itineraries,
+        ]);
     }
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'tour_category_id'    => 'required|exists:tour_categories,id',
             'tour_subcategory_id' => [
                 'required',
@@ -51,6 +67,7 @@ class TourPackageRequest extends FormRequest
             ],
             'title'                => 'required|string|max:255',
             'location'             => 'nullable|string|max:255',
+            'default_price'        => 'nullable|numeric|min:0|max:99999999',
             'days'                 => 'required|integer|min:1',
             'nights'               => 'required|integer|min:0',
             'short_description'    => 'nullable|string|max:500',
@@ -79,6 +96,22 @@ class TourPackageRequest extends FormRequest
             'seasons.*.end_date'   => 'required|date|after_or_equal:seasons.*.start_date',
             'seasons.*.price'      => 'required|numeric|min:0',
 
+        ];
+
+        if (! $this->usesTiers()) {
+            return $rules + [
+                'itineraries'               => 'nullable|array',
+                'itineraries.*.day_number'  => 'required|integer|min:1',
+                'itineraries.*.title'       => 'required|string|max:255',
+                'itineraries.*.description' => 'nullable|string',
+                'included'                  => 'nullable|array',
+                'included.*'                => 'nullable|string|max:255',
+                'excluded'                  => 'nullable|array',
+                'excluded.*'                => 'nullable|string|max:255',
+            ];
+        }
+
+        return $rules + [
             // Tiers (each has its own itinerary / included / excluded)
             'tiers'                              => 'required|array|min:1',
             'tiers.*.id'                         => 'nullable|integer',
@@ -111,6 +144,8 @@ class TourPackageRequest extends FormRequest
             'facts.*.label'        => 'key fact label',
             'tiers.*.itineraries.*.day_number' => 'itinerary day',
             'tiers.*.itineraries.*.title'      => 'itinerary title',
+            'itineraries.*.day_number'         => 'itinerary day',
+            'itineraries.*.title'              => 'itinerary title',
         ];
     }
 
