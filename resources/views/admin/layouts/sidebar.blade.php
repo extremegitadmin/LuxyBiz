@@ -325,7 +325,7 @@
       </li>
       @endcan
 
-      @can('admin.room_types.view')
+      {{-- @can('admin.room_types.view')
       <li class="{{ request()->routeIs('admin.room-types.*') ? 'mm-active' : '' }}">
         <a href="{{ route('admin.room-types.index') }}">
           <div class="parent-icon"><i class="material-icons-outlined">bed</i></div>
@@ -341,7 +341,7 @@
           <div class="menu-title">Insurance Options</div>
         </a>
       </li>
-      @endcan
+      @endcan --}}
 
       @can('admin.promocode.view')
       <li class="{{ request()->routeIs('admin.promocode.*') ? 'mm-active' : '' }}">
