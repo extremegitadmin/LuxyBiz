@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.master')
 @section('title', 'Customize packages')
 
@@ -87,7 +86,7 @@
                                             </form>
                                         @endcan
                                         @can('admin.customize.delete')
-                                            <form method="POST" action="{{ route('admin.customize.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Delete {{ $p->name }} and all its places? This cannot be undone.')">
+                                            <form method="POST" action="{{ route('admin.customize.destroy', $p) }}" class="d-inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete ' . $p->name . ' and all its places? This cannot be undone.') }})">
                                                 @csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button>
                                             </form>
                                         @endcan

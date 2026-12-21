@@ -11,7 +11,7 @@ return new class extends Migration
         // A package is one card on the website: "Fort Kochi" / category "Coast" / short description.
         Schema::create('customize_packages', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 190);
+            $table->string('name', 190)->nullable();
             $table->string('slug', 60)->unique();
             $table->string('category', 190)->index();       // Coast, Highlands, Nature ...
             $table->text('description')->nullable();
@@ -19,6 +19,11 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);   // false = hidden from the website
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
+        });
+
+        Schema::table((new CustomizePackage)->getTable(), function (Blueprint $table) {
+            $table->unsignedBigInteger('tour_category_id')->nullable()->index()->after('slug');
+            $table->unsignedBigInteger('tour_package_id')->nullable()->index()->after('tour_category_id');
         });
 
         // The tick-box rows in the popup: "Jew Town $5", "Fort Kochi Beach $0" ...
@@ -31,12 +36,13 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
-        });
+        });        
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('customize_places');
-        Schema::dropIfExists('customize_packages');
+        Schema::table((new CustomizePackage)->getTable(), function (Blueprint $table) {
+            $table->dropColumn(['tour_category_id', 'tour_package_id']);
+        });
     }
 };

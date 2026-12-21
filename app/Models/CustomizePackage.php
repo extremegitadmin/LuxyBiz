@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class CustomizePackage extends Model
 {
-    protected $fillable = ['name', 'slug', 'category', 'description', 'image', 'is_active', 'sort_order'];
+    protected $fillable = ['tour_category_id', 'tour_package_id', 'name', 'slug', 'category', 'description', 'image', 'is_active', 'sort_order'];
 
     /** Shown as suggestions in the category box. Any other text is accepted too. */
     public const SUGGESTED_CATEGORIES = ['Coast', 'Highlands', 'Nature', 'Backwaters', 'Heritage', 'Wellness'];

@@ -32,13 +32,22 @@
             <div class="card">                
                 <div class="card-body row g-3">
                     <h5>Package</h5>
-                    <div class="col-md-12">
-                        <label class="form-label" for="name">Package name</label>
-                        <input id="name" name="name" maxlength="160" class="form-control @error('name') is-invalid @enderror" value="{{ $field('name') }}" placeholder="For example: Fort Kochi" required>
+                    <div class="col-md-6">
+                        <label class="form-label" for="tour_category_id">Tour category</label>
+                        <select id="tour_category_id" name="tour_category_id" class="form-select @error('tour_category_id') is-invalid @enderror" required>
+                            <option value="">Select category</option>
+                            @foreach ($tourCategories as $cat)
+                                <option value="{{ $cat->id }}" @selected((string) $field('tour_category_id') === (string) $cat->id)>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('tour_category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-5">
-                        <label class="form-label" for="category">Category</label>
-                        <input id="category" name="category" list="category-list" maxlength="60" class="form-control @error('category') is-invalid @enderror" value="{{ $field('category') }}" placeholder="Coast, Highlands, Nature..." required>
+                    <div class="col-md-6">
+                        <label class="form-label" for="tour_package_id">Tour package</label>
+                        <select id="tour_package_id" name="tour_package_id" class="form-select @error('tour_package_id') is-invalid @enderror" data-selected="{{ $field('tour_package_id') }}" required>
+                            <option value="">Select tour package</option>
+                        </select>
+                        @error('tour_package_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="sort_order">Display order</label>
@@ -115,6 +124,25 @@
 @push('scripts')
 <script>
 (function () {
+    // Tour package list depends on the selected tour category.
+    var tourPackages = @json($tourPackages);
+    var catSelect = document.getElementById('tour_category_id');
+    var pkgSelect = document.getElementById('tour_package_id');
+
+    function fillPackages(selected) {
+        var matches = tourPackages.filter(function (p) { return String(p.tour_category_id) === catSelect.value; });
+        var first = !catSelect.value ? 'Select a category first' : (matches.length ? 'Select tour package' : 'No packages in this category');
+        pkgSelect.innerHTML = '';
+        pkgSelect.add(new Option(first, ''));
+        matches.forEach(function (p) {
+            pkgSelect.add(new Option(p.name, p.id, false, String(p.id) === String(selected)));
+        });
+        pkgSelect.disabled = !matches.length;
+    }
+
+    catSelect.addEventListener('change', function () { fillPackages(''); });
+    fillPackages(pkgSelect.dataset.selected);
+
     var symbol = @json($symbol);
     var list = document.getElementById('places');
     var tpl = document.getElementById('place-template');
@@ -144,6 +172,7 @@
         document.getElementById('places-summary').textContent = summary;
 
         var ul = document.getElementById('pv-places');
+        if (!ul) return;   // preview card is commented out
         ul.innerHTML = '';
         items.forEach(function (it) {
             var li = document.createElement('li');
@@ -153,8 +182,8 @@
             li.appendChild(a); li.appendChild(b); ul.appendChild(li);
         });
 
-        document.getElementById('pv-name').textContent = document.getElementById('name').value || 'Package name';
-        document.getElementById('pv-category').textContent = document.getElementById('category').value || 'Category';
+        document.getElementById('pv-name').textContent = pkgSelect.value ? pkgSelect.options[pkgSelect.selectedIndex].text : 'Package name';
+        document.getElementById('pv-category').textContent = catSelect.value ? catSelect.options[catSelect.selectedIndex].text : 'Category';
         document.getElementById('pv-description').textContent = document.getElementById('description').value || 'Description appears here.';
     }
 
