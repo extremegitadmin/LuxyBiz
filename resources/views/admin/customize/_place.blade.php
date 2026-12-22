@@ -2,13 +2,13 @@
 <div class="border rounded bg-white p-3 mb-2" data-place>
     <input type="hidden" name="places[{{ $i }}][id]" value="{{ $p['id'] ?? '' }}">
     <div class="row g-2 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-9">
             <label class="form-label small">Place to visit</label>
             <input name="places[{{ $i }}][name]" value="{{ $p['name'] ?? '' }}" maxlength="160" placeholder="For example: Jew Town"
                    class="form-control place-name @error('places.' . $i . '.name') is-invalid @enderror">
             @error('places.' . $i . '.name')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
-        <div class="col-md-2">
+        {{-- <div class="col-md-2">
             <label class="form-label small">Price</label>
             <div class="input-group">
                 <span class="input-group-text">{{ $symbol }}</span>
@@ -20,7 +20,7 @@
         <div class="col-md-3">
             <label class="form-label small">Short note <span class="text-secondary">(optional)</span></label>
             <input name="places[{{ $i }}][description]" value="{{ $p['description'] ?? '' }}" maxlength="255" class="form-control" placeholder="Opening hours, duration...">
-        </div>
+        </div> --}}
         <div class="col-md-1">
             <input type="hidden" name="places[{{ $i }}][is_active]" value="0">
             <div class="form-check mb-2">
