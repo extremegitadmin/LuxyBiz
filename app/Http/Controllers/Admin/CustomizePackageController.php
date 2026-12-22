@@ -7,8 +7,6 @@ use App\Models\CustomizePackage;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
@@ -21,65 +19,49 @@ class CustomizePackageController extends Controller
     private const NAME_COLUMN = 'name';            // categories
     private const PACKAGE_NAME_COLUMN = 'title';   // tour packages
 
-    public function index(Request $request)
+    public function index()
     {
-        $packages = CustomizePackage::query()
-            ->withCount('placeRows as places_count')
-            ->withMin('placeRows as min_price', 'price')
-            ->withMax('placeRows as max_price', 'price')
-            ->when($request->filled('q'), function ($q) use ($request) {
-                $term = '%' . $request->q . '%';
-                $q->where(fn ($w) => $w->where('name', 'like', $term)->orWhere('description', 'like', $term));
-            })
-            ->when($request->filled('category'), fn ($q) => $q->where('category', $request->category))
-            ->when($request->status === 'active', fn ($q) => $q->where('is_active', true))
-            ->when($request->status === 'inactive', fn ($q) => $q->where('is_active', false))
-            ->orderBy('sort_order')->orderBy('name')
-            ->paginate(20)
-            ->withQueryString();
+        $table = (new CustomizePackage)->getTable();
 
-        return view('admin.customize.index', [
-            'packages' => $packages,
-            'categories' => CustomizePackage::query()->distinct()->orderBy('category')->pluck('category'),
-        ]);
+        // Package and category titles are read from their own tables.
+        $packages = CustomizePackage::query()
+            ->leftJoin(self::PACKAGE_TABLE . ' as tp', 'tp.id', '=', $table . '.tour_package_id')
+            ->leftJoin(self::CATEGORY_TABLE . ' as tc', 'tc.id', '=', $table . '.tour_category_id')
+            ->select($table . '.*', 'tp.' . self::PACKAGE_NAME_COLUMN . ' as package_title', 'tc.' . self::NAME_COLUMN . ' as category_title')
+            ->withCount('placeRows as places_count')
+            ->orderBy('package_title')
+            ->get();
+
+        return view('admin.customize.index', ['packages' => $packages]);
     }
 
     public function create()
     {
         return view('admin.customize.form', [
-            'package' => new CustomizePackage(['is_active' => true, 'sort_order' => 0]),
+            'package' => new CustomizePackage(),
             'tourCategories' => $this->tourCategories(),
-            'tourPackages' => $this->tourPackages(),
-            'symbol' => CustomizePackage::currencySymbol(),
+            // Only tour packages that have not been customized yet.
+            'tourPackages' => $this->tourPackages()
+                ->whereNotIn('id', CustomizePackage::query()->whereNotNull('tour_package_id')->pluck('tour_package_id'))
+                ->values(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, true);
         if ($response = $this->duplicatePlaceNames($data['places'])) {
             return $response;
         }
 
-        $name = $this->packageName($data['tour_package_id']);
-
-        $package = DB::transaction(function () use ($request, $data, $name) {
-            $package = new CustomizePackage([
-                'name' => $name,
-                'slug' => CustomizePackage::uniqueSlug($name),
-                'category' => $this->categoryName($data['tour_category_id']),
-                'description' => $data['description'] ?? null,
-                'sort_order' => (int) ($data['sort_order'] ?? 0),
-                'is_active' => $request->boolean('is_active'),
-            ]);
+        $package = DB::transaction(function () use ($data) {
+            $package = new CustomizePackage();
             $package->tour_category_id = $data['tour_category_id'];
             $package->tour_package_id = $data['tour_package_id'];
-
-            if ($request->hasFile('image')) {
-                $package->image = $request->file('image')->store('customize', 'public');
-            }
-
+            $package->category = $this->categoryName($data['tour_category_id']);
+            $package->is_active = true;
             $package->save();
+
             $this->syncPlaces($package, $data['places']);
 
             return $package;
@@ -97,51 +79,24 @@ class CustomizePackageController extends Controller
         return view('admin.customize.form', [
             'package' => $package,
             'tourCategories' => $this->tourCategories(),
-            'tourPackages' => $this->tourPackages(),
-            'symbol' => CustomizePackage::currencySymbol(),
+            'categoryTitle' => $this->categoryName($package->tour_category_id),
+            'packageTitle' => $this->packageName($package->tour_package_id),
         ]);
     }
 
+    /** Only the places can be changed. Category and tour package stay as they were added. */
     public function update(Request $request, CustomizePackage $package)
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, false);
         if ($response = $this->duplicatePlaceNames($data['places'])) {
             return $response;
         }
 
-        $oldImage = $package->image;
-        $newImage = null;
-
-        DB::transaction(function () use ($request, $data, $package, &$newImage) {
-            // The slug stays the same on purpose, so links to the package never break after a rename.
-            $package->fill([
-                'name' => $this->packageName($data['tour_package_id']),
-                'category' => $this->categoryName($data['tour_category_id']),
-                'description' => $data['description'] ?? null,
-                'sort_order' => (int) ($data['sort_order'] ?? 0),
-                'is_active' => $request->boolean('is_active'),
-            ]);
-            $package->tour_category_id = $data['tour_category_id'];
-            $package->tour_package_id = $data['tour_package_id'];
-
-            if ($request->hasFile('image')) {
-                $newImage = $request->file('image')->store('customize', 'public');
-                $package->image = $newImage;
-            } elseif ($request->boolean('remove_image')) {
-                $package->image = null;
-            }
-
-            $package->save();
-            $this->syncPlaces($package, $data['places']);
-        });
-
-        if ($oldImage && $oldImage !== $package->image) {
-            Storage::disk('public')->delete($oldImage);
-        }
+        DB::transaction(fn () => $this->syncPlaces($package, $data['places']));
 
         Audit::log('customize.updated', $package, ['places' => count($data['places'])]);
 
-        return back()->with('success', 'Package saved.');
+        return back()->with('success', 'Places saved.');
     }
 
     public function toggle(CustomizePackage $package)
@@ -152,37 +107,9 @@ class CustomizePackageController extends Controller
         return back()->with('success', $package->is_active ? 'Package is now visible on the website.' : 'Package hidden from the website.');
     }
 
-    public function duplicate(CustomizePackage $package)
-    {
-        $copy = DB::transaction(function () use ($package) {
-            $copy = $package->replicate(['slug', 'image']);
-            $copy->name = $package->name . ' (copy)';
-            $copy->slug = CustomizePackage::uniqueSlug($copy->name);
-            $copy->is_active = false;   // a copy starts hidden until you have checked it
-
-            if ($package->image && Storage::disk('public')->exists($package->image)) {
-                $path = 'customize/' . Str::uuid() . '.' . pathinfo($package->image, PATHINFO_EXTENSION);
-                Storage::disk('public')->copy($package->image, $path);
-                $copy->image = $path;
-            }
-
-            $copy->save();
-
-            foreach ($package->places as $place) {
-                $copy->places()->create($place->only(['name', 'description', 'price', 'is_active', 'sort_order']));
-            }
-
-            return $copy;
-        });
-
-        Audit::log('customize.duplicated', $copy, ['from' => $package->id]);
-
-        return redirect()->route('admin.customize.edit', $copy)->with('success', 'Copy created. It is hidden until you switch it on.');
-    }
-
     public function destroy(CustomizePackage $package)
     {
-        Audit::log('customize.deleted', $package, ['name' => $package->name]);
+        Audit::log('customize.deleted', $package, ['tour_package_id' => $package->tour_package_id]);
 
         if ($package->image) {
             Storage::disk('public')->delete($package->image);
@@ -194,33 +121,32 @@ class CustomizePackageController extends Controller
 
     // ------------------------------------------------------------------
 
-    private function validated(Request $request): array
+    private function validated(Request $request, bool $creating): array
     {
-        return $request->validate([
-            'tour_category_id' => ['required', 'integer', Rule::exists(self::CATEGORY_TABLE, 'id')],
-            'tour_package_id' => ['required', 'integer',
-                Rule::exists(self::PACKAGE_TABLE, 'id')->where('tour_category_id', $request->input('tour_category_id'))],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'is_active' => ['nullable', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'remove_image' => ['nullable', 'boolean'],
+        $rules = [
             'places' => ['required', 'array', 'min:1', 'max:100'],
             'places.*.id' => ['nullable', 'integer'],
             'places.*.name' => ['required', 'string', 'max:160'],
-            'places.*.price' => ['required', 'numeric', 'min:0', 'max:9999999'],
-            'places.*.description' => ['nullable', 'string', 'max:255'],
             'places.*.is_active' => ['nullable', 'boolean'],
-        ], [
+        ];
+
+        if ($creating) {
+            $rules['tour_category_id'] = ['required', 'integer', Rule::exists(self::CATEGORY_TABLE, 'id')];
+            $rules['tour_package_id'] = ['required', 'integer',
+                Rule::exists(self::PACKAGE_TABLE, 'id')->where('tour_category_id', $request->input('tour_category_id')),
+                Rule::unique((new CustomizePackage)->getTable(), 'tour_package_id'),
+            ];
+        }
+
+        return $request->validate($rules, [
             'places.required' => 'Add at least one place to visit.',
             'places.min' => 'Add at least one place to visit.',
             'tour_package_id.exists' => 'The selected tour package does not belong to this category.',
+            'tour_package_id.unique' => 'This tour package is already added. Edit it from the list instead.',
         ], [
             'tour_category_id' => 'tour category',
             'tour_package_id' => 'tour package',
             'places.*.name' => 'place name',
-            'places.*.price' => 'place price',
-            'places.*.description' => 'place note',
         ]);
     }
 
@@ -244,8 +170,6 @@ class CustomizePackageController extends Controller
         foreach (array_values($rows) as $i => $row) {
             $attributes = [
                 'name' => trim($row['name']),
-                'description' => filled($row['description'] ?? null) ? trim($row['description']) : null,
-                'price' => round((float) $row['price'], 2),
                 'is_active' => (bool) ($row['is_active'] ?? true),
                 'sort_order' => $i,
             ];
@@ -256,7 +180,7 @@ class CustomizePackageController extends Controller
                 $package->places()->whereKey($id)->update($attributes);
                 $keep[] = $id;
             } else {
-                $keep[] = $package->places()->create($attributes)->id;
+                $keep[] = $package->places()->create($attributes + ['price' => 0])->id;
             }
         }
 
@@ -284,12 +208,9 @@ class CustomizePackageController extends Controller
             ->when(Schema::hasColumn($table, 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'));
     }
 
-    /** The package name is always the selected tour package's title. */
     private function packageName($id): string
     {
-        $title = DB::table(self::PACKAGE_TABLE)->where('id', $id)->value(self::PACKAGE_NAME_COLUMN);
-
-        return mb_substr(trim((string) $title), 0, 160);
+        return (string) DB::table(self::PACKAGE_TABLE)->where('id', $id)->value(self::PACKAGE_NAME_COLUMN);
     }
 
     /** The old `category` text column is still filled, so the website and filters keep working. */

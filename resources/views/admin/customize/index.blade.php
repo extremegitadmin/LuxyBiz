@@ -42,11 +42,9 @@
                             <thead>
                                 <tr>
                                     <th class="text-center">#</th>
-                                    <th>Package</th>                        
+                                    <th>Package</th>
                                     <th>Category</th>
                                     <th>Places</th>
-                                    <th>Price range</th>
-                                    <th>Order</th>
                                     <th>Status</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -58,19 +56,9 @@
                                     <td>
                                         {{$n}}
                                     </td>
-                                    <td>
-                                        <div class="fw-medium">{{ $p->name }}</div>
-                                        <div class="small text-secondary">{{ \Illuminate\Support\Str::limit((string) $p->description, 70) }}</div>
-                                    </td>
-                                    <td><span class="badge text-bg-light border text-uppercase">{{ $p->category }}</span></td>
+                                    <td><div class="fw-medium">{{ $p->package_title ?? 'Package not found' }}</div></td>
+                                    <td><span class="badge text-bg-light border text-uppercase">{{ $p->category_title }}</span></td>
                                     <td>{{ $p->places_count }}</td>
-                                    <td class="text-nowrap">
-                                        @if ($p->places_count)
-                                            {{ \App\Models\CustomizePackage::money($p->min_price) }}
-                                            @if ((float) $p->min_price !== (float) $p->max_price) to {{ \App\Models\CustomizePackage::money($p->max_price) }}@endif
-                                        @else<span class="text-secondary">No places</span>@endif
-                                    </td>
-                                    <td>{{ $p->sort_order }}</td>
                                     <td>@if ($p->is_active)<span class="badge text-bg-success">Visible</span>@else<span class="badge text-bg-secondary">Hidden</span>@endif</td>
                                     <td class="text-end text-nowrap">
                                         @can('admin.customize.edit')
@@ -80,13 +68,8 @@
                                                 <button class="btn btn-sm {{ $p->is_active ? 'btn-outline-warning' : 'btn-outline-success' }}">{{ $p->is_active ? 'Hide' : 'Show' }}</button>
                                             </form>
                                         @endcan
-                                        @can('admin.customize.create')
-                                            <form method="POST" action="{{ route('admin.customize.duplicate', $p) }}" class="d-inline">
-                                                @csrf<button class="btn btn-sm btn-outline-secondary" title="Copy this package and its places">Duplicate</button>
-                                            </form>
-                                        @endcan
                                         @can('admin.customize.delete')
-                                            <form method="POST" action="{{ route('admin.customize.destroy', $p) }}" class="d-inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete ' . $p->name . ' and all its places? This cannot be undone.') }})">
+                                            <form method="POST" action="{{ route('admin.customize.destroy', $p) }}" class="d-inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete ' . $p->package_title . ' and all its places? This cannot be undone.') }})">
                                                 @csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button>
                                             </form>
                                         @endcan
