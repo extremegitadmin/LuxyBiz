@@ -13,6 +13,7 @@
   var L = function (k, wd, ht) { return U(ID[k], wd || 1920, ht || 1080); };
   var G = function (src, alt, cap) { return { src: src, alt: alt, cap: cap }; };
 
+  var DB = w.LUXY_DB || null;
   var BASE_INC = ['Private vehicle and driver for the whole journey', 'Airport transfers', 'Daily breakfast', 'One named planner, on call from booking to departure'];
   var BASE_EXC = ['Flights to and from Kerala', 'Travel insurance', 'Meals and drinks not listed in the itinerary', 'Personal expenses and tips', 'Optional activities booked on the day', 'Any visa or entry fees'];
   var PRO = { name: '[Name]', designation: '[Designation]', creds: '[Approved credentials]', bio: '[Short biography]', link: '' };   /* supplied by the client; link only if confirmed */
@@ -170,6 +171,11 @@
   }
   var tierNames = { silver: 'Silver Comfort', gold: 'Gold Premium', platinum: 'Platinum Signature' };
   function priceForTier(tour, tier) {
+    if (tour.db) {   /* admin prices are in INR; show them exactly */
+      var match = tour.tiers.filter(function (x) { return x.key === tier; })[0];
+      var inr = match ? match.inr : tour.priceInr;
+      return { usd: inr / (exchangeRate || DB.usdInr), inr: inr };
+    }
     var multiplier = Object.prototype.hasOwnProperty.call(tierMultipliers, tier) ? tierMultipliers[tier] : tierMultipliers.silver;
     var usd = Math.round(tour.usd * multiplier / 10) * 10;
     return {
@@ -292,6 +298,26 @@
       return list.slice(0, max || 3);
     }
   };
+
+  /* ---------- packages from the admin ----------
+     The demo entries above stay reachable for the customise builder and old demo bookings,
+     but the public lists only contain what is published in the admin. */
+  if (DB) {
+    order.length = 0;
+    DB.packages.forEach(function (p) {
+      p.db = true;
+      p.glance = p.facts;
+      p.usd = p.priceInr / DB.usdInr;
+      add(p);
+      if (p.type === 'travel') order.push(p.slug);
+    });
+    w.LuxyCatalog.db = true;
+    /* /travel-packages?category=slug (same for wellness and combos) */
+    w.LuxyCatalog.inCategory = function (p) {
+      var query = new URLSearchParams(w.location.search), wanted = query.get('category'), child = query.get('subcategory');
+      return (!wanted || p.category === wanted) && (!child || (p.tourLike || p.travel || p).cats === child);
+    };
+  }
 
   /* ---------- destinations for the customizable package builder (customize) ---------- */
   var DEST = [

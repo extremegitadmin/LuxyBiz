@@ -39,6 +39,10 @@
   $('#wd-note').textContent = p.note;
   var chk = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('#wd-inc').innerHTML = p.inclusions.map(function (x) { return '<li>' + chk + '<span>' + esc(x) + '</span></li>'; }).join('');
+  var crs = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var excluded = p.exclude || [];
+  $('#wd-exc-wrap').hidden = !excluded.length;
+  $('#wd-exc').innerHTML = excluded.map(function (x) { return '<li>' + crs + '<span>' + esc(x) + '</span></li>'; }).join('');
   $('#b-dur').textContent = dur + (p.plus ? ' (extend by the day)' : '');
   $('#bk-h').textContent = p.name;
 

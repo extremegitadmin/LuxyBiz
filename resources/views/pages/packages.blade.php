@@ -53,29 +53,17 @@ data-nav="packages"
   </div>
   <div class="jgrid pkg-grid">
 
-    <article class="jc pkg-card">
-      <div class="arch zoom"><img src="{{ asset('frontend/assets/images/backwaters-slider.webp') }}" alt="A houseboat drifting through palm-lined Kerala backwaters" loading="lazy" decoding="async"></div>
-      <h3>Travel Packages</h3>
-      <p class="d">Curated private journeys across the Highlands, Backwaters and Coast. Pick a ready-made itinerary, choose your tier, and we handle stays, transfers and guides.</p>
-      <p class="pkg-meta" data-pkg-meta="travel">Highlands, Backwaters and Coast</p>
-      <a class="btn solid pkg-btn" href="{{ route('travel-packages') }}" data-nav-target="travel" aria-label="Explore Travel Packages">Explore Packages</a>
-    </article>
+    @foreach (\App\Models\TourCategory::active()->ordered()->get() as $category)
+      @php($total = \App\Support\TourCatalog::packages()->where('tour_category_id', $category->id)->count())
+      <article class="jc pkg-card">
+        <div class="arch zoom"><img src="{{ \App\Support\TourCatalog::image($category->image) }}" alt="{{ $category->name }}" loading="lazy" decoding="async"></div>
+        <h3>{{ $category->name }}</h3>
+        <p class="d">{{ $category->short_description }}</p>
+        <p class="pkg-meta">{{ $total }} {{ \Illuminate\Support\Str::plural('package', $total) }}</p>
+        <a class="btn solid pkg-btn" href="{{ \App\Support\TourCatalog::listingUrl($category) }}" aria-label="Explore {{ $category->name }}">Explore Packages</a>
+      </article>
+    @endforeach
 
-    <article class="jc pkg-card">
-      <div class="arch zoom"><img src="{{ asset('frontend/assets/images/wellness.webp') }}" alt="A woman practising yoga in a quiet wellness setting" loading="lazy" decoding="async"></div>
-      <h3>Wellness Packages</h3>
-      <p class="d">Authentic Ayurveda programmes of 3 to 14 days: consultations, therapies, yoga and meals prepared for your treatment, in a setting made for rest.</p>
-      <p class="pkg-meta">3, 5, 7, 10 or 14+ day programmes</p>
-      <a class="btn solid pkg-btn" href="{{ route('wellness-packages') }}" data-nav-target="wellness" aria-label="Explore Wellness Packages">Explore Packages</a>
-    </article>
-
-    <article class="jc pkg-card">
-      <div class="arch zoom"><img src="{{ asset('frontend/assets/images/pkg-wellness.jpg') }}" alt="A calm Ayurveda retreat setting in Kerala" loading="lazy" decoding="async"></div>
-      <h3>Travel + Wellness Combos</h3>
-      <p class="d">The best of both: a travel itinerary paired with an Ayurveda programme. Explore Kerala, then slow down and restore, or begin with rest and finish with discovery.</p>
-      <p class="pkg-meta" data-pkg-meta="combos">Any journey, any programme length</p>
-      <a class="btn solid pkg-btn" href="{{ route('travel-wellness-combos') }}" data-nav-target="combos" aria-label="Explore Travel + Wellness Combos">Explore Packages</a>
-    </article>
 
   </div>
 </div></section>

@@ -23,7 +23,7 @@
   var tier = 'silver';
   var plus = c.plus ? '+' : '';
   var dur = c.days + plus + ' days / ' + c.nights + plus + ' nights';
-  var wd = c.wellnessDays + plus + '-day Ayurveda programme';
+  var wd = c.db ? '' : c.wellnessDays + plus + '-day Ayurveda programme';
 
   document.title = c.name + ' | LuxyBiz Tours & Wellness';
   $('meta[name=description]').setAttribute('content', c.short);
@@ -31,9 +31,10 @@
   $('#wd-kicker').textContent = c.label;
   $('#wd-h1').textContent = c.name;
   $('#wd-lead').textContent = c.lead;
-  $('#wd-meta').innerHTML = ['Duration: ' + dur, c.travelDays + ' days travel + ' + wd, 'Kerala'].map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+  $('#wd-meta').innerHTML = ['Duration: ' + dur, c.db ? c.label : c.travelDays + ' days travel + ' + wd, 'Kerala'].map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
   $('#wd-overview').innerHTML = c.overview.map(function (t) { return '<p class="body">' + esc(t) + '</p>'; }).join('');
-  var glance = [['Duration', dur], ['Travel part', c.travel.name + ' (' + c.travelDays + ' days)'], ['Wellness part', wd], ['Location', c.dest], ['Travelling as', 'Private, for your party only']];
+  var glance = [['Duration', dur], ['Location', c.dest], ['Travelling as', 'Private, for your party only']];
+  if (!c.db) glance.splice(1, 0, ['Travel part', c.travel.name + ' (' + c.travelDays + ' days)'], ['Wellness part', wd]);
   $('#wd-glance').innerHTML = glance.map(function (g) { return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('');
   $('#cb-travel').innerHTML = c.travel.days.map(function (d, i) {
     return '<li><b>Day ' + (i + 1) + ': ' + esc(d.t) + '</b><span>' + esc(d.s) + '</span></li>';
@@ -42,6 +43,10 @@
   $('#wd-note').textContent = c.note;
   var chk = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('#wd-inc').innerHTML = c.inclusions.map(function (x) { return '<li>' + chk + '<span>' + esc(x) + '</span></li>'; }).join('');
+  var crs = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var excluded = c.exclude || [];
+  $('#wd-exc-wrap').hidden = !excluded.length;
+  $('#wd-exc').innerHTML = excluded.map(function (x) { return '<li>' + crs + '<span>' + esc(x) + '</span></li>'; }).join('');
   $('#b-dur').textContent = dur + (c.plus ? ' (Ayurveda part can be extended by the day)' : '');
   $('#bk-h').textContent = c.name;
 
@@ -89,10 +94,10 @@
   $('#related').hidden = rel.length < 2;
   /* sticky booking widget: travel date + Who is travelling + availability, same as the travel package page */
   widget = window.LuxyBookingWidget.init({
-    packageId: c.travel.slug, nights: c.nights, wellnessDays: c.wellnessDays, supportLabel: c.name,
+    packageId: c.travel.slug, nights: c.nights, wellnessDays: c.wellnessDays || 0, supportLabel: c.name,
     getTier: function () { return tier; },
     bookHref: function (s) {
-      return 'booking?package=' + encodeURIComponent(c.travel.slug) + '&wellness=' + c.wellnessDays + '&combo=' + encodeURIComponent(c.id) +
+      return 'booking?package=' + encodeURIComponent(c.travel.slug) + (c.db ? '' : '&wellness=' + c.wellnessDays + '&combo=' + encodeURIComponent(c.id)) +
         '&date=' + encodeURIComponent(s.date) + '&currency=' + encodeURIComponent(s.currency) +
         /* '&tier=' + encodeURIComponent(s.tier) +  (tiers disabled) */ '&traveller=' + encodeURIComponent(s.traveller);
     }

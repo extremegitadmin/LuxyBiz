@@ -5,6 +5,7 @@
   var CAT = window.LuxyCatalog, S = window.LuxyStore, CU = window.LuxyCurrency, API = window.LuxyApi, params = new URLSearchParams(location.search);
   var demoMode = document.documentElement.getAttribute('data-booking-mode') === 'demo';
   var slug = params.get('package') || '', tour = CAT.get(slug), form = $('#booking-form');
+  if (tour && CAT.db && !tour.db) tour = null;   /* draft or removed packages cannot be booked */
   /* Customizable package: ?custom=1 reads the route and choices the builder saved in the member's draft */
   var custom = null, draft = null;
   if (params.get('custom') === '1' && S) {

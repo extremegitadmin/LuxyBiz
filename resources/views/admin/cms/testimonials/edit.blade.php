@@ -49,6 +49,16 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label class="form-label">Related package</label>
+                        <select name="tour_package_id" class="form-select">
+                            <option value="">No package</option>
+                            @foreach(\App\Models\TourPackage::where('status', 'published')->orderBy('title')->get(['id', 'title']) as $tour)
+                                <option value="{{ $tour->id }}" @selected(old('tour_package_id', $testimonial->tour_package_id) == $tour->id)>{{ $tour->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
                         <label class="form-label">Location</label>
                         <input type="text" name="location" class="form-control"
                                value="{{ old('location', $testimonial->location) }}">

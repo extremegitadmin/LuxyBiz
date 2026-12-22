@@ -14,6 +14,7 @@ class CmsTestimonial extends Model
 
     protected $fillable = [
         'customer_name',
+        'tour_package_id',
         'designation',
         'location',
         'testimonial',
