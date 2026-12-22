@@ -5,10 +5,10 @@
     $field = fn (string $name) => old($name, $package->{$name});
 
     $places = old('places', $package->places->map(fn ($pl) => [
-        'id' => $pl->id, 'name' => $pl->name, 'is_active' => $pl->is_active,
+        'id' => $pl->id, 'day' => $pl->day_number, 'name' => $pl->name, 'is_active' => $pl->is_active,
     ])->all());
     if (! $places) {
-        $places = [['is_active' => true]];   // start a new package with one empty row
+        $places = [['is_active' => true, 'day' => 1]];   // start a new package with one empty row
     }
 @endphp
 @section('title', $isEdit ? 'Edit package' : 'Add package')
@@ -64,18 +64,19 @@
 
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center">
-                    <h5>Places to visit</h5>
+                    <h5>Day-wise options</h5>
                     <span class="ms-2 small text-secondary" id="places-summary"></span>
                 </div>
                 <div class="card-body">
-                    <p class="text-secondary small">One row per place. Visitors can tick these in the popup. Use Up and Down to change the order.</p>
+                    <p class="text-secondary small">Add the options for each day. The number of days comes from the tour package.</p>
                     @error('places')<div class="alert alert-danger py-2">{{ $message }}</div>@enderror
-                    <div id="places">
+                    @if ($errors->has('places.*'))<div class="alert alert-danger py-2">{{ $errors->first('places.*') }}</div>@endif
+                    <div id="days"></div>
+                    <div id="places" class="d-none">
                         @foreach ($places as $i => $p)
                             @include('admin.customize._place', ['i' => $i, 'p' => $p])
                         @endforeach
                     </div>
-                    <button type="button" class="btn btn-outline-primary" id="add-place"><i class="bi bi-plus-lg me-1"></i>Add place</button>
                     <template id="place-template">@include('admin.customize._place', ['i' => '__i__', 'p' => ['is_active' => true]])</template>
                 </div>
             </div>
@@ -114,36 +115,69 @@
         fillPackages(pkgSelect.dataset.selected);
     }
 
-    var list = document.getElementById('places');
+    var holder = document.getElementById('places');   // rows waiting to be placed in a day
+    var daysBox = document.getElementById('days');
     var tpl = document.getElementById('place-template');
-    var counter = list.querySelectorAll('[data-place]').length + 1000;
+    var counter = holder.querySelectorAll('[data-place]').length + 1000;
+    var editDays = @json($days ?? 0);
 
-    function refresh() {
-        var count = list.querySelectorAll('[data-place]').length;
-        document.getElementById('places-summary').textContent = count + (count === 1 ? ' place' : ' places');
+    function totalDays() {
+        if (!catSelect) return editDays;
+        var chosen = tourPackages.find(function (p) { return String(p.id) === pkgSelect.value; });
+        return chosen ? chosen.days : 0;
     }
 
-    document.getElementById('add-place').addEventListener('click', function () {
-        list.insertAdjacentHTML('beforeend', tpl.innerHTML.split('__i__').join(counter++));
+    function buildDays() {
+        daysBox.querySelectorAll('[data-place]').forEach(function (row) { holder.appendChild(row); });
+        daysBox.innerHTML = '';
+        var n = totalDays();
+        for (var d = 1; d <= n; d++) {
+            daysBox.insertAdjacentHTML('beforeend',
+                '<div class="border rounded p-3 mb-3"><h6>Day ' + d + '</h6><div data-rows="' + d + '"></div>' +
+                '<button type="button" class="btn btn-sm btn-outline-primary" data-add="' + d + '">Add option</button></div>');
+        }
+        if (!n) daysBox.textContent = pkgSelect && !pkgSelect.value ? 'Select a tour package to see its days.' : 'This tour package has no days set.';
+        else holder.querySelectorAll('[data-place]').forEach(function (row) {
+            var input = row.querySelector('.place-day');
+            input.value = Math.min(Math.max(parseInt(input.value, 10) || 1, 1), n);
+            daysBox.querySelector('[data-rows="' + input.value + '"]').appendChild(row);
+        });
         refresh();
-        list.lastElementChild.querySelector('.place-name').focus();
-    });
+    }
 
-    list.addEventListener('click', function (e) {
+    function refresh() {
+        var count = document.querySelectorAll('#days [data-place], #places [data-place]').length;
+        document.getElementById('places-summary').textContent = totalDays() + ' days · ' + count + ' options';
+    }
+
+    daysBox.addEventListener('click', function (e) {
+        var add = e.target.closest('[data-add]');
+        if (add) {
+            var target = daysBox.querySelector('[data-rows="' + add.dataset.add + '"]');
+            target.insertAdjacentHTML('beforeend', tpl.innerHTML.split('__i__').join(counter++));
+            target.lastElementChild.querySelector('.place-day').value = add.dataset.add;
+            target.lastElementChild.querySelector('.place-name').focus();
+            refresh();
+            return;
+        }
         var row = e.target.closest('[data-place]');
         if (!row) return;
         if (e.target.closest('[data-remove]')) {
-            if (list.querySelectorAll('[data-place]').length === 1) { alert('A package needs at least one place.'); return; }
-            if (confirm('Remove this place?')) { row.remove(); refresh(); }
+            if (confirm('Remove this option?')) { row.remove(); refresh(); }
             return;
         }
         var mv = e.target.closest('[data-move]');
         if (!mv) return;
-        if (mv.dataset.move === 'up' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
-        else if (mv.dataset.move === 'down' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+        var rows = row.parentNode;
+        if (mv.dataset.move === 'up' && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
+        else if (mv.dataset.move === 'down' && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
     });
 
-    refresh();
+    if (catSelect) {
+        catSelect.addEventListener('change', buildDays);
+        pkgSelect.addEventListener('change', buildDays);
+    }
+    buildDays();
 })();
 </script>
 @endpush

@@ -18,6 +18,7 @@ class CustomizePackageController extends Controller
     private const PACKAGE_TABLE = 'tour_packages';
     private const NAME_COLUMN = 'name';            // categories
     private const PACKAGE_NAME_COLUMN = 'title';   // tour packages
+    private const DAYS_COLUMN = 'days';            // number of days in tour_packages
 
     public function index()
     {
@@ -49,7 +50,7 @@ class CustomizePackageController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validated($request, true);
+        $data = $this->validated($request, true, $this->packageDays($request->input('tour_package_id')));
         if ($response = $this->duplicatePlaceNames($data['places'])) {
             return $response;
         }
@@ -81,13 +82,14 @@ class CustomizePackageController extends Controller
             'tourCategories' => $this->tourCategories(),
             'categoryTitle' => $this->categoryName($package->tour_category_id),
             'packageTitle' => $this->packageName($package->tour_package_id),
+            'days' => $this->packageDays($package->tour_package_id),
         ]);
     }
 
     /** Only the places can be changed. Category and tour package stay as they were added. */
     public function update(Request $request, CustomizePackage $package)
     {
-        $data = $this->validated($request, false);
+        $data = $this->validated($request, false, $this->packageDays($package->tour_package_id));
         if ($response = $this->duplicatePlaceNames($data['places'])) {
             return $response;
         }
@@ -121,11 +123,12 @@ class CustomizePackageController extends Controller
 
     // ------------------------------------------------------------------
 
-    private function validated(Request $request, bool $creating): array
+    private function validated(Request $request, bool $creating, int $days): array
     {
         $rules = [
-            'places' => ['required', 'array', 'min:1', 'max:100'],
+            'places' => ['required', 'array', 'min:1', 'max:500'],
             'places.*.id' => ['nullable', 'integer'],
+            'places.*.day' => ['required', 'integer', 'min:1', 'max:' . max(1, $days)],
             'places.*.name' => ['required', 'string', 'max:160'],
             'places.*.is_active' => ['nullable', 'boolean'],
         ];
@@ -139,23 +142,26 @@ class CustomizePackageController extends Controller
         }
 
         return $request->validate($rules, [
-            'places.required' => 'Add at least one place to visit.',
-            'places.min' => 'Add at least one place to visit.',
+            'places.required' => 'Add at least one option.',
+            'places.min' => 'Add at least one option.',
             'tour_package_id.exists' => 'The selected tour package does not belong to this category.',
             'tour_package_id.unique' => 'This tour package is already added. Edit it from the list instead.',
         ], [
             'tour_category_id' => 'tour category',
             'tour_package_id' => 'tour package',
-            'places.*.name' => 'place name',
+            'places.*.name' => 'option',
+            'places.*.day' => 'day',
         ]);
     }
 
-    /** Two rows with the same place name in one package would confuse visitors. */
+    /** The same option twice on one day is a mistake. It may repeat on another day. */
     private function duplicatePlaceNames(array $places)
     {
-        $dupes = collect($places)->pluck('name')->map(fn ($n) => mb_strtolower(trim($n)))->duplicates();
+        $dupes = collect($places)
+            ->map(fn ($p) => 'Day ' . (int) $p['day'] . ': ' . mb_strtolower(trim($p['name'])))
+            ->duplicates();
 
-        return $dupes->isEmpty() ? null : back()->withInput()->withErrors(['places' => 'Two places have the same name: ' . $dupes->unique()->implode(', ') . '.']);
+        return $dupes->isEmpty() ? null : back()->withInput()->withErrors(['places' => 'Repeated option. ' . $dupes->unique()->implode(', ')]);
     }
 
     /**
@@ -172,6 +178,7 @@ class CustomizePackageController extends Controller
                 'name' => trim($row['name']),
                 'is_active' => (bool) ($row['is_active'] ?? true),
                 'sort_order' => $i,
+                'day_number' => (int) $row['day'],
             ];
 
             $id = isset($row['id']) ? (int) $row['id'] : null;
@@ -198,7 +205,19 @@ class CustomizePackageController extends Controller
     {
         return $this->activeRows(self::PACKAGE_TABLE)
             ->orderBy(self::PACKAGE_NAME_COLUMN)
-            ->get(['id', 'tour_category_id', self::PACKAGE_NAME_COLUMN . ' as name']);
+            ->get(['id', 'tour_category_id', self::PACKAGE_NAME_COLUMN . ' as name', self::DAYS_COLUMN . ' as days'])
+            ->each(fn ($p) => $p->days = $this->toDays($p->days));
+    }
+
+    private function packageDays($id): int
+    {
+        return $this->toDays(DB::table(self::PACKAGE_TABLE)->where('id', $id)->value(self::DAYS_COLUMN));
+    }
+
+    /** Accepts 5, "5 Days" or "4 Nights / 5 Days". */
+    private function toDays($value): int
+    {
+        return preg_match('/(\d+)\s*d/i', (string) $value, $m) ? (int) $m[1] : (int) $value;
     }
 
     /** Skips soft-deleted rows when the table has a deleted_at column. */
