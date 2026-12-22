@@ -1,0 +1,244 @@
+.booking-header{width:80%;margin:12px auto 0;padding:8px 14px 8px 10px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(246,249,245,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(197,214,204,.9);border-radius:24px;box-shadow:0 16px 44px -24px rgba(18,51,42,.35),inset 0 1px rgba(255,255,255,.9)}
+.booking-header .brand{display:inline-flex;align-items:center;gap:12px;color:var(--forest);text-decoration:none}
+.booking-header .logo{width:56px;height:56px}
+.booking-header .logo img{width:100%;height:100%;object-fit:contain}
+.booking-header .brand-copy{display:grid;gap:1px;line-height:1}
+.booking-main{width:80%;max-width:none;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,3vw,40px)}
+.booking-main h1{font:350 clamp(2rem,4vw,3rem)/1.1 var(--serif);color:var(--forest);margin:8px 0 10px}
+.booking-step{font-size:.78rem;letter-spacing:.15em;font-weight:700;color:var(--leaf);margin:0}
+.booking-lead{color:var(--muted);max-width:52em;margin:0 0 28px}
+.back-link{display:inline-block;margin-bottom:24px;color:var(--forest);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+.booking-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:26px;align-items:start}
+.booking-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 18px 45px -35px rgba(18,51,42,.45)}
+.booking-card h2{font:500 1.45rem var(--serif);color:var(--forest);margin:0 0 18px}
+.package-name,.price-package{font-weight:700;color:var(--forest);margin:0}
+.package-duration{margin:4px 0 20px;color:var(--muted);font-size:.9rem}
+#booking-form{display:grid;gap:14px}
+#booking-form .fld{margin:0}
+#booking-form .checkout-panel{display:grid;gap:16px}
+.checkout-panel h3{margin:0;color:var(--forest);font:500 1.25rem var(--serif)}
+.checkout-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) /* 3 steps while insurance is hidden; use 4 to restore */;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.checkout-steps li{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.78rem;font-weight:600}
+.checkout-steps li span{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:var(--foam);color:var(--forest)}
+.checkout-steps li.on{border-color:var(--forest);color:var(--forest)}
+.checkout-steps li.on span,.checkout-steps li.done span{background:var(--forest);color:var(--mist)}
+.checkout-steps li.done{color:var(--forest)}
+#booking-form .fld label span{font-weight:400;color:var(--muted)}
+#booking-form .fld input,#booking-form .fld select,#booking-form .fld textarea{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+#booking-form .fld textarea{resize:vertical}
+.fx-rate-status{font-size:.78rem;color:var(--muted);margin:6px 0}
+#booking-form .fld input:focus,#booking-form .fld select:focus,#booking-form .fld textarea:focus{outline:0;border-color:var(--forest);box-shadow:0 0 0 3px rgba(199,154,59,.4)}
+#booking-form .fld [aria-invalid=true]{border-color:#9A3324}
+#booking-form .err{color:#9A3324;font-size:.85rem;min-height:1.1em}
+.upload-help{display:block;color:var(--muted);font-size:.84rem;line-height:1.5}
+.selected-documents{display:grid;gap:4px;margin:0;padding-left:20px;font-size:.9rem;color:var(--forest)}
+.guest-detail{padding:14px 0;border-top:1px solid var(--line)}
+.guest-detail h5{margin:0 0 10px;color:var(--forest)}
+.guest-detail-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,.5fr);gap:12px}
+.booking-submit{width:100%;padding:17px}
+.payment-note,.price-disclaimer{font-size:.84rem;color:var(--muted);margin:0}
+.price-card{position:sticky;top:20px}
+.price-package{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.price-line{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 0;color:var(--muted);border-bottom:1px solid var(--line)}
+.price-line span,.price-line b{min-width:0;overflow-wrap:anywhere}
+.price-line b{color:var(--forest);text-align:right}
+.total-line{font-weight:700;color:var(--forest);border-bottom:0;font-size:1.05rem}
+.total-line b{font-size:1.15rem}
+.price-disclaimer{margin-top:12px}
+.form-error{padding:12px 14px;border-radius:10px;background:#fff0ed;color:#8f2f24;font-size:.9rem}
+.checkout-actions{display:flex;justify-content:space-between;gap:12px}
+.checkout-actions .btn{flex:1}
+.insurance-choice,.insurance-plans{min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:14px}
+.insurance-choice legend,.insurance-plans legend{padding:0 6px;color:var(--forest);font-weight:700}
+.insurance-choice,.document-choice{display:flex;gap:12px}
+.insurance-choice label,.document-choice label{display:flex;align-items:center;gap:8px;flex:1;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600}
+.insurance-choice input,.document-choice input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:20px;height:20px;margin:0;border:1.5px solid var(--forest);border-radius:5px;background:#fff;flex:none}
+.insurance-choice input:checked,.document-choice input:checked{background:var(--forest)}
+.insurance-choice input:checked:after,.document-choice input:checked:after{content:"";width:6px;height:10px;border:solid var(--mist);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.insurance-choice input:focus-visible,.document-choice input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.document-choice{flex-wrap:wrap}
+.document-choice legend{width:100%;padding:0 6px;color:var(--forest);font-weight:700}
+#booking-form .fld .document-choice input{width:20px;padding:0;border-radius:5px;background:#fff}
+#booking-form .fld .document-choice input:checked{background:var(--forest)}
+.existing-documents{list-style:none;padding:0}
+.existing-documents label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#booking-form .fld .existing-documents input{width:auto;margin:0;padding:0;border:0;background:transparent;accent-color:var(--forest)}
+.insurance-plan input{accent-color:var(--forest);flex:none}
+.insurance-plans{display:grid;gap:10px}
+.insurance-plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.insurance-plan:has(input:checked){border-color:var(--forest);background:var(--foam)}
+.insurance-plan b,.insurance-plan small{display:block}
+.insurance-plan b{color:var(--forest)}
+.insurance-plan small{margin-top:4px;color:var(--muted);font-size:.84rem;line-height:1.4}
+.insurance-plan strong{color:var(--forest);font-size:.9rem;text-align:right;white-space:nowrap}
+.insurance-demo-note{margin:0;padding:10px 12px;border-radius:10px;background:#FBF1DC;color:#7A5410;font-size:.84rem;line-height:1.45}
+.booking-confirmation{margin-top:18px;padding:18px;border:1px solid #BBDCC6;border-radius:14px;background:#E4F2E9;color:#1B5B3A}
+.booking-confirmation h3{margin:0 0 6px}
+.booking-confirmation p{margin:0}
+.booking-footer{padding:20px var(--pad);text-align:center;border-top:1px solid var(--line);font-size:.9rem}
+.booking-footer a{color:var(--forest)}
+[hidden]{display:none!important}
+@media(max-width:960px){
+  .booking-main{max-width:100%;padding-top:44px;padding-bottom:44px}
+  .booking-layout{grid-template-columns:minmax(0,1.3fr) minmax(280px,.9fr);gap:20px}
+  .checkout-steps li{padding:8px;gap:5px;line-height:1.25}
+  .checkout-steps li span{width:22px;height:22px}
+  .booking-card{border-radius:16px}
+}
+@media(max-width:840px){
+  .booking-layout{grid-template-columns:minmax(0,1fr)}
+  .price-card{position:static}
+}
+@media(max-width:720px){
+  .booking-header{width:calc(100% - 24px);margin-top:max(12px,env(safe-area-inset-top));gap:10px;border-radius:20px}
+  .booking-main{width:100%;padding:32px var(--pad) 40px}
+  .booking-layout{grid-template-columns:minmax(0,1fr)}
+  .booking-card{width:100%}
+  .price-card{position:static;grid-row:auto}
+  .checkout-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .checkout-steps li{flex-direction:column;justify-content:flex-start;text-align:center;padding:8px 4px;line-height:1.25}
+  .checkout-steps li span{width:26px;height:26px}
+  .checkout-actions{align-items:stretch}
+  .price-package{overflow-wrap:anywhere}
+  .price-line{flex-wrap:wrap;row-gap:4px}
+  .price-line span{min-width:0}
+  .price-line b{margin-left:auto}
+  .insurance-choice label{min-width:0}
+  .guest-detail-row{grid-template-columns:1fr}
+  .insurance-plan{gap:10px}
+  .insurance-plan strong{white-space:normal}
+}
+@media(max-width:560px){
+  :root{--pad:16px}
+  .booking-header{width:calc(100% - 20px);padding:7px 8px}
+  .booking-header .brand{gap:8px;min-width:0}
+  .booking-header .logo{width:48px;height:48px}
+  .booking-header .brand-copy strong{font-size:1.05rem}
+  .booking-header .brand-copy>span{font-size:.52rem}
+  .booking-main{padding:26px var(--pad) 36px}
+  .booking-main h1{font-size:clamp(1.85rem,10vw,2.5rem)}
+  .booking-lead{font-size:.95rem;margin-bottom:22px}
+  .back-link{margin-bottom:18px}
+  .booking-card{padding:18px 16px}
+  .booking-card h2{margin-bottom:14px}
+  .package-duration{line-height:1.45}
+  .checkout-steps{margin-bottom:18px}
+  .checkout-steps li{font-size:.68rem;gap:5px}
+  .checkout-steps li span{width:24px;height:24px;font-size:.78rem}
+  #booking-form .checkout-panel{gap:14px}
+  #booking-form .fld input,#booking-form .fld select,#booking-form .fld textarea{min-width:0;font-size:16px;padding:12px}
+  #booking-form .fld input[type=file]{padding:8px;line-height:1.35}
+  #booking-form .fld input[type=file]::file-selector-button{max-width:100%;margin-right:8px;font:600 .82rem var(--sans);color:var(--forest);background:var(--foam);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .booking-submit{min-height:52px;padding:14px 18px}
+  .checkout-actions .btn{min-height:48px;padding:14px 12px}
+  .insurance-choice,.document-choice{display:grid;gap:8px;padding:12px}
+  .insurance-choice label{padding:12px}
+  .insurance-plans{padding:12px}
+  .insurance-plan{grid-template-columns:auto minmax(0,1fr);padding:12px}
+  .insurance-plan strong{grid-column:2;text-align:left}
+  .selected-documents{padding-left:16px;overflow-wrap:anywhere}
+  .ft{padding:48px 0 92px}
+  .fgrid{gap:34px}
+  .fbase{margin-top:34px}
+}
+@media(max-width:420px){
+  .booking-header .brand-copy{display:none}
+  .checkout-actions{flex-direction:column-reverse}
+  .checkout-actions .btn{width:100%}
+  .checkout-actions [data-checkout-back]{order:2}
+  .price-line{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .price-line b{max-width:180px;overflow-wrap:anywhere}
+  .upload-help{line-height:1.55}
+}
+@media(max-width:340px){
+  :root{--pad:12px}
+  .booking-header{width:calc(100% - 16px)}
+  .booking-header .logo{width:44px;height:44px}
+  .booking-card{padding:16px 12px}
+  .checkout-steps li{font-size:.62rem}
+  .insurance-plan{grid-template-columns:20px minmax(0,1fr)}
+  .insurance-plan strong{font-size:.82rem}
+}
+
+.promo-entry{padding:14px 0;border-bottom:1px solid var(--line)}
+.promo-entry label{display:block;margin-bottom:7px;color:var(--forest);font-size:.92rem;font-weight:700}
+.promo-controls{display:flex;gap:8px}
+.promo-controls input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;text-transform:uppercase}
+.promo-controls input:focus-visible,.promo-controls button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.promo-status{margin:7px 0 0;color:var(--muted);font-size:.82rem}
+.total-amount{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.total-amount del{color:var(--muted);font-size:.82em;font-weight:400}
+.total-amount span{font-weight:700}
+#accommodation-summary>span:first-child{white-space:nowrap}
+
+/* ---- compact form: related fields sit side by side, with tighter vertical spacing ---- */
+#booking-form{container-type:inline-size;gap:10px}
+#booking-form .checkout-panel{gap:10px}
+#booking-form .fld{gap:4px}
+#booking-form .fld input,#booking-form .fld select{padding:10px 12px}
+#booking-form .fld textarea{padding:10px 12px}
+#booking-form .err{min-height:0}
+#booking-form .err:empty{display:none}
+#booking-form .upload-help{line-height:1.35;font-size:.8rem}
+/* rows wrap by themselves: a column never gets narrower than its minimum, so what is typed stays fully visible */
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:start}
+.frow:not(:has(>.fld:not([hidden]))){display:none}
+.frow>.fld{min-width:0}
+.frow.dates{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.frow.name-age{grid-template-columns:minmax(0,1fr) 140px}
+@container (max-width:419px){.frow.name-age,.guest-detail-row{grid-template-columns:minmax(0,1fr) !important}}
+.guest-detail{padding:8px 0}
+.guest-detail h5{margin:0 0 6px}
+.guest-detail-row{grid-template-columns:minmax(0,1fr) 96px !important}
+.checkout-steps{margin-bottom:14px}
+#booking-form .payment-note{margin:0}
+
+/* price breakdown by traveller type / child age */
+.price-breakdown{list-style:none;margin:2px 0 8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--foam);display:grid;gap:6px;font-size:.84rem;color:var(--muted)}
+.price-breakdown li{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.price-breakdown b{color:var(--forest);text-align:right}
+.price-breakdown li span{flex:1 1 auto;min-width:0}.price-breakdown li b{white-space:nowrap}
+
+/* Health & intake: main health issues checklist */
+.health-choice{min-width:0;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:14px;display:grid;gap:10px}
+.health-choice legend{padding:0 6px;color:var(--forest);font-weight:700}
+.health-choice legend span{font-weight:400;color:var(--muted)}
+.health-choice label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600}
+.health-choice label:has(input:checked){border-color:var(--forest);background:var(--foam)}
+.health-choice input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:20px;height:20px;margin:0;border:1.5px solid var(--forest);border-radius:5px;background:#fff;flex:none;padding:0}
+.health-choice input:checked{background:var(--forest)}
+.health-choice input:checked:after{content:"";width:6px;height:10px;border:solid var(--mist);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.health-choice input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- Health & intake: multi-select dropdown (replaces the checkbox list; see js/multiselect.js) ---------- */
+.ms{position:relative}
+.ms-box{position:relative}
+.ms-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);font:inherit;font-size:1rem;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ms-btn.has-value{color:var(--ink);font-weight:600}
+.ms-btn:hover{border-color:var(--forest)}
+.ms-btn:focus-visible,.ms.open .ms-btn{outline:0;border-color:var(--forest);box-shadow:0 0 0 3px rgba(199,154,59,.4)}
+.ms-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-chev{flex:none;width:16px;height:16px;fill:none;stroke:var(--forest);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ms.open .ms-chev{transform:rotate(180deg)}
+.ms-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;max-height:min(320px,60vh);overflow-y:auto;padding:8px;background:#fff;border:1.5px solid var(--forest);border-radius:14px;box-shadow:0 24px 50px -24px rgba(18,51,42,.55)}
+.ms-panel[hidden]{display:none}
+#booking-form .fld .ms-opt{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border:1px solid transparent;border-radius:10px;background:#fff;color:var(--ink);font-weight:600;line-height:1.35;cursor:pointer}
+#booking-form .fld .ms-opt:hover{background:var(--foam)}
+#booking-form .fld .ms-opt:has(input:checked){border-color:var(--forest);background:var(--foam)}
+#booking-form .fld .ms-opt input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:20px;height:20px;min-width:20px;margin:0;padding:0;border:1.5px solid var(--forest);border-radius:5px;background:#fff;flex:none}
+#booking-form .fld .ms-opt input:checked{background:var(--forest)}
+#booking-form .fld .ms-opt input:checked:after{content:"";width:6px;height:10px;border:solid var(--mist);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#booking-form .fld .ms-opt input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:none}
+.ms-chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0;list-style:none}
+.ms-chips[hidden]{display:none}
+.ms-chips li{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 6px 6px 12px;border:1px solid var(--forest);border-radius:999px;background:var(--foam);color:var(--forest);font-size:.86rem;font-weight:600;line-height:1.25}
+.ms-chips li span{min-width:0;overflow-wrap:anywhere}
+.ms-chips button{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(18,51,42,.1);color:var(--forest);cursor:pointer}
+.ms-chips button:hover{background:var(--forest);color:var(--mist)}
+.ms-chips button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ms-chips svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.ms-chev,.ms-btn{transition:none}}
+
+/* guest age message: full width of the traveller block, wraps on any screen */
+#booking-form .guest-detail>.err{display:block;margin-top:6px;line-height:1.4;overflow-wrap:break-word}
+#booking-form .guest-detail>.err:empty{display:none}

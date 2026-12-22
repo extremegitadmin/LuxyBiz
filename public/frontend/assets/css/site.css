@@ -1,0 +1,26 @@
+/* =========================================================
+   Public pages: shared extras. The header, account menu and floating buttons live in css/header.css.
+   Loads AFTER home.css.
+   ========================================================= */
+.fx-rate-status{font-size:.78rem;color:var(--muted);margin:6px 0}
+
+/* ---- home: "Build a journey that is entirely yours" section (customizable packages) ---- */
+.custom-sec{background:var(--mist)}
+.custom-wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.cz-eyebrow{font-weight:700;font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;color:var(--leaf);margin:0 0 10px}
+.custom-steps{display:grid;gap:14px;margin:26px 0 8px;counter-reset:cs}
+.custom-steps li{position:relative;padding-left:52px;counter-increment:cs}
+.custom-steps li:before{content:counter(cs);position:absolute;left:0;top:1px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--forest);color:var(--forest);font:500 1rem var(--serif)}
+.custom-steps b{display:block;color:var(--forest)}
+.custom-steps span{color:var(--muted);font-size:.97rem}
+.custom-note{align-self:center;color:var(--muted);font-size:.92rem}
+.custom-viz{display:grid;gap:12px;padding:clamp(18px,2.4vw,28px);border:1.5px solid var(--forest);background:#fff}
+.cv-day{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.cv-day b{flex:0 0 100%;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cv{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;font-size:.88rem;color:var(--forest);background:#fff}
+.cv:before{content:"";width:14px;height:14px;border:1.5px solid var(--forest);border-radius:4px;background:#fff}
+.cv.on{background:var(--foam);border-color:var(--forest)}
+.cv.on:before{background:var(--forest)}
+.cv.lock{border-style:dashed;border-color:#B9C9BF;background:#F1F4F2;color:#4E6459}
+.cv.lock:before{background:#9DB3A7;border-color:#9DB3A7}
+@media(max-width:960px){.custom-wrap{grid-template-columns:1fr}}

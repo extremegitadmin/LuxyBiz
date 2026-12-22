@@ -1,7 +1,57 @@
 <?php 
-    use App\Http\Controllers\Site\FrontendController;
-    use App\Http\Controllers\Site\CustomerController;
+    use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Route;
 
-    Route::get('/', [FrontendController::class, 'index'])->name('index');
-    Route::get('signin', [CustomerController::class, 'signin'])->name('signin');
+    Route::view('/', 'pages.index')->name('home');
+    Route::view('/about', 'pages.about')->name('about');
+    Route::view('/account', 'pages.account')->name('account');
+    Route::view('/auth', 'pages.auth')->name('auth');
+    Route::view('/booking', 'pages.booking')->name('booking');
+    Route::view('/booking-details', 'pages.booking-details')->name('booking-details');
+    Route::view('/cancel-booking', 'pages.cancel-booking')->name('cancel-booking');
+    Route::view('/combo-package', 'pages.combo-package')->name('combo-package');
+    Route::view('/contact', 'pages.contact')->name('contact');
+    Route::view('/customizable-packages', 'pages.customizable-packages')->name('customizable-packages');
+    Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
+    Route::view('/documents', 'pages.documents')->name('documents');
+    Route::view('/journeys', 'pages.journeys')->name('journeys');
+    Route::view('/my-bookings', 'pages.my-bookings')->name('my-bookings');
+    Route::view('/package-tiers', 'pages.package-tiers')->name('package-tiers');
+    Route::view('/packages', 'pages.packages')->name('packages');
+    Route::view('/tour-detail', 'pages.tour-detail')->name('tour-detail');
+    Route::view('/travel-packages', 'pages.travel-packages')->name('travel-packages');
+    Route::view('/travel-wellness-combos', 'pages.travel-wellness-combos')->name('travel-wellness-combos');
+    Route::view('/wellness-package', 'pages.wellness-package')->name('wellness-package');
+    Route::view('/wellness-packages', 'pages.wellness-packages')->name('wellness-packages');
+
+    // Retired pages: forward old links to where they live now.
+    Route::get('/customize', fn () => redirect()->route('customizable-packages'))->name('customize');
+
+    Route::get('/combo-tiers', fn (Request $request) => $request->filled('combo')
+        ? redirect()->route('combo-package', ['combo' => $request->query('combo')])
+        : redirect()->route('travel-wellness-combos'))->name('combo-tiers');
+
+    Route::get('/wellness-tiers', fn (Request $request) => $request->filled('package')
+        ? redirect()->route('wellness-package', ['package' => $request->query('package')])
+        : redirect()->route('wellness-packages'))->name('wellness-tiers');
+
+    Route::get('/wellness-booking', function (Request $request) {
+        $days = (int) $request->query('days') ?: 7;
+
+        if ($request->query('type') === 'combo' && $request->filled('package')) {
+            $query = ['package' => $request->query('package'), 'wellness' => $days];
+        } else {
+            $nearest = array_reduce([3, 5, 7, 10, 14], fn ($a, $b) => abs($b - $days) < abs($a - $days) ? $b : $a, 3);
+            $query = ['package' => "ayurveda-{$nearest}-day"];
+        }
+
+        return redirect()->route('booking', $query + $request->only('tier', 'traveller'));
+    })->name('wellness-booking');
+
+    // Old static URLs such as /about.html keep working.
+    Route::get('/{page}.html', function (Request $request, string $page) {
+        $name = $page === 'index' ? 'home' : $page;
+        abort_unless(Route::has($name), 404);
+
+        return redirect()->route($name, $request->query(), 301);
+    })->where('page', '[a-z-]+');

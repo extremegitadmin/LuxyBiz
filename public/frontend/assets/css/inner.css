@@ -1,0 +1,55 @@
+/* =========================================================
+   Inner pages: shared design system (hero, intro statement, highlights, CTA card).
+   Loads after home.css, site.css and header.css. Every inner page uses the same classes.
+   ========================================================= */
+
+/* ---- 1. hero: heading + short introduction ---- */
+.page-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--forest);color:var(--mist)}
+.page-hero-img{position:absolute;inset:0;z-index:-2}
+.page-hero-img img{width:100%;height:100%;object-fit:cover}
+.page-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,42,34,.93) 0%,rgba(14,42,34,.74) 55%,rgba(14,42,34,.45) 100%)}
+.page-hero-in{padding-block:clamp(56px,9vw,112px)}
+.page-kicker{margin:0 0 14px;font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#E8D59A}
+.page-hero h1{margin:0;color:var(--mist);font-size:clamp(2.4rem,5.2vw,4.5rem);line-height:1.04;font-weight:350;font-variation-settings:"opsz" 144;max-width:14em}
+.page-intro{max-width:36em;margin:20px 0 0;font-size:clamp(1.02rem,1.4vw,1.2rem);color:#EAF1EC}
+
+/* ---- 2. intro statement ---- */
+.statement-block{max-width:880px}
+.statement{margin:0;padding-left:clamp(18px,3vw,32px);border-left:3px solid var(--gold);font:350 clamp(1.35rem,2.5vw,2.1rem)/1.42 var(--serif);color:var(--forest);font-variation-settings:"opsz" 96}
+
+/* ---- 3. highlights under a text block ---- */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(40px,6vw,72px);padding:0;list-style:none}
+.pillars li{padding-top:22px;border-top:1px solid var(--forest)}
+.pillars b{display:block;margin-bottom:8px;font:400 clamp(1.5rem,2.4vw,2rem)/1.15 var(--serif);color:var(--forest)}
+.pillars span{color:var(--muted);font-size:.97rem}
+
+/* ---- section head used inside inner pages ---- */
+.inner-head{max-width:34em;margin-bottom:clamp(28px,4vw,44px)}
+.inner-head h2{margin-bottom:0}
+
+/* ---- 4. reusable call-to-action card (rendered by LuxyShell.cta()) ---- */
+.cta-sec{padding:var(--sec) 0}
+.cta-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:clamp(24px,5vw,72px);padding:clamp(32px,6vw,72px);background:var(--deep);color:var(--mist);border-radius:28px}
+.cta-card:before{content:"";position:absolute;z-index:-1;right:clamp(-60px,-4vw,-20px);bottom:-30%;width:clamp(220px,32vw,420px);aspect-ratio:4/5;border:1.5px solid rgba(232,213,154,.28);border-radius:999px 999px 0 0}
+.cta-kicker{margin:0 0 12px;font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#E8D59A}
+.cta-card h2{margin:0 0 14px;color:var(--mist);font-size:clamp(1.9rem,3.6vw,3.1rem);line-height:1.08}
+.cta-text{margin:0;max-width:34em;color:#D9E6DE;font-size:clamp(1rem,1.3vw,1.12rem)}
+.cta-btn{flex:none;background:var(--gold);border-color:var(--gold);color:var(--deep);padding:18px 32px;font-weight:700}
+.cta-btn:hover{background:#D8AB4C;border-color:#D8AB4C;color:var(--deep)}
+
+/* compact variant: LuxyShell.cta({ compact: true }) */
+.cta-sec-compact{padding-block:clamp(40px,6vw,64px)}
+.cta-compact{padding:clamp(26px,3.6vw,40px) clamp(24px,4vw,52px)}
+.cta-compact .cta-kicker{margin-bottom:8px}
+.cta-compact h2{margin-bottom:8px;font-size:clamp(1.55rem,2.6vw,2.2rem)}
+.cta-compact .cta-text{font-size:clamp(.98rem,1.2vw,1.05rem)}
+.cta-compact .cta-btn{padding:15px 28px}
+.cta-compact:before{display:none}
+
+@media(max-width:960px){
+  .pillars{grid-template-columns:1fr}
+  .cta-card{flex-direction:column;align-items:flex-start;border-radius:22px}
+}
+@media(max-width:640px){
+  .cta-btn{width:100%}
+}

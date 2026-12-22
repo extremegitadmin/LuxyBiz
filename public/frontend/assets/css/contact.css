@@ -1,0 +1,35 @@
+/* =========================================================
+   Contact Us page. Loads after home.css, site.css, header.css and inner.css.
+   The form itself (form.enq, .fld, .okmsg, .phone-field) keeps its existing styles from home.css; only its surroundings are set here.
+   ========================================================= */
+
+/* ---- layout: contact details beside the form; stacked on tablet and mobile ---- */
+.sec.contact-sec{padding-block:clamp(48px,7vw,96px)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,88px);align-items:start}
+.contact-info h2,.contact-form h2{margin-bottom:12px;font-size:clamp(1.75rem,2.8vw,2.4rem)}
+.cx-lead{max-width:30em;margin:0 0 clamp(24px,3vw,32px);color:var(--muted)}
+
+/* ---- contact details (rendered by LuxyShell.contactDetails()) ---- */
+.ci-list{margin:0;padding:0}
+.ci-row{padding:22px 0;border-top:1px solid var(--forest)}
+.ci-row:last-child{border-bottom:1px solid var(--forest)}
+.ci-row dt{margin:0 0 8px;font-weight:700;font-size:.92rem;color:var(--leaf)}
+.ci-row dd{margin:0}
+.ci-big{display:inline-block;max-width:100%;font:400 clamp(1.4rem,2.3vw,1.85rem)/1.2 var(--serif);font-variation-settings:"opsz" 72;color:var(--forest);text-decoration:none;border-bottom:1px solid var(--line);overflow-wrap:anywhere;transition:border-color .2s}
+.ci-big:hover{border-color:var(--forest)}
+.ci-sub{display:block;width:fit-content;margin-top:10px;font-size:.97rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);transition:border-color .2s,color .2s}
+.ci-sub:hover{color:var(--forest);border-color:var(--forest)}
+.ci-row address{font-style:normal;line-height:1.65;color:var(--ink)}
+.ci-row address strong{color:var(--forest)}
+.ci-row a:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:2px}
+
+/* ---- form: lands just below the top edge when reached through #plan ---- */
+.contact-form{scroll-margin-top:24px}
+.contact-form form.enq{border:1px solid var(--line);box-shadow:0 28px 56px -38px rgba(18,51,42,.5)}
+
+@media(max-width:960px){
+  .contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .contact-form .phone-field{grid-template-columns:104px minmax(0,1fr)}
+}

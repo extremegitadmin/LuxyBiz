@@ -1,0 +1,31 @@
+/* =========================================================
+   Packages landing page. Reuses the shared card (.jc / .jgrid / .arch), chip and button styles;
+   this file only adds the category bar and the card footer layout.
+   ========================================================= */
+
+/* ---- category navigation bar under the hero ---- */
+.pkg-tabs{background:var(--mist);border-bottom:1px solid var(--line)}
+.pkg-tabs .chips{padding:18px 0;gap:10px}
+.pkg-tabs .chip{display:inline-flex;align-items:center;text-decoration:none}
+.pkg-tabs .chip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ---- category cards: equal height, button pinned to the bottom ---- */
+.pkg-grid{align-items:stretch}
+.pkg-card{position:relative;display:flex;flex-direction:column}
+.pkg-card p.d{flex:1 1 auto}
+.pkg-meta{margin:0 0 18px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+@media(min-width:961px){.pkg-meta{min-height:calc(2 * 1.65em + 14px)}}   /* room for two lines, so the rules and buttons line up across the three cards */
+.pkg-btn{width:100%}
+/* the whole card is clickable through the button */
+.pkg-btn:after{content:"";position:absolute;inset:0;z-index:1}
+.pkg-card:focus-within .arch{outline:3px solid var(--gold);outline-offset:4px}
+.pkg-card:hover .btn.solid{background:var(--deep);border-color:var(--deep)}
+
+@media(max-width:960px){
+  .pkg-grid{grid-template-columns:1fr;max-width:520px}
+}
+@media(max-width:640px){
+  .pkg-tabs .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:16px}
+  .pkg-tabs .chips::-webkit-scrollbar{display:none}
+  .pkg-tabs .chip{white-space:nowrap}
+}
