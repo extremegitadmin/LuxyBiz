@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\TourCategory;
+use App\Models\TourExchangeRate;
+use App\Models\TourPackage;
+use App\Models\TourSubcategory;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/** Turns the admin's tour data into the shape the website's JavaScript already renders. */
+class TourCatalog
+{
+    private const FALLBACK = 'frontend/assets/images/highlands-preview.webp';
+
+    /** Which page layout a category uses: travel, wellness or combo. */
+    public static function type(?TourCategory $category): string
+    {
+        $key = Str::slug(($category->slug ?? '').' '.($category->name ?? ''));
+        $wellness = Str::contains($key, ['wellness', 'ayurveda']);
+
+        if (Str::contains($key, 'combo') || ($wellness && Str::contains($key, 'travel'))) {
+            return 'combo';
+        }
+
+        return $wellness ? 'wellness' : 'travel';
+    }
+
+    public static function listingUrl(TourCategory $category): string
+    {
+        $route = ['travel' => 'travel-packages', 'wellness' => 'wellness-packages', 'combo' => 'travel-wellness-combos'][self::type($category)];
+
+        return route($route, ['category' => $category->slug]);
+    }
+
+    public static function image(?string $path): string
+    {
+        return asset($path ? 'storage/'.$path : self::FALLBACK);
+    }
+
+    /** Published packages of active categories, featured first. */
+    public static function packages(): Collection
+    {
+        return once(fn () => TourPackage::with([
+                'category', 'subcategory', 'objective', 'images', 'facts', 'itineraries', 'inclusions', 'exclusions',
+                'tiers.itineraries', 'tiers.inclusions', 'tiers.exclusions',
+            ])
+            ->where('status', 'published')
+            ->whereHas('category', fn ($q) => $q->where('status', true))
+            ->whereHas('subcategory', fn ($q) => $q->where('status', true))
+            ->orderByDesc('is_featured')->latest('id')
+            ->get());
+    }
+
+    public static function featured(string $type, int $limit = 6): Collection
+    {
+        return self::packages()
+            ->filter(fn ($p) => $p->is_featured && self::type($p->category) === $type)
+            ->take($limit);
+    }
+
+    /** Up to $limit active subcategories of travel categories, for the home page. */
+    public static function travelSubcategories(int $limit = 3): Collection
+    {
+        return TourSubcategory::active()->ordered()->with('category')
+            ->whereHas('category', fn ($q) => $q->where('status', true))
+            ->get()
+            ->filter(fn ($s) => self::type($s->category) === 'travel')
+            ->take($limit);
+    }
+
+    public static function data(): array
+    {
+        $rate = TourExchangeRate::rateFor('USD');
+
+        return [
+            'usdInr' => $rate ? round(1 / $rate, 4) : 88,
+            'packages' => self::packages()->map(fn ($p) => self::package($p))->values()->all(),
+        ];
+    }
+
+    private static function paragraphs(?string $text): array
+    {
+        $parts = preg_split('/<\/p>|<br\s*\/?>|\R+/i', (string) $text);
+
+        return array_values(array_filter(array_map(
+            fn ($part) => trim(html_entity_decode(strip_tags($part), ENT_QUOTES | ENT_HTML5)),
+            $parts
+        )));
+    }
+
+    private static function days(Collection $rows): array
+    {
+        return $rows->map(fn ($d) => ['t' => $d->title, 's' => (string) $d->description])->values()->all();
+    }
+
+    private static function package(TourPackage $p): array
+    {
+        $type = self::type($p->category);
+        $useTiers = $type === 'travel' && $p->tiers->isNotEmpty() && ($p->usesTiers() || $p->itineraries->isEmpty());
+
+        $tiers = $useTiers ? $p->tiers->take(3)->values()->map(fn ($t, $i) => [
+            'key' => ['silver', 'gold', 'platinum'][$i],
+            'name' => $t->name,
+            'inr' => (float) $t->price,
+            'description' => (string) $t->description,
+            'highlights' => array_values($t->highlights ?? []),
+            'days' => self::days($t->itineraries),
+            'include' => $t->inclusions->pluck('item')->all(),
+            'exclude' => $t->exclusions->pluck('item')->all(),
+        ])->all() : [];
+
+        $card = $p->cover_image ?: optional($p->images->first())->image_path;
+        $hero = optional($p->images->first())->image_path ?: $p->cover_image;
+        $facts = $p->facts->map(fn ($f) => [$f->label, (string) $f->value])->values()->all();
+
+        return [
+            'slug' => $p->slug,
+            'type' => $type,
+            'category' => $p->category->slug,
+            'name' => $p->title,
+            'dest' => $p->location ?: 'Kerala',
+            'region' => $p->subcategory->name ?? $p->category->name,
+            'badge' => $p->subcategory->name ?? $p->category->name,
+            'cats' => $p->subcategory->slug ?? $p->category->slug,
+            'focus' => $p->objective->name ?? ($p->subcategory->name ?? $p->category->name),
+            'nights' => (int) $p->nights,
+            'days_count' => (int) $p->days,
+            'priceInr' => $tiers ? $tiers[0]['inr'] : $p->effectiveDefaultPrice(),
+            'senior' => false,
+            'short' => (string) $p->short_description,
+            'card' => self::image($card),
+            'hero' => self::image($hero),
+            'heroAlt' => $p->title,
+            'lead' => $p->tagline ?: (string) $p->short_description,
+            'overview' => self::paragraphs($p->overview),
+            'facts' => $facts,
+            'gallery' => $p->images->map(fn ($i) => ['src' => self::image($i->image_path), 'alt' => $p->title, 'cap' => $p->title])->values()->all(),
+            'days' => $tiers ? $tiers[0]['days'] : self::days($p->itineraries),
+            'include' => $tiers ? $tiers[0]['include'] : $p->inclusions->pluck('item')->all(),
+            'exclude' => $tiers ? $tiers[0]['exclude'] : $p->exclusions->pluck('item')->all(),
+            'know' => array_map(fn ($text) => ['Before you travel', $text], self::paragraphs($p->personal_information)),
+            'tiers' => $tiers,
+        ];
+    }
+}

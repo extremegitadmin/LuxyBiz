@@ -75,6 +75,10 @@ data-nav="wellness"
       <h2 id="in-h">What&rsquo;s included</h2>
       <ul class="wd-inc" id="wd-inc"></ul>
     </section>
+    <section aria-labelledby="ex-h" id="wd-exc-wrap" hidden>
+      <h2 id="ex-h">What&rsquo;s excluded</h2>
+      <ul class="wd-inc" id="wd-exc"></ul>
+    </section>
   </div>
 
   <!-- Sticky booking widget (same as the travel package page; a fixed bottom bar on mobile) -->

@@ -79,42 +79,16 @@ data-nav="home"
         <a class="tlink" href="{{ route('travel-packages') }}">View All Travel Packages</a>
       </div>
       <div class="jgrid home-feature-grid">
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/highlands-preview.webp') }}" alt="Tea gardens across the Munnar hills" loading="lazy" decoding="async"></div>
-          <h3>Munnar Mist &amp; Tea Trails</h3>
-          <p class="d">Estate walks, a planter&rsquo;s bungalow and slow mornings above the clouds.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=munnar-mist-tea-trails">Explore Package</a>
-        </article>
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/pkg-alleppey.jpg') }}" alt="A houseboat on Kerala&rsquo;s palm-lined backwaters" loading="lazy" decoding="async"></div>
-          <h3>Alleppey Private Houseboat Escape</h3>
-          <p class="d">A private houseboat, a village canoe and meals cooked on board.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=alleppey-private-houseboat-escape">Explore Package</a>
-        </article>
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/pkg-varkala.jpg') }}" alt="Varkala&rsquo;s red cliffs above the Arabian Sea" loading="lazy" decoding="async"></div>
-          <h3>Varkala Cliffside Calm</h3>
-          <p class="d">A cliff-top villa, quiet beaches and long evenings by the sea.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=varkala-cliffside-calm">Explore Package</a>
-        </article>
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/pkg-wellness.jpg') }}" alt="Morning yoga by the sea" loading="lazy" decoding="async"></div>
-          <h3>Kerala Wellness Retreat</h3>
-          <p class="d">Daily yoga, restorative meals and a lot of unscheduled time.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=kerala-wellness-retreat">Explore Package</a>
-        </article>
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="https://images.unsplash.com/photo-1741243780976-998c58d1b3aa?fm=jpg&amp;q=80&amp;w=800&amp;h=600&amp;fit=crop&amp;auto=format" alt="A Theyyam ritual performance lit by fire" loading="lazy" decoding="async"></div>
-          <h3>Heritage and Temple Towns</h3>
-          <p class="d">Old palaces, lamp-lit temple evenings and a guide who grew up nearby.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=heritage-and-temple-towns">Explore Package</a>
-        </article>
-        <article class="jc">
-          <div class="arch home-feature-image"><img src="https://images.unsplash.com/photo-1736950825214-1b5e2bdbb5f8?fm=jpg&amp;q=80&amp;w=800&amp;h=600&amp;fit=crop&amp;auto=format" alt="Tea gardens of the Kannan Devan hills" loading="lazy" decoding="async"></div>
-          <h3>Highlands to Backwaters Grand Loop</h3>
-          <p class="d">Cool hills first, then the water. The full arc of Kerala in nine nights.</p>
-          <a class="tlink" href="{{ route('package-tiers') }}?package=highlands-to-backwaters-grand-loop">Explore Package</a>
-        </article>
+        @forelse (\App\Support\TourCatalog::featured('travel') as $package)
+          <article class="jc">
+            <div class="arch home-feature-image"><img src="{{ \App\Support\TourCatalog::image($package->cover_image ?: optional($package->images->first())->image_path) }}" alt="{{ $package->title }}" loading="lazy" decoding="async"></div>
+            <h3>{{ $package->title }}</h3>
+            <p class="d">{{ $package->short_description }}</p>
+            <a class="tlink" href="{{ route($package->usesTiers() && $package->tiers->isNotEmpty() ? 'package-tiers' : 'tour-detail', ['package' => $package->slug]) }}">Explore Package</a>
+          </article>
+        @empty
+          <p class="d">New journeys are being prepared. Please check back soon.</p>
+        @endforelse
       </div>
     </div>
   </section>
@@ -177,45 +151,41 @@ data-nav="home"
         <a class="tlink" href="{{ route('journeys') }}">Explore Journeys</a>
       </div>
       <div class="jgrid home-feature-grid">
-        <a class="jc home-destination" href="{{ route('journeys') }}">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/highlands-slider.webp') }}" alt="Misty highlands and tea plantations" loading="lazy" decoding="async"></div>
-          <h3>The Highlands</h3><p class="d">Munnar and Wayanad, above the cloud line.</p>
-        </a>
-        <a class="jc home-destination" href="{{ route('journeys') }}">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/backwaters-preview.jpeg') }}" alt="A quiet Kerala backwater framed by palms" loading="lazy" decoding="async"></div>
-          <h3>The Backwaters</h3><p class="d">Alleppey and Kumarakom, by slow boat.</p>
-        </a>
-        <a class="jc home-destination" href="{{ route('journeys') }}">
-          <div class="arch home-feature-image"><img src="{{ asset('frontend/assets/images/coastals-slider.webp') }}" alt="Kerala coastline beside the Arabian Sea" loading="lazy" decoding="async"></div>
-          <h3>The Coast</h3><p class="d">Varkala and Kovalam, where cliffs meet the sea.</p>
-        </a>
+        @foreach (\App\Support\TourCatalog::travelSubcategories() as $sub)
+          @php
+              $places = \App\Support\TourCatalog::packages()->where('tour_subcategory_id', $sub->id)->pluck('location')->filter()->unique()->take(3)->implode(' · ');
+          @endphp
+          <a class="jc home-destination" href="{{ route('travel-packages', ['category' => $sub->category->slug, 'subcategory' => $sub->slug]) }}">
+            <div class="arch home-feature-image"><img src="{{ \App\Support\TourCatalog::image($sub->image ?: $sub->category->image) }}" alt="{{ $sub->name }}" loading="lazy" decoding="async"></div>
+            <h3>{{ $sub->name }}</h3><p class="d">{{ $places ?: $sub->category->short_description }}</p>
+          </a>
+        @endforeach
       </div>
     </div>
   </section>
 
+  @php
+      $testimonials = \App\Models\CmsTestimonial::published()->orderBy('sort_order')->latest('id')->take(3)->get();
+      $tourNames = \App\Support\TourCatalog::packages()->pluck('title', 'id');
+  @endphp
+  @if ($testimonials->isNotEmpty())
   <section class="sec" aria-labelledby="testimonials-h">
     <div class="wrap">
       <div class="sechead"><h2 id="testimonials-h">What travellers remember</h2></div>
       <div class="tview">
-        <figure class="quote">
-          <span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg></span>
-          <blockquote>The houseboat night was the first time in years I switched my phone off without being told to.</blockquote>
-          <figcaption><b>Meera K.</b>Alleppey Private Houseboat Escape</figcaption>
-        </figure>
-        <figure class="quote">
-          <span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9-1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg></span>
-          <blockquote>The rain came in on day three and our planner reworked the route before breakfast. It turned out better than the original.</blockquote>
-          <figcaption><b>Daniel R.</b>Munnar Mist &amp; Tea Trails</figcaption>
-        </figure>
-        <figure class="quote">
-          <span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9-1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9-1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3 6.9 1z"/></svg></span>
-          <blockquote>We paired a week of travel with five days of wellness. It was the first holiday where we came back rested.</blockquote>
-          <figcaption><b>Thomas &amp; Anika W.</b>Travel &amp; Wellness Combo</figcaption>
-        </figure>
+        @foreach ($testimonials as $item)
+          <figure class="quote">
+            @if ($item->rating)
+              <span class="stars" role="img" aria-label="{{ $item->rating }} out of 5 stars">@for ($i = 0; $i < $item->rating; $i++)<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>@endfor</span>
+            @endif
+            <blockquote>{{ $item->testimonial }}</blockquote>
+            <figcaption><b>{{ $item->customer_name }}</b>{{ $tourNames[$item->tour_package_id] ?? '' }}</figcaption>
+          </figure>
+        @endforeach
       </div>
-      <!-- <p class="tnote">Sample testimonials for design review. Replace with approved client quotes before launch.</p> -->
     </div>
   </section>
+  @endif
 
   @include('partials.cta', ['title' => 'Ready to plan your Kerala journey?', 'text' => 'Tell us what you have in mind. Our team will help you take the next step.', 'button' => 'Contact Us', 'href' => route('contact'), 'compact' => true])
 </main>
