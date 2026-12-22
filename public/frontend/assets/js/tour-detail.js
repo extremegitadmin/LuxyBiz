@@ -13,12 +13,22 @@ document.documentElement.className += ' js';
   var CU = window.LuxyCurrency;
 
   /* ---- which package? ---- */
-  var slug = new URLSearchParams(location.search).get('package') || 'munnar-mist-tea-trails';
+  var slug = new URLSearchParams(location.search).get('package') || CAT.order[0] || '';
   var t = CAT.get(slug);
+  if (CAT.db && t && !t.db) t = null;
+  if (t && t.db && t.type !== 'travel') {
+    location.replace(t.type === 'wellness' ? 'wellness-package?package=' + encodeURIComponent(t.slug) : 'combo-package?combo=' + encodeURIComponent(t.slug));
+    return;
+  }
   if (!t) { $('#top').hidden = true; $('#tdmain').hidden = true; $('#notfound').hidden = false; document.title = 'Package not found | LuxyBiz'; $('#mbar').hidden = true; return; }
   var tier = (new URLSearchParams(location.search).get('tier') || '').toLowerCase();
   var tierNames = CAT.tierNames || { silver: 'Silver Comfort', gold: 'Gold Premium', platinum: 'Platinum Signature' };
   var selectedTier = Object.prototype.hasOwnProperty.call(tierNames, tier) ? tierNames[tier] : '';
+  var picked = t.db ? t.tiers.filter(function (x) { return x.key === (tier || 'silver'); })[0] : null;
+  if (picked) {
+    if (selectedTier) selectedTier = picked.name;
+    t.days = picked.days; t.include = picked.include; t.exclude = picked.exclude;
+  }
   var price;
   function renderPackagePrices() {
     price = CAT.priceForTier(t, selectedTier ? tier : 'silver');
@@ -37,7 +47,7 @@ document.documentElement.className += ' js';
   $('meta[name=description]').setAttribute('content', t.short + ' Private, paced for you.');
   $('#hero-img').src = t.hero; $('#hero-img').alt = t.heroAlt;
   $('#crumb').textContent = t.name; $('#h1').textContent = t.name + (selectedTier ? ' - ' + selectedTier : ''); $('#m-dest').textContent = t.dest;
-  var days = t.nights + 1, dur = days + ' days / ' + t.nights + ' nights';
+  var days = t.days_count || t.nights + 1, dur = days + ' days / ' + t.nights + ' nights';
   $('#m-dur').textContent = dur; $('#m-senior').hidden = !t.senior; $('#b-senior').hidden = !t.senior;
   $('#ov-lead').textContent = t.lead;
   $('#ov-body').innerHTML = t.overview.map(function (p) { return '<p class="body">' + esc(p) + '</p>'; }).join('');
@@ -71,7 +81,7 @@ document.documentElement.className += ' js';
   [t.hero].concat(t.gallery.map(function (shot) { return shot.src; })).forEach(function (src) { usedPhotos[photoKey(src)] = true; });
   var rel = CAT.related(t.slug, 6).filter(function (tour) {
     var key = photoKey(tour.card);
-    if (usedPhotos[key]) return false;
+    if (!CAT.db && usedPhotos[key]) return false;
     usedPhotos[key] = true;
     return true;
   }).slice(0, 3);

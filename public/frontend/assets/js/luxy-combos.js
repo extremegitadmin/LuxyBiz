@@ -70,7 +70,15 @@
     });
   });
 
-  function tierUsd(c, tier) { return C.comboEstimate(c.travel, tier || BASE_TIER, c.wellnessDays).usd; }
+  if (C && C.db) {
+    list = w.LUXY_DB.packages.filter(function (t) { return t.type === 'combo'; }).map(function (t) {
+      return { id: t.slug, category: t.category, db: true, name: t.name, short: t.short, lead: t.lead, label: t.badge, overview: t.overview,
+        travel: t, program: { treatments: t.facts }, days: t.days_count, nights: t.nights, plus: false,
+        img: t.card, hero: t.hero, alt: t.name, dest: t.dest, inclusions: t.include, exclude: t.exclude, note: NOTE };
+    });
+  }
+
+  function tierUsd(c, tier) { if (c.db) return C.priceForTier(c.travel, 'silver').usd; return C.comboEstimate(c.travel, tier || BASE_TIER, c.wellnessDays).usd; }
   w.LuxyCombos = {
     list: list, /* tiers: TIERS, (tiers disabled) */ tierUsd: tierUsd, note: NOTE,
     get: function (id) { return list.filter(function (c) { return c.id === id; })[0] || null; },

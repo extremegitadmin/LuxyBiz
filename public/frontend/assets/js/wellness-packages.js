@@ -18,7 +18,7 @@
   }
 
   /* ---- one record per package: only derived values ---- */
-  var items = W.list.map(function (p) { return { p: p, days: p.days, plus: !!p.plus }; });
+  var items = W.list.filter(function (p) { return !C.inCategory || C.inCategory(p); }).map(function (p) { return { p: p, days: p.days, plus: !!p.plus }; });
 
   /* ---- days filter: one pill per trip length found in the data, plus "All" ---- */
   var dayList = items.map(function (i) { return i.days; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });

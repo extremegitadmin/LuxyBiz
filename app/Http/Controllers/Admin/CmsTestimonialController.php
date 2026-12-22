@@ -30,6 +30,7 @@ class CmsTestimonialController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
+            'tour_package_id' => ['nullable', 'exists:tour_packages,id'],
             'designation' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],
             'testimonial' => ['required', 'string'],
@@ -64,6 +65,7 @@ class CmsTestimonialController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
+            'tour_package_id' => ['nullable', 'exists:tour_packages,id'],
             'designation' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],
             'testimonial' => ['required', 'string'],

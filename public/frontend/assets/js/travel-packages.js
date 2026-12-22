@@ -18,8 +18,8 @@
   }
 
   /* ---- one record per catalog package: only derived values, nothing copied by hand ---- */
-  var items = (C && C.order ? C.order : []).map(function (slug) { return C.get(slug); }).filter(Boolean).map(function (t) {
-    return { t: t, nights: t.nights, days: t.nights + 1, cat: t.cats.split(' ')[0], price: C.priceForTier(t, 'silver').usd };
+  var items = (C && C.order ? C.order : []).map(function (slug) { return C.get(slug); }).filter(Boolean).filter(function (t) { return !C.inCategory || C.inCategory(t); }).map(function (t) {
+    return { t: t, nights: t.nights, days: t.days_count || t.nights + 1, cat: t.cats.split(' ')[0], price: C.priceForTier(t, 'silver').usd };
   });
 
   /* ---- days filter: one pill per trip length found in the catalog, plus "All" ---- */
@@ -37,11 +37,11 @@
     var t = i.t;
     return '<article class="jc tp-card" data-slug="' + esc(t.slug) + '">' +
       '<div class="arch zoom"><img src="' + esc(t.card) + '" alt="' + esc(t.heroAlt || t.name) + '" loading="lazy" decoding="async">' +
-      '<div class="tp-badges"><span class="tp-badge">' + esc(cap(i.cat)) + '</span></div></div>' +
+      '<div class="tp-badges"><span class="tp-badge">' + esc(t.badge || cap(i.cat)) + '</span></div></div>' +
       '<h3>' + esc(t.name) + '</h3><p class="d">' + esc(t.short) + '</p>' +
       '<div class="jmeta"><span class="nights">' + plural(i.days, 'day') + ' / ' + plural(i.nights, 'night') + '</span>' +
       '<span class="tp-price">Starting from<b>' + esc(money(i.price)) + '</b></span></div>' +
-      '<a class="btn solid tp-btn" href="package-tiers?package=' + encodeURIComponent(t.slug) + '" aria-label="Explore package: ' + esc(t.name) + '">Explore Package</a>' +
+      '<a class="btn solid tp-btn" href="' + (t.db && !t.tiers.length ? 'tour-detail' : 'package-tiers') + '?package=' + encodeURIComponent(t.slug) + '" aria-label="Explore package: ' + esc(t.name) + '">Explore Package</a>' +
     '</article>';
   }
 
