@@ -1,0 +1,70 @@
+/* =========================================================
+   Wellness Packages pages. Reuses the Travel Packages page system (hero, .jc cards, .tp-* helpers, CTA card)
+   and the tier cards from package-tiers.css. Only the wellness-specific parts live here.
+   ========================================================= */
+
+/* listing: the sample day band sits between the cards and the CTA */
+.wp-day{padding-block:var(--sec)}
+
+/* detail hero extras */
+.page-hero .tiers-back{display:inline-block;color:var(--mist);text-decoration:none;margin-bottom:24px;border-bottom:1px solid rgba(246,249,245,.5)}
+.wd-meta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.wd-meta li{padding:9px 16px;border-radius:999px;border:1px solid rgba(246,249,245,.5);background:rgba(14,42,34,.38);font-weight:600;font-size:.92rem}
+
+/* detail: two columns, booking card sticks beside the content */
+.wd-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(32px,5vw,80px);align-items:start}
+.wd-col>section+section{margin-top:clamp(40px,6vw,64px)}
+.wd-col h2{font-size:clamp(1.8rem,3vw,2.5rem);margin-bottom:18px}
+.wd-col p.body{max-width:38em;color:var(--muted)}
+.wd-glance{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin:30px 0 0;border-top:1px solid var(--line)}
+.wd-glance div{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.wd-glance dt{color:var(--muted)}
+.wd-glance dd{margin:0;font-weight:500}
+.wd-treat{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.wd-treat li{display:grid;gap:4px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:14px}
+.wd-treat b{font:500 1.15rem/1.25 var(--serif);color:var(--forest)}
+.wd-treat span{color:var(--muted)}
+.wd-note{margin:16px 0 0;color:var(--muted);font-size:.92rem;max-width:40em}
+.wd-inc{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.wd-inc li{display:flex;gap:12px;align-items:flex-start}
+.wd-inc svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.wd-book{position:sticky;top:calc(var(--hh,84px) + 16px);padding:28px;background:#fff;border:1.5px solid var(--forest);border-radius:20px;box-shadow:0 24px 60px -34px rgba(18,51,42,.45)}
+.wd-book h2{font-size:1.7rem;margin:0 0 6px}
+.wd-sel{margin:0;color:var(--muted)}
+.wd-price{margin:14px 0 4px}
+.wd-price b{display:block;font:500 2.1rem/1.1 var(--serif);color:var(--forest)}
+.wd-price span{color:var(--muted);font-size:.88rem}
+.wd-dur{margin:0 0 18px;font-weight:600;color:var(--forest)}
+.wd-cta{width:100%;text-align:center;margin-top:10px}
+.wd-help{margin:16px 0 0;color:var(--muted);font-size:.88rem}
+
+/* tier cards on the detail page */
+.tier-card.is-selected{border-color:var(--forest);box-shadow:0 0 0 2px var(--gold) inset}
+.tier-card{min-height:0}
+.tier-card .btn.solid{background:var(--forest);color:var(--mist)}
+
+@media(max-width:960px){
+  .wd-grid{grid-template-columns:1fr}
+  .wd-book{position:static;order:-1}
+  .wd-glance{grid-template-columns:1fr}
+}
+
+/* ---------- You may also like (wellness and combo package pages; same look as the travel package page) ---------- */
+.related{background:var(--foam);border-block:1px solid var(--line)}
+.related[hidden]{display:none}
+.related .jc .arch{aspect-ratio:800/900}
+.rel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,44px);align-items:start}
+.rel-grid .jc{display:block;min-width:0}
+.rel-grid .jc h3{overflow-wrap:anywhere}
+.rel-grid .jc .jmeta{align-items:center;flex-wrap:wrap;gap:8px 14px}
+.rel-grid .jc .tlink{display:inline-block;margin-top:14px;font-size:.95rem}
+.rel-grid .jc .jmeta .tlink{margin-top:0}
+@media(max-width:960px){
+  .rel-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .rel-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:calc(-1 * var(--pad));padding:0 var(--pad) 10px;scroll-padding-inline:var(--pad);scrollbar-width:none}
+  .rel-grid::-webkit-scrollbar{display:none}
+  .rel-grid .jc{flex:0 0 78%;scroll-snap-align:start}
+}

@@ -1,0 +1,48 @@
+/* =========================================================
+   Travel Packages inner page. Reuses the shared card (.jc / .jgrid / .arch), field, button and CTA styles.
+   ========================================================= */
+
+/* ---- filter: one row of "days" pills ---- */
+.tp-filter{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:12px 14px 12px 22px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 14px 30px -26px rgba(18,51,42,.6)}
+.tp-filter-label{font:700 .74rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
+.tp-pills{display:flex;flex-wrap:wrap;gap:8px}
+.tp-pill{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--mist);color:var(--forest);font:600 .92rem var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.tp-pill small{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(18,51,42,.09);font:700 .72rem/1 var(--sans);transition:background .2s,color .2s}
+.tp-pill:hover{border-color:var(--forest);transform:translateY(-1px)}
+.tp-pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tp-pill[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:var(--mist)}
+.tp-pill[aria-pressed=true] small{background:var(--gold);color:var(--deep)}
+.tp-count{margin:18px 0 28px;color:var(--muted);font-size:.95rem;min-height:1.6em}
+
+/* ---- grid: grows by rows, so 30-40+ packages never break the layout ---- */
+.tp-grid{align-items:stretch}
+.tp-card{position:relative;display:flex;flex-direction:column;min-width:0}
+.tp-card .arch{flex:none}
+.tp-card h3{overflow-wrap:anywhere}
+.tp-card p.d{flex:1 1 auto}
+.tp-badges{position:absolute;left:12px;top:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.tp-badge{padding:6px 12px;border-radius:999px;background:var(--mist);color:var(--forest);border:1px solid var(--forest);font:700 .72rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.tp-card .jmeta{align-items:center;flex-wrap:wrap}
+.tp-price{color:var(--muted);font-size:.9rem;text-align:right}
+.tp-price b{display:block;font:500 1.15rem/1.2 var(--serif);color:var(--forest)}
+.tp-btn{width:100%;margin-top:16px}
+/* the whole card is clickable through the button */
+.tp-btn:after{content:"";position:absolute;inset:0;z-index:1}
+.tp-card:focus-within .arch{outline:3px solid var(--gold);outline-offset:4px}
+.tp-card:hover .btn.solid{background:var(--deep);border-color:var(--deep)}
+
+/* ---- empty state and "show more" ---- */
+.tp-empty{padding:clamp(36px,6vw,64px) 24px;text-align:center;background:var(--mist);border:1px dashed var(--forest);border-radius:20px}
+.tp-empty p{max-width:30em;margin:0 auto 22px;color:var(--muted)}
+.tp-empty[hidden],.tp-more[hidden]{display:none}
+.tp-more{margin-top:44px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media(max-width:640px){
+  .tp-filter{border-radius:20px;padding:16px;align-items:flex-start;flex-direction:column;gap:12px}
+  .tp-pills{flex-wrap:nowrap;overflow-x:auto;max-width:100%;margin:0 -4px;padding:2px 4px 6px;scrollbar-width:none}
+  .tp-pills::-webkit-scrollbar{display:none}
+  .tp-pill{flex:none}
+  .tp-more .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.tp-pill{transition:none}.tp-pill:hover{transform:none}}

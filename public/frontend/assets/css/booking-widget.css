@@ -1,0 +1,55 @@
+/* =========================================================
+   Booking widget: the sticky "Book this journey" card (travel date + Who is travelling + availability) and the
+   mobile bottom bar. Same look as the Tour Details widget (css/tour-detail.css), used by the wellness package
+   and travel + wellness combo detail pages. Logic lives in js/booking-widget.js.
+   ========================================================= */
+:root{--stick:calc(var(--hh,84px) + 16px)}
+
+.book{position:sticky;top:var(--stick);background:#fff;border:1.5px solid var(--forest);border-radius:20px;padding:clamp(16px,1.6vw,20px);box-shadow:0 30px 60px -36px rgba(18,51,42,.55)}
+.book h3{font-size:1.25rem;line-height:1.2;margin-bottom:2px}
+.book .dur{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.book .tier-line{margin:0 0 8px;font-weight:600;font-size:.88rem;color:var(--leaf)}
+.bprice{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px}
+.bprice b{font:500 1.7rem/1 var(--serif);color:var(--forest)}
+.bprice span{color:var(--muted);font-size:.82rem;line-height:1.3}
+.bother{color:var(--muted);font-size:.82rem;line-height:1.35;margin-bottom:10px}
+.book .fld{margin-bottom:6px}
+.book .fld input{padding-top:10px;padding-bottom:10px}
+.avail{font-size:.8rem;line-height:1.35;color:var(--muted);margin:0 0 10px}
+.book .btn{width:100%;padding:12px 16px;text-align:center}
+.book hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.book .enqt{font-weight:600;font-size:.92rem;color:var(--forest);margin-bottom:8px}
+.book .note{font-size:.8rem;line-height:1.35;color:var(--muted);margin:8px 0 0}
+.bmsg{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--foam);color:var(--forest);font-weight:500;font-size:.93rem}
+.bmsg[hidden]{display:none}
+.book .err{color:#9A3324;font-size:.85rem;min-height:1.1em}
+
+/* traveller type inside the sticky widget: compact tiles so the widget stays short */
+.book .tt-field{margin-bottom:8px}
+.book .tt-label{margin-bottom:4px;font-size:.85rem}
+.book .tt{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.book .tt-card{min-height:42px;padding:5px 9px;gap:7px;border-radius:12px}
+.book .tt-card svg{width:20px;height:20px}
+.book .tt-txt b{font-size:.84rem}
+.book .tt-txt small{font-size:.68rem}
+.book .tt-err{min-height:0;margin-top:2px;font-size:.78rem}
+.book .tt-err:empty{display:none}
+
+/* mobile booking bar */
+.mbar{display:none}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:55;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(246,249,245,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -14px 34px -22px rgba(18,51,42,.6);transition:transform .35s,opacity .3s}
+.mbar.off{transform:translateY(110%);opacity:0;pointer-events:none}
+.mbar .mp{flex:1;line-height:1.15;min-width:0}
+.mbar .mp small{display:block;color:var(--muted);font-size:.78rem}
+.mbar .mp b{font:500 clamp(1.1rem,5vw,1.4rem) var(--serif);color:var(--forest);white-space:nowrap}
+.mbar .btn{padding:15px 20px;white-space:nowrap}
+.mbar .btn.q{padding:15px 16px}
+
+@media(max-width:960px){
+  .book{position:relative;top:auto}
+  .mbar{display:flex}
+  .float{display:none}
+  .fab-stack{--fab-offset:80px}
+  body{padding-bottom:84px}
+}
+@media(max-width:380px){.mbar{gap:8px;padding-left:12px;padding-right:12px}.mbar .btn{padding:13px 14px;font-size:.88rem}.mbar .btn.q{padding:13px 12px}}

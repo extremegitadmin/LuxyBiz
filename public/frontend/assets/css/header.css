@@ -1,0 +1,189 @@
+/* =========================================================
+   Public-site header + floating actions (rendered by js/site-shell.js).
+   Loads AFTER home.css. This file is the only place header styles live.
+   Layout: a full-width sticky bar in the page flow.
+   Desktop: brand | navigation | currency | login.  Tablet / mobile (<= 1024px): brand | currency | menu button, menu opens below.
+   ========================================================= */
+:root{--hdr-h:76px}
+
+.hdr{position:sticky;top:0;z-index:60;width:100%;background:var(--deep);color:var(--mist);border-bottom:1px solid rgba(246,249,245,.1)}
+.hdr-in{max-width:1280px;margin:0 auto;padding:0 var(--pad);min-height:var(--hdr-h);display:flex;align-items:center;gap:clamp(14px,1.8vw,28px)}
+/* the wrappers only group markup; their children lay out as items of the bar */
+.hdr .menu,.hdr .tools{display:contents}
+
+/* ---- brand (same logo, on its light tile so it always reads on dark green) ---- */
+.hdr .brand{gap:12px;color:var(--mist);flex:none}
+.hdr .logo{width:48px;height:48px;border-radius:12px;background:var(--mist)}
+.hdr .logo img{width:100%;height:100%;object-fit:contain}
+.hdr .brand-copy strong{font-size:1.22rem;color:var(--mist)}
+.hdr .brand-copy>span{color:#D5E6DD}
+
+/* ---- navigation ---- */
+.nav{flex:1;display:flex;justify-content:center;align-self:stretch}
+.nav-list{display:flex;align-items:stretch;gap:2px;margin:0;padding:0;list-style:none}
+.nav-item{position:relative;display:flex;align-items:center}
+.nav-link{position:relative;display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border:0;border-radius:0;background:none;color:var(--mist);font:500 .93rem var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .2s}
+.nav-link:after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.nav-link:hover,.has-sub.open>.nav-btn{color:#fff}
+.nav-link:hover:after,.has-sub.open>.nav-btn:after,.nav-link[aria-current=page]:after,.has-sub.is-current>.nav-btn:after{transform:scaleX(1)}
+.nav-link[aria-current=page],.has-sub.is-current>.nav-btn{color:#fff}
+.nav-chev{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .2s}
+.has-sub.open>.nav-btn .nav-chev{transform:rotate(180deg)}
+
+/* Packages dropdown */
+/* Packages: a real link (to the landing page) plus a separate chevron button that opens the dropdown */
+.nav-item.split>.nav-link{padding-right:2px}
+.nav-item.split>.nav-link:after{right:2px}
+.nav-btn.nav-tog{display:inline-flex;align-items:center;justify-content:center;padding:10px 10px 10px 4px;border:0;background:none;color:var(--mist);cursor:pointer;transition:color .2s}
+.nav-btn.nav-tog:hover,.has-sub.open>.nav-btn.nav-tog{color:#fff}
+.has-sub.split.open>.nav-link,.has-sub.split.is-current>.nav-link{color:#fff}
+.has-sub.split.open>.nav-link:after,.has-sub.split.is-current>.nav-link:after{transform:scaleX(1)}
+
+.sub{display:none;position:absolute;top:100%;left:0;z-index:80;min-width:272px;margin:0;padding:8px;list-style:none;background:var(--forest);border:1px solid rgba(246,249,245,.12);border-top:3px solid var(--gold);border-radius:0 0 14px 14px;box-shadow:0 26px 48px -24px rgba(0,0,0,.6)}
+.has-sub.open>.sub{display:block;animation:subin .18s ease both}
+.sub-link{display:block;padding:12px 14px;border-radius:9px;color:var(--mist);font-weight:500;font-size:.95rem;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.sub-link:hover,.sub-link:focus-visible{background:rgba(246,249,245,.1);color:#fff}
+.sub-link[aria-current=page]{background:rgba(199,154,59,.2);color:#fff}
+@keyframes subin{from{opacity:0;transform:translateY(-6px)}}
+
+/* ---- right side: currency (globe) + login ---- */
+.hdr-cur{display:inline-flex;flex:none}
+.login{display:inline-flex;align-items:center;gap:9px;flex:none;padding:9px 4px;border-bottom:1.5px solid transparent;color:var(--mist);font:500 .93rem var(--sans);text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
+.login:hover{color:#fff;border-bottom-color:var(--gold)}
+.login-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* currency selector (also used, light, on the checkout and portal top bars: see home.css) */
+.currency-picker .country-trigger{min-height:40px;padding:7px 11px;gap:8px;font-size:.85rem}
+.currency-picker .globe{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.currency-code{font-weight:700;letter-spacing:.05em}
+.currency-picker .country-menu{width:min(264px,calc(100vw - 32px))}
+.currency-picker .country-option{grid-template-columns:auto minmax(0,1fr) auto}
+.currency-sym{display:inline-grid;place-items:center;width:1.6em;font-weight:700}
+.hdr .currency-picker .country-trigger{background:transparent;border:1px solid rgba(246,249,245,.32);color:var(--mist);border-radius:10px;box-shadow:none}
+.hdr .currency-picker .country-trigger:hover,.hdr .currency-picker.open .country-trigger{background:rgba(246,249,245,.1);border-color:var(--mist);box-shadow:none}
+.hdr .currency-picker .country-menu{background:var(--forest);border:1px solid rgba(246,249,245,.12);border-top:3px solid var(--gold);border-radius:0 0 14px 14px;top:calc(100% + 10px);box-shadow:0 26px 48px -24px rgba(0,0,0,.6)}
+.hdr .currency-picker .country-option{color:var(--mist)}
+.hdr .currency-picker .country-option:hover,.hdr .currency-picker .country-option:focus-visible{background:rgba(246,249,245,.1)}
+.hdr .currency-picker .country-option.selected{background:var(--gold);color:var(--deep)}
+
+/* ---- account menu (replaces Login / Account once signed in) ---- */
+.acct{position:relative;flex:none}
+.acct-btn{display:inline-flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid rgba(246,249,245,.32);background:transparent;color:var(--mist);font:600 .92rem var(--sans);white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s}
+.acct-btn:hover{background:rgba(246,249,245,.1);border-color:var(--mist)}
+.acct-av{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font:600 1rem var(--serif);flex:none}
+.acct-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.acct-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.acct-menu{position:absolute;right:0;top:calc(100% + 14px);z-index:70;min-width:260px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -28px rgba(18,51,42,.6);display:none}
+.acct-menu.open{display:block;animation:subin .22s ease both}
+.acct-who{padding:12px 14px;border-bottom:1px solid var(--foam);margin-bottom:6px}
+.acct-who b{display:block;color:var(--forest);font-size:1rem}
+.acct-who small{display:block;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:.94rem;color:var(--forest);border:0}
+.acct-menu a:hover,.acct-menu a:focus-visible{background:var(--foam)}
+.acct-menu a svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.acct-menu hr{border:0;border-top:1px solid var(--foam);margin:6px 4px}
+.acct-menu a.out{color:#7E3B2C}
+.acct-menu a.out:hover{background:#F8E9E4}
+
+/* ---- menu button (tablet / mobile only) ---- */
+.burger{display:none;width:44px;height:44px;border:1px solid rgba(246,249,245,.32);border-radius:10px;background:transparent;color:var(--mist);cursor:pointer;flex:none}
+.burger span{display:block;width:20px;height:2px;background:currentColor;margin:5px auto;transition:transform .25s,opacity .25s}
+.hdr.open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hdr.open .burger span:nth-child(2){opacity:0}
+.hdr.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ---- compact desktop (small laptops, 1025px to 1279px): keep the full navigation bar, just tighter ---- */
+@media(min-width:1025px) and (max-width:1279px){
+  .hdr-in{gap:10px}
+  .hdr .logo{width:42px;height:42px}
+  .hdr .brand{gap:9px}
+  .hdr .brand-copy strong{font-size:1.08rem}
+  .hdr .brand-copy>span{font-size:.5rem;letter-spacing:.1em}
+  .nav-link{padding:10px 6px;font-size:.86rem;gap:4px}
+  .nav-link:after{left:6px;right:6px}
+  .nav-item.split>.nav-link{padding-right:0}
+  .nav-btn.nav-tog{padding:10px 6px 10px 2px}
+  .currency-picker .country-trigger{padding:7px 8px;gap:6px;font-size:.8rem}
+  .login{font-size:.86rem;gap:6px}
+  .acct-btn{font-size:.86rem;gap:7px}
+}
+
+/* ---- tablet + mobile: brand | currency | menu button, then the menu opens in the flow below ---- */
+@media(max-width:1024px){
+  .hdr-in{flex-wrap:wrap;column-gap:10px;row-gap:0;padding-top:8px;padding-bottom:8px;min-height:68px}
+  .hdr .brand{order:1;flex:1 1 auto;min-width:0;margin-right:auto}
+  .hdr-cur{order:2}
+  .burger{display:block;order:3}
+  .nav,.login,.acct{display:none}
+  .nav{order:4;flex:1 1 100%}
+  .login,.acct{order:5;flex:1 1 100%}
+  .hdr.open .nav{display:block}
+  /* a short screen (phone held sideways): the open menu scrolls inside the header instead of being cut off */
+  .hdr.open{max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .hdr.open .login{display:flex}
+  .hdr.open .acct{display:block}
+
+  .nav-list{flex-direction:column;align-items:stretch;gap:0;margin-top:8px;border-bottom:1px solid rgba(246,249,245,.1)}
+  .nav-item{display:block;border-top:1px solid rgba(246,249,245,.1)}
+  .nav-link{display:flex;width:100%;justify-content:space-between;padding:15px 2px;font-size:1.05rem}
+  .nav-link:after{display:none}
+  .nav-link[aria-current=page],.has-sub.is-current>.nav-btn{color:var(--gold)}
+  .nav-item.split{display:flex;flex-wrap:wrap;align-items:center}
+  .nav-item.split>.nav-link{flex:1;width:auto}
+  .nav-item.split>.nav-link:after{display:none}
+  .nav-btn.nav-tog{min-width:48px;padding:15px 8px 15px 16px;justify-content:flex-end}
+  .nav-item.split>.sub{flex:0 0 100%}
+  .has-sub.split.open>.nav-link,.has-sub.split.is-current>.nav-link{color:#fff}
+  .has-sub.split.is-current>.nav-link[aria-current=page]{color:var(--gold)}
+  .sub{position:static;min-width:0;padding:0 0 10px 14px;background:transparent;border:0;border-left:2px solid rgba(199,154,59,.6);border-radius:0;box-shadow:none;margin:0 0 6px 2px}
+  .has-sub.open>.sub{animation:none}
+  .sub-link{padding:13px 10px;font-size:1rem;white-space:normal}
+  .login{padding:15px 2px;font-size:1.05rem;border-bottom:0}
+  .login:hover{border-bottom-color:transparent}
+
+  /* signed-in: the account links become a plain list inside the open menu */
+  .acct{padding-bottom:6px}
+  .acct-btn{display:none}
+  .acct-menu{display:block;position:static;min-width:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;animation:none}
+  .acct-who{padding:14px 2px 10px;border-bottom:1px solid rgba(246,249,245,.1);margin:0}
+  .acct-who b{color:var(--mist)}
+  .acct-who small{color:#C9DACF}
+  .acct-menu a{padding:13px 2px;border-radius:0;font-size:1.05rem;color:var(--mist);border-bottom:1px solid rgba(246,249,245,.1)}
+  .acct-menu a:hover,.acct-menu a:focus-visible{background:rgba(246,249,245,.08)}
+  .acct-menu a.out{color:#F2B8A8}
+  .acct-menu a.out:hover{background:rgba(242,184,168,.12)}
+  .acct-menu hr{display:none}
+}
+@media(max-width:640px){
+  .hdr .logo{width:44px;height:44px}
+  .hdr .brand{gap:9px}
+  .hdr .brand-copy strong{font-size:1.08rem}
+  .hdr .brand-copy>span{font-size:.52rem;letter-spacing:.12em}
+  .hdr-in{column-gap:8px}
+}
+@media(max-width:380px){
+  .hdr .brand-copy>span{display:none}
+  .currency-picker .country-trigger{padding:7px 9px}
+}
+
+/* ---- floating actions: Plan Your Journey (gold pill) above WhatsApp (green circle) ---- */
+.fab-stack{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--fab-offset,0px) + max(16px,env(safe-area-inset-bottom)));z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+.fab-stack>a{pointer-events:auto}
+.float,.wa-float{display:inline-flex;align-items:center;justify-content:center;height:52px;text-decoration:none;box-shadow:0 18px 36px -16px rgba(18,51,42,.7);transition:background .25s,opacity .3s,transform .3s,visibility .3s}
+.float{gap:10px;padding:0 22px 0 18px;border-radius:999px;background:var(--gold);color:var(--deep);font:700 .95rem/1 var(--sans);white-space:nowrap}
+.float svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.float:hover{background:#D8AB4C;transform:translateY(-2px)}
+.float.off{opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none}
+.wa-float{width:52px;border-radius:50%;background:#25D366;color:#fff}
+.wa-float svg{width:26px;height:26px;fill:currentColor}
+.wa-float:hover{background:#1DA851;transform:translateY(-2px)}
+@media(max-width:640px){
+  .float,.wa-float{height:48px}
+  .float{padding:0 18px 0 15px;font-size:.9rem}
+  .wa-float{width:48px}
+  .wa-float svg{width:24px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .has-sub.open>.sub,.acct-menu.open{animation:none}
+  .nav-link:after,.nav-chev,.float,.wa-float{transition:none}
+}
