@@ -156,7 +156,7 @@
                 <label class="form-label">Cover image (listing card)</label>
                 <input type="file" name="cover_image" class="form-control" accept="image/*">
                 @if ($package->exists && $package->cover_image)
-                    <img src="{{ asset('storage/' . $package->cover_image) }}" alt="" class="img-thumbnail mt-2" style="max-height:120px">
+                    <img src="{{ asset($package->cover_image) }}" alt="" class="img-thumbnail mt-2" style="max-height:120px">
                 @endif
             </div>
             <div class="col-md-6">
@@ -210,7 +210,7 @@
                 @foreach ($package->images as $image)
                     <div class="col-6 col-md-3 col-lg-2">
                         <div class="border rounded p-1 h-100">
-                            <img src="{{ asset('storage/' . $image->image_path) }}" alt="" class="img-fluid rounded mb-1">
+                            <img src="{{ $image->url }}" alt="" class="img-fluid rounded mb-1">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="delete_images[]" value="{{ $image->id }}" id="img-{{ $image->id }}">
                                 <label class="form-check-label" for="img-{{ $image->id }}">Delete</label>

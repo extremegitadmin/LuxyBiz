@@ -102,7 +102,7 @@
                     <div class="pk-cover">
                         <i class="material-icons-outlined">landscape</i>
                         @if ($package->cover_url)
-                            <img src="{{ $package->cover_image ? asset('storage/' . $package->cover_image) : $package->cover_url }}" alt="" loading="lazy">
+                            <img src="{{ $package->cover_url }}" alt="" loading="lazy">
                         @endif
                         <span class="pk-badge status {{ $live ? 'live' : '' }}">
                             <i class="material-icons-outlined">{{ $live ? 'check_circle' : 'edit_note' }}</i>{{ $live ? 'Published' : 'Draft' }}

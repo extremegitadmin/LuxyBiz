@@ -49,7 +49,7 @@ class TourCatalog
 
     public static function image(?string $path): string
     {
-        return asset($path ? 'storage/'.$path : self::FALLBACK);
+        return asset($path ?: self::FALLBACK);
     }
 
     /** Published packages of active categories, featured first. */
