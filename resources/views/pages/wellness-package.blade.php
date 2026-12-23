@@ -34,7 +34,6 @@ data-nav="wellness"
 
 @push('service_scripts')
 <script src="{{ asset('frontend/assets/js/traveller-type.js') }}"></script>
-<script src="{{ asset('frontend/assets/js/luxy-demo-api.js') }}"></script>
 <script src="{{ asset('frontend/assets/js/booking-widget.js') }}"></script>
 @endpush
 

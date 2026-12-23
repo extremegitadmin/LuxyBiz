@@ -27,5 +27,8 @@ return [
     'cutoff_days' => (int) env('BOOKING_CUTOFF_DAYS', 5),
 
     // How long a customer payment link (Day 29) stays usable, in hours.
+    // Who gets the "new website booking" email (comma separated). Empty = every active Super Admin.
+    'staff_email' => env('BOOKING_STAFF_EMAIL', ''),
+
     'payment_link_hours' => (int) env('BOOKING_PAYMENT_LINK_HOURS', 72),
 ];

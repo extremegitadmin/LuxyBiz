@@ -126,6 +126,7 @@ abstract class WebhookHandler
         $payment->booking->syncPaymentStatus();
         // The booking keeps the provider's payment id (client: booking record stores the payment id).
         $payment->booking->update(['gateway_payment_id' => mb_substr($reference, 0, 120)]);
+        app(\App\Services\Site\SiteMailer::class)->paymentReceived($payment->fresh());   // never throws
 
         return ['processed', 'Payment succeeded.', $payment, $reference];
     }
