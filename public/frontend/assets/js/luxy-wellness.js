@@ -103,19 +103,19 @@
   function tierUsd(p, tier) { return C.priceForTier(p.tourLike, tier || BASE_TIER).usd; }
   /* tiers disabled: no &tier= is sent any more
   function bookHref(p, tier) {
-    if (p.source === 'catalog') return 'tour-detail?package=' + encodeURIComponent(p.slug) + '&tier=' + encodeURIComponent(tier);
-    return 'booking?package=' + encodeURIComponent(p.id) + '&tier=' + encodeURIComponent(tier);
+    if (p.source === 'catalog') return w.LuxyUrl.to('tour-detail?package=' + encodeURIComponent(p.slug) + '&tier=' + encodeURIComponent(tier));
+    return w.LuxyUrl.to('booking?package=' + encodeURIComponent(p.id) + '&tier=' + encodeURIComponent(tier));
   } */
   function bookHref(p) {
-    if (p.source === 'catalog') return 'tour-detail?package=' + encodeURIComponent(p.slug);
+    if (p.source === 'catalog') return w.LuxyUrl.to('tour-detail?package=' + encodeURIComponent(p.slug));
     /* same booking form as the travel packages and combos */
-    return 'booking?package=' + encodeURIComponent(p.id);
+    return w.LuxyUrl.to('booking?package=' + encodeURIComponent(p.id));
   }
   w.LuxyWellness = {
     list: list, /* tiers: ACCOM, (tiers disabled) */ sampleDay: SAMPLE_DAY, tierUsd: tierUsd, bookHref: bookHref,
     get: function (id) { return list.filter(function (p) { return p.id === id; })[0] || null; },
     /* tiers disabled: listing cards open the package page directly (was wellness-tiers?package=<id>) */
-    href: function (p) { return 'wellness-package?package=' + encodeURIComponent(p.id); },
-    detailHref: function (p) { return 'wellness-package?package=' + encodeURIComponent(p.id); }
+    href: function (p) { return w.LuxyUrl.to('wellness-package?package=' + encodeURIComponent(p.id)); },
+    detailHref: function (p) { return w.LuxyUrl.to('wellness-package?package=' + encodeURIComponent(p.id)); }
   };
 })(window);

@@ -314,7 +314,7 @@
     w.LuxyCatalog.db = true;
     /* /travel-packages?category=slug (same for wellness and combos) */
     w.LuxyCatalog.inCategory = function (p) {
-      var query = new URLSearchParams(w.location.search), wanted = query.get('category'), child = query.get('subcategory');
+      var query = w.LuxyUrl.params(), wanted = query.get('category'), child = query.get('subcategory');
       return (!wanted || p.category === wanted) && (!child || (p.tourLike || p.travel || p).cats === child);
     };
   }

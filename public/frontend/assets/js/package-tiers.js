@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
-  var params = new URLSearchParams(location.search);
+  var params = window.LuxyUrl.params();
   var slug = params.get('package');
   var tour = slug && window.LuxyCatalog ? window.LuxyCatalog.get(slug) : null;
   var root = document.documentElement;
@@ -24,7 +24,7 @@
     return;
   }
   if (tour.db) {
-    if (!tour.tiers.length) { location.replace('tour-detail?package=' + encodeURIComponent(tour.slug)); return; }
+    if (!tour.tiers.length) { location.replace(window.LuxyUrl.to('tour-detail?package=' + encodeURIComponent(tour.slug))); return; }
     document.querySelectorAll('.tier-card').forEach(function (card, i) {
       var data = tour.tiers[i];
       if (!data) { card.hidden = true; return; }
@@ -43,9 +43,9 @@
   $('#tier-summary').textContent = tour.short;
   $('#tier-hero').src = tour.hero;
   $('#tier-hero').alt = tour.heroAlt;
-  $('#tier-back').href = 'travel-packages';
+  $('#tier-back').href = window.LuxyUrl.to('travel-packages');
   renderTierPrices();
   document.querySelectorAll('[data-tier]').forEach(function (link) {
-    link.href = 'tour-detail?package=' + encodeURIComponent(tour.slug) + '&tier=' + encodeURIComponent(link.dataset.tier);
+    link.href = window.LuxyUrl.to('tour-detail?package=' + encodeURIComponent(tour.slug) + '&tier=' + encodeURIComponent(link.dataset.tier));
   });
 })();

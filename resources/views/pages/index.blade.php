@@ -84,7 +84,7 @@ data-nav="home"
             <div class="arch home-feature-image"><img src="{{ \App\Support\TourCatalog::image($package->cover_image ?: optional($package->images->first())->image_path) }}" alt="{{ $package->title }}" loading="lazy" decoding="async"></div>
             <h3>{{ $package->title }}</h3>
             <p class="d">{{ $package->short_description }}</p>
-            <a class="tlink" href="{{ route($package->usesTiers() && $package->tiers->isNotEmpty() ? 'package-tiers' : 'tour-detail', ['package' => $package->slug]) }}">Explore Package</a>
+            <a class="tlink" href="{{ \App\Support\TourCatalog::url($package) }}">Explore Package</a>
           </article>
         @empty
           <p class="d">New journeys are being prepared. Please check back soon.</p>
@@ -155,7 +155,7 @@ data-nav="home"
           @php
               $places = \App\Support\TourCatalog::packages()->where('tour_subcategory_id', $sub->id)->pluck('location')->filter()->unique()->take(3)->implode(' · ');
           @endphp
-          <a class="jc home-destination" href="{{ route('travel-packages', ['category' => $sub->category->slug, 'subcategory' => $sub->slug]) }}">
+          <a class="jc home-destination" href="{{ route('packages.region', [$sub->category->slug, $sub->slug]) }}">
             <div class="arch home-feature-image"><img src="{{ \App\Support\TourCatalog::image($sub->image ?: $sub->category->image) }}" alt="{{ $sub->name }}" loading="lazy" decoding="async"></div>
             <h3>{{ $sub->name }}</h3><p class="d">{{ $places ?: $sub->category->short_description }}</p>
           </a>

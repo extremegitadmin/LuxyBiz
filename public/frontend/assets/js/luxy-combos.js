@@ -83,7 +83,7 @@
     list: list, /* tiers: TIERS, (tiers disabled) */ tierUsd: tierUsd, note: NOTE,
     get: function (id) { return list.filter(function (c) { return c.id === id; })[0] || null; },
     /* tiers disabled: listing cards open the combo page directly (was combo-tiers?combo=<id>) */
-    href: function (c) { return 'combo-package?combo=' + encodeURIComponent(c.id); },
-    detailHref: function (c, tier) { return 'combo-package?combo=' + encodeURIComponent(c.id) + (tier ? '&tier=' + encodeURIComponent(tier) : ''); }
+    href: function (c) { return w.LuxyUrl.to('combo-package?combo=' + encodeURIComponent(c.id)); },
+    detailHref: function (c, tier) { return w.LuxyUrl.to('combo-package?combo=' + encodeURIComponent(c.id) + (tier ? '&tier=' + encodeURIComponent(tier) : '')); }
   };
 })(window);

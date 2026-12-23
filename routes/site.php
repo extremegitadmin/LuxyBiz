@@ -1,6 +1,8 @@
 <?php 
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Route;
+    use App\Http\Controllers\Site\TourPageController;
+    use App\Support\TourCatalog;
 
     Route::view('/', 'pages.index')->name('home');
     Route::view('/about', 'pages.about')->name('about');
@@ -9,20 +11,41 @@
     Route::view('/booking', 'pages.booking')->name('booking');
     Route::view('/booking-details', 'pages.booking-details')->name('booking-details');
     Route::view('/cancel-booking', 'pages.cancel-booking')->name('cancel-booking');
-    Route::view('/combo-package', 'pages.combo-package')->name('combo-package');
     Route::view('/contact', 'pages.contact')->name('contact');
     Route::view('/customizable-packages', 'pages.customizable-packages')->name('customizable-packages');
     Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
     Route::view('/documents', 'pages.documents')->name('documents');
     Route::view('/journeys', 'pages.journeys')->name('journeys');
     Route::view('/my-bookings', 'pages.my-bookings')->name('my-bookings');
-    Route::view('/package-tiers', 'pages.package-tiers')->name('package-tiers');
     Route::view('/packages', 'pages.packages')->name('packages');
-    Route::view('/tour-detail', 'pages.tour-detail')->name('tour-detail');
-    Route::view('/travel-packages', 'pages.travel-packages')->name('travel-packages');
-    Route::view('/travel-wellness-combos', 'pages.travel-wellness-combos')->name('travel-wellness-combos');
-    Route::view('/wellness-package', 'pages.wellness-package')->name('wellness-package');
-    Route::view('/wellness-packages', 'pages.wellness-packages')->name('wellness-packages');
+
+    // Tour pages.
+    Route::controller(TourPageController::class)->prefix('packages/{category}')->group(function () {
+        Route::get('/', 'listing')->name('packages.category');
+        Route::get('/region/{subcategory}', 'listing')->name('packages.region');
+        Route::get('/{package}', 'show')->name('packages.show');
+        Route::get('/{package}/tiers', 'tiers')->name('packages.tiers');
+        Route::get('/{package}/tiers/{tier}', 'tier')->name('packages.tier');
+    });
+    Route::view('/booking/{package}/{tier?}', 'pages.booking')->name('booking.package');
+
+    // Old "?" addresses forward to the clean ones.
+    foreach (['travel-packages' => 'travel', 'wellness-packages' => 'wellness', 'travel-wellness-combos' => 'combo'] as $old => $type) {
+        Route::get("/{$old}", function () use ($type) {
+            $category = \App\Models\TourCategory::active()->ordered()->get()->first(fn ($c) => TourCatalog::type($c) === $type);
+
+            return $category ? redirect(TourCatalog::listingUrl($category)) : redirect()->route('packages');
+        })->name($old);
+    }
+
+    foreach (['package-tiers', 'tour-detail', 'wellness-package', 'combo-package'] as $old) {
+        Route::get("/{$old}", function (Request $request) {
+            $slug = $request->query('package', $request->query('combo'));
+            $package = TourCatalog::packages()->firstWhere('slug', $slug);
+
+            return $package ? redirect(TourCatalog::url($package)) : redirect()->route('packages');
+        })->name($old);
+    }
 
     // Retired pages: forward old links to where they live now.
     Route::get('/customize', fn () => redirect()->route('customizable-packages'))->name('customize');

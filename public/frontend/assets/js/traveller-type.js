@@ -32,7 +32,7 @@
   function noteHTML(key) {
     var t = BY[key];
     if (!t) return 'Choose who is travelling. The number of travellers allowed depends on the type you pick.';
-    return esc(t.note) + (t.support ? '<a href="contact">contact customer support</a>.' : '');
+    return esc(t.note) + (t.support ? '<a href="' + (window.LUXY_DB ? window.LUXY_DB.base + '/' : '') + 'contact">contact customer support</a>.' : '');
   }
   /* what a type means for the counts: returns an error message, or '' when the counts are allowed */
   function check(key, adults, children) {
