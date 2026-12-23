@@ -61,14 +61,26 @@
       @endcan
 
       {{-- Customize package --}}
-      @can('admin.customize.view')
+      @canany(['admin.customize.view', 'admin.customize.enquiries'])
         <li class="{{ request()->routeIs('admin.customize.*') ? 'mm-active' : '' }}">
-            <a href="{{ route('admin.customize.index') }}">
+            <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class="material-icons-outlined">tune</i></div>
                 <div class="menu-title">Customize</div>
             </a>
+            <ul>
+                @can('admin.customize.view')
+                    <li class="{{ request()->routeIs('admin.customize.*') && ! request()->routeIs('admin.customize.enquiries.*') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.customize.index') }}"><i class="material-icons-outlined">arrow_right</i>Packages</a>
+                    </li>
+                @endcan
+                @can('admin.customize.enquiries')
+                    <li class="{{ request()->routeIs('admin.customize.enquiries.*') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.customize.enquiries.index') }}"><i class="material-icons-outlined">arrow_right</i>Enquiries</a>
+                    </li>
+                @endcan
+            </ul>
         </li>
-      @endcan
+      @endcanany
 
       @can('admin.objectives.view')
       <li class="{{ request()->routeIs('admin.objectives.*') ? 'mm-active' : '' }}">

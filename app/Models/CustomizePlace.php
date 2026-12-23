@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CustomizePlace extends Model
 {
-    protected $fillable = ['name', 'description', 'price', 'is_active', 'sort_order'];
+    protected $fillable = ['name', 'description', 'price', 'is_active', 'sort_order', 'day_number'];
 
     protected function casts(): array
     {
