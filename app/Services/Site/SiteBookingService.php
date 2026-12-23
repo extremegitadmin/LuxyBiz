@@ -28,10 +28,13 @@ class SiteBookingService
         return TourPackage::query()->where('slug', $slug)->where('status', 'published')->first();
     }
 
-    /** The site sends silver, gold or platinum; the admin names them "Silver Comfort", "Gold Premium"... A one-tier package needs none. */
+    /**
+     * The site sends silver, gold or platinum (or the tier's own name or slug). The catalogue gives these keys by position
+     * (1st tier = silver, 2nd = gold, 3rd = platinum), so a tier is found by name, slug, first word or position. A one-tier package needs none.
+     */
     public function tier(TourPackage $package, ?string $key): ?TourPackageTier
     {
-        $tiers = $package->tiers()->orderBy('sort_order')->orderBy('id')->get();
+        $tiers = $package->tiers()->orderBy('sort_order')->orderBy('id')->get()->values();
         if ($tiers->count() === 1) {
             return $tiers->first();
         }
@@ -39,8 +42,14 @@ class SiteBookingService
         if ($key === '') {
             return null;
         }
+        $found = $tiers->first(fn ($t) => mb_strtolower($t->name) === $key || \Illuminate\Support\Str::slug($t->name) === $key)
+            ?? $tiers->first(fn ($t) => str_starts_with(mb_strtolower($t->name), $key));
+        if ($found) {
+            return $found;
+        }
+        $pos = ['silver' => 0, 'gold' => 1, 'platinum' => 2][$key] ?? null;
 
-        return $tiers->first(fn ($t) => str_starts_with(mb_strtolower($t->name), $key));
+        return $pos === null ? null : $tiers->get($pos);
     }
 
     /** @return array{cutoffDays: int, unavailableDates: list<string>, seasons: list<array<string, mixed>>} */
@@ -156,7 +165,7 @@ class SiteBookingService
      *
      * @return array{accepted: bool, bookingId?: string, reason?: string, message?: string}
      */
-    public function submit(array $in): array
+    public function submit(array $in, ?\App\Models\User $signedIn = null): array
     {
         try {
             $q = json_decode(Crypt::decryptString((string) ($in['quoteId'] ?? '')), true, 512, JSON_THROW_ON_ERROR);
@@ -195,10 +204,11 @@ class SiteBookingService
         ])));
 
         try {
-            $booking = DB::transaction(function () use ($package, $tier, $q, $rows, $contact, $notes) {
-                [$customer] = app(CustomerDirectory::class)->findOrCreate(
+            $booking = DB::transaction(function () use ($package, $tier, $q, $rows, $contact, $notes, $signedIn) {
+                // A signed-in customer owns the booking; a guest is matched (or created) by email.
+                $customer = $signedIn ?? app(CustomerDirectory::class)->findOrCreate(
                     (string) ($contact['name'] ?? ''), (string) ($contact['email'] ?? ''), $contact['phone'] ?? null, null,
-                );
+                )[0];
 
                 return $this->engine->create([
                     'tour_package_id' => $package->id, 'tour_package_tier_id' => $tier->id, 'travel_start_date' => $q['s'], 'currency' => $q['cur'],
@@ -209,7 +219,54 @@ class SiteBookingService
             return ['accepted' => false, 'reason' => 'rejected', 'message' => $e->getMessage()];
         }
 
-        return ['accepted' => true, 'bookingId' => $booking->reference];
+        app(SiteMailer::class)->bookingReceived($booking);   // never throws
+
+        return ['accepted' => true, 'bookingId' => $booking->reference, 'total' => (float) $booking->total_amount, 'currency' => $booking->currency];
+    }
+
+    /**
+     * Start the online payment for a website booking. Returns the hosted payment page link, or says plainly why not.
+     * The payment is confirmed only by the provider's webhook (never by this call or the return page).
+     *
+     * @return array{ok: bool, url?: string, message?: string}
+     */
+    public function pay(Booking $booking): array
+    {
+        try {
+            $balance = \App\Services\Payments\PaymentSessionService::balanceDue($booking);
+            if ($balance <= 0) {
+                return ['ok' => false, 'message' => 'This booking is already paid.'];
+            }
+            $r = app(\App\Services\Payments\PaymentSessionService::class)->start($booking, $balance, null, 'online');
+
+            return ['ok' => true, 'url' => $r['url']];
+        } catch (\App\Services\Payments\GatewayException $e) {
+            return ['ok' => false, 'message' => $e->getMessage()];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['ok' => false, 'message' => 'Online payment is not available right now. Our team will send you a payment link.'];
+        }
+    }
+
+    /**
+     * The signed-in customer's bookings, shaped for the dashboard (js/luxy-live-api.js turns them into the portal's view objects).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function mine(\App\Models\User $user): array
+    {
+        return Booking::query()->where('user_id', $user->id)->with(['travelers', 'tourPackage', 'tour'])->latest('id')->limit(100)->get()
+            ->map(function (Booking $b) {
+                $d = $this->details($b);
+                $pending = \App\Models\CancellationRequest::query()->where('booking_id', $b->id)->latest('id')->first();
+
+                return $d + [
+                    'tourSlug' => $b->tourPackage?->slug,
+                    'created' => $b->created_at?->toIso8601String(),
+                    'cancellation' => $pending ? ['status' => $pending->status, 'requested' => $pending->created_at?->toIso8601String()] : null,
+                ];
+            })->all();
     }
 
     /** Traveller rows for the engine: lead first (an adult), then the other adults, then the children with the quoted ages. */

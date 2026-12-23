@@ -292,7 +292,7 @@
     } else if (promo && !promo.valid) {
       promoStatus.textContent = promo.message || ('Promo code ' + promo.code + ' is not valid.');
     } else {
-      promoStatus.textContent = 'Use code LUXY10 for 10% off your total.';
+      promoStatus.textContent = demoMode ? 'Use code LUXY10 for 10% off your total.' : '';
     }
     $('#total-label').textContent = guests.insuranceMode ? 'Total including GST and insurance' : 'Total including GST';
     $('#insurance-price-line').hidden = !guests.insuranceMode;
@@ -672,8 +672,19 @@
         link.href = window.LuxyUrl.to('booking-details?ref=') + encodeURIComponent(response.bookingId);
         link.textContent = 'View booking request';
         confirmation.appendChild(link);
+      } else if (response.paymentUrl) {
+        confirmation.textContent = 'Booking ' + response.bookingId + ' saved. Taking you to the secure payment page…';
+        $('#booking-confirmation').hidden = false;
+        form.hidden = true;
+        window.location.href = response.paymentUrl;
+        return;
       } else {
-        confirmation.textContent = 'Your booking request is received. Final confirmation is subject to availability verification by our team.';
+        confirmation.textContent = 'Your booking ' + response.bookingId + ' is received. Final confirmation is subject to availability verification by our team. ' +
+          (response.paymentMessage || 'We will email you the next steps.') + ' ';
+        var viewLink = document.createElement('a');
+        viewLink.href = window.LuxyUrl.to('booking-details?ref=') + encodeURIComponent(response.bookingId);
+        viewLink.textContent = 'View booking';
+        confirmation.appendChild(viewLink);
       }
       $('#booking-confirmation').hidden = false;
       form.hidden = true;
@@ -681,7 +692,7 @@
       paymentButton.disabled = false;
       $('#booking-form-error').textContent = error.code === 'DEMO_SIGN_IN_REQUIRED'
         ? 'Sign in to save your booking request.'
-        : 'We could not submit your booking request. Please try again later.';
+        : (error.code && /^(quote_|price_|unavail|rejected)/i.test(error.code) ? error.message : 'We could not submit your booking request. Please try again later.');
       $('#booking-form-error').hidden = false;
       console.error('Could not submit booking request:', error);
     });

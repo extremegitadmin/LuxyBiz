@@ -39,6 +39,14 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['email' => 'These details do not match an active account.']);
         }
 
+        // Website customers sign in on the website, not here.
+        if (\App\Services\Bookings\CustomerDirectory::isCustomer($request->user())) {
+            Auth::logout();
+            RateLimiter::hit($key, 900);
+
+            throw ValidationException::withMessages(['email' => 'These details do not match an active account.']);
+        }
+
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
