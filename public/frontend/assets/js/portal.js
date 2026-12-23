@@ -260,7 +260,8 @@
   function documents() {
     var drop = $('#drop'), input = $('#file'), prog = $('#prog'), sel = $('#attach'), review = $('#review'), picked = [];
     S.bookings().forEach(function (b) { var o = document.createElement('option'); o.value = b.ref; o.textContent = b.ref + ' - ' + b.tour.name; sel.appendChild(o); });
-    var ERR = { type: 'File type not allowed. Use PDF, JPG, PNG or DOCX.', size: 'File is over the 5 MB limit.', empty: 'File is empty.', read: 'We could not read this file.', perm: 'This document cannot be changed.' };
+    if (!sel.options.length) { var none = document.createElement('option'); none.value = ''; none.textContent = 'Make a booking first'; sel.appendChild(none); sel.disabled = true; input.disabled = true; }
+    var ERR = { type: 'File type not allowed. Use PDF, JPG or PNG.', size: 'File is over the 5 MB limit.', empty: 'File is empty.', read: 'We could not read this file.', perm: 'This document cannot be changed.' };
     function step(n) { $$('#steps4 li').forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); li.classList.toggle('done', i + 1 < n); li.setAttribute('aria-current', i + 1 === n ? 'step' : 'false'); }); }
     function check(f) {
       var ext = (f.name.split('.').pop() || '').toLowerCase();
@@ -298,7 +299,7 @@
         prog.hidden = false; $('#pn-name').textContent = f.name; $('#pn-pct').textContent = '0%'; $('#pb').style.width = '0%';
         S.addDoc(f, { bookingRef: sel.value, onProgress: function (p) { $('#pb').style.width = Math.round(p * 100) + '%'; $('#pn-pct').textContent = Math.round(p * 100) + '%'; } })
           .then(function () { ok++; next(); })
-          .catch(function (e) { bad.push({ n: f.name, m: ERR[(e && e.code)] || ERR.read }); next(); });
+          .catch(function (e) { bad.push({ n: f.name, m: (e && e.message) || ERR[(e && e.code)] || ERR.read }); next(); });
       })();
     });
     function list() {
@@ -323,11 +324,11 @@
         S.docBlob(doc.id).then(function (b) { if (!b) { if (win) win.close(); notice('err', 'That file could not be found on this device.'); return; } var u = URL.createObjectURL(b); if (win) win.location = u; else download(doc.id, doc.name); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); });
       }
       if (rp) {
-        var target = find(rp.dataset.rep), fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.pdf,.jpg,.jpeg,.png,.docx';
+        var target = find(rp.dataset.rep), fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.pdf,.jpg,.jpeg,.png';
         fi.addEventListener('change', function () {
           if (!fi.files[0]) return; notice('', '');
           S.replaceDoc(target.id, fi.files[0]).then(function () { list(); notice('', '<b>Replaced.</b> ' + esc(fi.files[0].name) + ' is now in your vault.'); })
-            .catch(function (er) { notice('err', esc(fi.files[0].name) + ': ' + esc(ERR[er && er.code] || ERR.read)); });
+            .catch(function (er) { notice('err', esc(fi.files[0].name) + ': ' + esc((er && er.message) || ERR[er && er.code] || ERR.read)); });
         });
         fi.click();
       }
@@ -479,12 +480,15 @@
         : Promise.resolve();
       savePreference.then(function (response) {
         if (response && response.saved === false) throw new Error('The backend did not save the country preference.');
-        S.updateProfile({ name: n.value, phone: p.value, country: country, currency: currency });
+        return Promise.resolve(S.updateProfile({ name: n.value, phone: p.value, country: country, currency: currency })).then(function (r) {
+          if (r && r.ok === false) throw new Error('Your details could not be saved.');
+        });
+      }).then(function () {
         CU.setCountry(country, false);
         fill();
         notice('', 'Your details have been saved.');
       }).catch(function (error) {
-        notice('err', 'Your country and currency preference could not be saved. Please try again later.');
+        notice('err', 'Your details could not be saved. Please check them and try again.');
         console.error('Could not save country and currency preference:', error);
       }).then(function () { btn.disabled = false; });
     });
@@ -502,11 +506,6 @@
       });
     });
     $$('[data-toggle]').forEach(function (b) { b.addEventListener('click', function () { var i = document.getElementById(b.dataset.toggle), s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'Hide' : 'Show'; b.setAttribute('aria-label', s ? 'Hide password' : 'Show password'); }); });
-    $('#demo-reset').addEventListener('click', function () {
-      ask({ title: 'Reset demo data?', body: 'This clears every account, booking and document stored in this browser and signs you out. The demo account is recreated on the next visit.', ok: 'Reset', cancel: 'Cancel', danger: true }).then(function (r) {
-        if (r.ok) { S.resetDemo(); setTimeout(function () { location.href = 'auth#login'; }, 300); }
-      });
-    });
   }
 
   /* ---------- go ---------- */

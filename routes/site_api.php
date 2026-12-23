@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Site\SiteApiController;
+use App\Http\Controllers\Site\SiteAccountController;
 use App\Http\Controllers\Site\SiteAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,13 @@ Route::prefix('api/site')->name('site.')->withoutMiddleware([\Illuminate\Foundat
     Route::post('auth/logout', [SiteAuthController::class, 'logout'])->name('auth.logout');
     Route::post('auth/forgot', [SiteAuthController::class, 'forgot'])->middleware('throttle:5,1,site_forgot')->name('auth.forgot');
     Route::post('auth/reset', [SiteAuthController::class, 'reset'])->middleware('throttle:5,1,site_reset')->name('auth.reset');
+
+    // The signed-in customer's own account (401 when not signed in).
+    Route::middleware('auth')->group(function () {
+        Route::post('account/profile', [SiteAccountController::class, 'profile'])->middleware('throttle:20,1,site_profile')->name('account.profile');
+        Route::post('account/password', [SiteAccountController::class, 'password'])->middleware('throttle:5,1,site_password')->name('account.password');
+        Route::post('documents', [SiteAccountController::class, 'upload'])->middleware('throttle:20,1,site_doc_up')->name('documents.upload');
+        Route::get('documents/{id}/file', [SiteAccountController::class, 'download'])->whereNumber('id')->middleware('throttle:60,1,site_doc_dl')->name('documents.file');
+        Route::delete('documents/{id}', [SiteAccountController::class, 'destroy'])->whereNumber('id')->name('documents.delete');
+    });
 });

@@ -151,7 +151,9 @@
     }
     function all() { return MINE.map(view).sort(function (a, b) { return +b.start - +a.start; }); }
 
-    S.current = function () { return ME ? { id: ME.id, name: ME.name, email: ME.email, phone: ME.phone || '', country: 'IN', currency: 'INR', created: '' } : null; };
+    function savedPref() { try { return JSON.parse(w.localStorage.getItem('luxy.currencyPreference') || 'null') || {}; } catch (e) { return {}; } }
+    S.current = function () { var pf = savedPref(); return ME ? { id: ME.id, name: ME.name, email: ME.email, phone: ME.phone || '', country: pf.country || 'IN', currency: pf.currency || 'INR', created: '' } : null; };
+    S.updateCurrencyPreference = function () {};
     S.bookings = all;
     S.booking = function (ref) { return all().filter(function (b) { return b.ref === ref; })[0] || null; };
     S.nextJourney = function () { return all().filter(function (b) { return b.bucket === 'upcoming'; }).sort(function (a, b) { return +a.start - +b.start; })[0] || null; };
@@ -163,6 +165,51 @@
     };
     S.logout = function () { ME = null; MINE = []; try { return request('POST', '/auth/logout', {}, { keepalive: true }); } catch (e) { return Promise.resolve(); } };
     S.requestReset = function (email) { return request('POST', '/auth/forgot', { email: email }).then(function () { return { ok: true }; }, function () { return { ok: true }; }); };
+
+    /* ----- account: details, password (server) ----- */
+    S.updateProfile = function (dd) {
+      return request('POST', '/account/profile', { name: dd.name, phone: dd.phone || '' }).then(function (r) {
+        if (r && r.ok && r.user) ME = r.user;
+        return { ok: !!(r && r.ok) };
+      }, function (e) { var er = new Error(e.message || 'not saved'); er.errors = e.errors; throw er; });
+    };
+    S.changePassword = function (cur, next) {
+      return request('POST', '/account/password', { current: cur, password: next }).then(function (r) { return { ok: !!(r && r.ok) }; }, function () { return { ok: false }; });
+    };
+
+    /* ----- documents: the customer's own bookings' documents (server) ----- */
+    var DOCS = Array.isArray(w.LUXY_MY_DOCS) ? w.LUXY_MY_DOCS : [];
+    function did(id) { return String(id).replace(/^d/, ''); }
+    S.ALLOWED = { pdf: 'PDF', jpg: 'JPG', jpeg: 'JPG', png: 'PNG' };   // the server accepts only these
+    S.docs = function () { return DOCS.slice().sort(function (a, b) { return b.uploaded < a.uploaded ? -1 : 1; }); };
+    function upload(file, opts) {
+      opts = opts || {};
+      var ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (['pdf', 'jpg', 'jpeg', 'png'].indexOf(ext) < 0) return Promise.reject({ code: 'type' });
+      if (file.size > S.MAX_BYTES) return Promise.reject({ code: 'size' });
+      if (!file.size) return Promise.reject({ code: 'empty' });
+      if (!opts.bookingRef) return Promise.reject({ code: 'perm', message: 'Choose one of your bookings to attach the document to.' });
+      var fd = new FormData(); fd.append('file', file); fd.append('bookingReference', opts.bookingRef);
+      return w.fetch(BASE + '/documents', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (opts.onProgress) opts.onProgress(1);
+          if (!res.ok || !data.ok) { var m = data.message || (data.errors && data.errors.file && data.errors.file[0]) || 'The file could not be saved.'; var e = { code: 'perm', message: m }; throw e; }
+          DOCS.push(data.document); return data.document;
+        });
+      });
+    }
+    S.addDoc = upload;
+    S.replaceDoc = function (id, file, opts) {
+      var old = DOCS.filter(function (x) { return x.id === id; })[0];
+      if (!old || old.source !== 'You') return Promise.reject({ code: 'perm' });
+      return upload(file, { bookingRef: old.bookingRef, onProgress: opts && opts.onProgress }).then(function (nd) { return S.deleteDoc(id).then(function () { return nd; }); });
+    };
+    S.deleteDoc = function (id) {
+      return request('DELETE', '/documents/' + did(id)).then(function () { DOCS = DOCS.filter(function (x) { return x.id !== id; }); return { ok: true }; }, function () { return { ok: false }; });
+    };
+    S.docBlob = function (id) {
+      return w.fetch(BASE + '/documents/' + did(id) + '/file?view=1', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.blob() : null; }, function () { return null; });
+    };
     S.peekReset = function () { return null; };   /* the link comes by email now */
     S.resetPassword = function (token, pw) {
       var q = new URLSearchParams(w.location.search);

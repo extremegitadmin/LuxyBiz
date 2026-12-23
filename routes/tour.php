@@ -6,8 +6,7 @@ use App\Http\Controllers\Admin\TourSubcategoryController;
 use App\Http\Controllers\Admin\TourController;
 use Illuminate\Support\Facades\Route;
 
-// Admin dashboard
-Route::get('dashboard', [TourController::class, 'dashboard'])->name('dashboard');
+// (A stray 'dashboard' route was here. It hid the customer dashboard in routes/site.php and called a method that does not exist. The admin dashboard is admin/dashboard in routes/web.php.)
 
 // Public pages
 Route::get('/tours', [TourController::class, 'index'])->name('tours.index');

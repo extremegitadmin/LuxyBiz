@@ -39,11 +39,11 @@ data-page="documents"
     <ol class="steps4" id="steps4" aria-label="Upload steps"><li class="on" aria-current="step"><span>1</span>Select file</li><li><span>2</span>Review</li><li><span>3</span>Upload</li><li><span>4</span>Done</li></ol>
     <div class="drop" id="drop">
       <b>Drag a file here, or choose a file</b>
-      <p>PDF, JPG, PNG or DOCX. Up to 5 MB each. Health information is never shown on this page.</p>
+      <p>PDF, JPG or PNG. Up to 5 MB each. Health information is never shown on this page.</p>
       <div class="upl">
-        <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png,.docx" multiple>
+        <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
         <label class="btn solid" for="file">Choose files</label>
-        <span><label for="attach">Attach to booking</label> <select id="attach"><option value="">None (general document)</option></select></span>
+        <span><label for="attach">Attach to booking</label> <select id="attach"></select></span>
       </div>
       <div class="prog" id="prog" hidden><div class="pn"><span id="pn-name"></span><span id="pn-pct">0%</span></div><div class="pb" role="progressbar" aria-label="Upload progress"><i id="pb"></i></div></div>
     </div>

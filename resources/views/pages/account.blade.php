@@ -59,11 +59,7 @@ data-page="account"
       <section class="card" aria-labelledby="se-h"><h2 id="se-h">Session</h2>
         <p class="muted">Log out on this device when you are done, especially on a shared computer.</p>
         <a class="btn" href="{{ route('auth') }}#login" data-logout>Log out</a>
-        <!-- Design preview only: remove before launch -->
-        <hr style="border:0;border-top:1px dashed var(--line);margin:22px 0">
-        <!-- <p class="help">Design preview: this demo keeps its data in this browser. You can clear it and start again.</p> -->
-        <button class="btn sm danger" type="button" id="demo-reset">Reset demo data</button>
-      </section>
+</section>
     </div>
   </main>
   <nav class="mbot" aria-label="Customer portal"><a href="{{ route('dashboard') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg><span>Dashboard</span></a><a href="{{ route('my-bookings') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Bookings</span></a><!-- HIDDEN FOR NOW (customizable package menu): <a href="{{ route('customize') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-route"/></svg><span>Customize</span></a> --><a href="{{ route('documents') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-doc"/></svg><span>Documents</span></a><a href="{{ route('account') }}" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg><span>Account</span></a></nav>
