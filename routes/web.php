@@ -67,6 +67,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('fulfillment', [FulfillmentController::class, 'index'])->name('fulfillment.index');
         Route::get('fulfillment/manifest', [FulfillmentController::class, 'manifest'])->name('fulfillment.manifest');
 
+        // Contact enquiries
+        Route::get('contact-enquiries', [\App\Http\Controllers\Admin\ContactEnquiryController::class, 'index'])->middleware('permission:admin.contact.enquiries')->name('contact.enquiries.index');
+        Route::get('contact-enquiries/{enquiry}', [\App\Http\Controllers\Admin\ContactEnquiryController::class, 'show'])->middleware('permission:admin.contact.enquiries')->name('contact.enquiries.show')->whereNumber('enquiry');
+
         //Customize
         Route::get('customize-enquiries', [\App\Http\Controllers\Admin\CustomizeEnquiryController::class, 'index'])->middleware('permission:admin.customize.enquiries')->name('customize.enquiries.index');
         Route::get('customize-enquiries/{enquiry}', [\App\Http\Controllers\Admin\CustomizeEnquiryController::class, 'show'])->middleware('permission:admin.customize.enquiries')->name('customize.enquiries.show')->whereNumber('enquiry');
