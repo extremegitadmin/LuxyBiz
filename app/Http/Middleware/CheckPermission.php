@@ -25,6 +25,11 @@ class CheckPermission
             return redirect()->route('admin.login')->withErrors(['email' => 'Your account is deactivated.']);
         }
 
+        // A website customer (no role, not Super Admin) is never staff: the admin is closed to them.
+        if (! $user->is_super && $user->role_id === null) {
+            abort(403, 'This area is for staff only.');
+        }
+
         if ($permissions && ! $user->hasPermission(...$permissions)) {
             abort(403, 'Your role does not have permission to open this page.');
         }

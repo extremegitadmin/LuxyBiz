@@ -22,7 +22,6 @@ data-cur="usd"
 
 @push('service_scripts')
 <script src="{{ asset('frontend/assets/js/traveller-type.js') }}"></script>
-<script src="{{ asset('frontend/assets/js/luxy-demo-api.js') }}"></script>
 @endpush
 
 @push('scripts')

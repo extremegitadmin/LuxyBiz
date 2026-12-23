@@ -26,7 +26,6 @@ data-page="detail"
 @endpush
 
 @push('service_scripts')
-<script src="{{ asset('frontend/assets/js/luxy-demo-api.js') }}"></script>
 @endpush
 
 @push('scripts')

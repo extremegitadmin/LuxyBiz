@@ -29,9 +29,22 @@ class TourCatalog
 
     public static function listingUrl(TourCategory $category): string
     {
-        $route = ['travel' => 'travel-packages', 'wellness' => 'wellness-packages', 'combo' => 'travel-wellness-combos'][self::type($category)];
+        return route('packages.category', $category->slug);
+    }
 
-        return route($route, ['category' => $category->slug]);
+    /** Tiers shown on the website: travel packages only, three at most (the design has three cards). */
+    public static function tiers(TourPackage $p): Collection
+    {
+        $show = self::type($p->category) === 'travel' && ($p->usesTiers() || $p->itineraries->isEmpty());
+
+        return $show ? $p->tiers->take(3)->values() : collect();
+    }
+
+    public static function url(TourPackage $p): string
+    {
+        $route = self::tiers($p)->isNotEmpty() ? 'packages.tiers' : 'packages.show';
+
+        return route($route, [$p->category->slug, $p->slug]);
     }
 
     public static function image(?string $path): string
@@ -74,7 +87,14 @@ class TourCatalog
     {
         $rate = TourExchangeRate::rateFor('USD');
 
+        $listing = [];
+        foreach (TourCategory::active()->ordered()->get() as $category) {
+            $listing[self::type($category)] ??= $category->slug;
+        }
+
         return [
+            'base' => url('/'),
+            'listing' => (object) $listing,
             'usdInr' => $rate ? round(1 / $rate, 4) : 88,
             'packages' => self::packages()->map(fn ($p) => self::package($p))->values()->all(),
         ];
@@ -98,18 +118,17 @@ class TourCatalog
     private static function package(TourPackage $p): array
     {
         $type = self::type($p->category);
-        $useTiers = $type === 'travel' && $p->tiers->isNotEmpty() && ($p->usesTiers() || $p->itineraries->isEmpty());
-
-        $tiers = $useTiers ? $p->tiers->take(3)->values()->map(fn ($t, $i) => [
+        $tiers = self::tiers($p)->map(fn ($t, $i) => [
             'key' => ['silver', 'gold', 'platinum'][$i],
             'name' => $t->name,
+            'slug' => Str::slug($t->name),
             'inr' => (float) $t->price,
             'description' => (string) $t->description,
             'highlights' => array_values($t->highlights ?? []),
             'days' => self::days($t->itineraries),
             'include' => $t->inclusions->pluck('item')->all(),
             'exclude' => $t->exclusions->pluck('item')->all(),
-        ])->all() : [];
+        ])->all();
 
         $card = $p->cover_image ?: optional($p->images->first())->image_path;
         $hero = optional($p->images->first())->image_path ?: $p->cover_image;

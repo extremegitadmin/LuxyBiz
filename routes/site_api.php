@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Site\SiteApiController;
+use App\Http\Controllers\Site\SiteAuthController;
 use Illuminate\Support\Facades\Route;
 
 // The website's LuxyBackendApi (see docs in FOR_HTML_DEVELOPER.md). Public, JSON, rate-limited. No login: bookings are
@@ -14,4 +15,14 @@ Route::prefix('api/site')->name('site.')->withoutMiddleware([\Illuminate\Foundat
     Route::post('bookings/cancel', [SiteApiController::class, 'cancel'])->middleware('throttle:5,1,site_cancel')->name('cancel');
     Route::get('exchange-rates', [SiteApiController::class, 'exchangeRates'])->middleware('throttle:60,1,site_rates')->name('rates');
     Route::post('currency-preference', [SiteApiController::class, 'currencyPreference'])->middleware('throttle:30,1,site_cur')->name('currency');
+
+    Route::post('bookings/pay', [SiteApiController::class, 'pay'])->middleware('throttle:10,1,site_pay')->name('pay');
+
+    // Customer accounts (session). Sign-in and sign-up are slowed down per address.
+    Route::get('me', [SiteAuthController::class, 'me'])->middleware('throttle:60,1,site_me')->name('me');
+    Route::post('auth/register', [SiteAuthController::class, 'register'])->middleware('throttle:10,1,site_register')->name('auth.register');
+    Route::post('auth/login', [SiteAuthController::class, 'login'])->middleware('throttle:10,1,site_login')->name('auth.login');
+    Route::post('auth/logout', [SiteAuthController::class, 'logout'])->name('auth.logout');
+    Route::post('auth/forgot', [SiteAuthController::class, 'forgot'])->middleware('throttle:5,1,site_forgot')->name('auth.forgot');
+    Route::post('auth/reset', [SiteAuthController::class, 'reset'])->middleware('throttle:5,1,site_reset')->name('auth.reset');
 });

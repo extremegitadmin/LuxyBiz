@@ -7,7 +7,7 @@
   'use strict';
   var S = window.LuxyStore, TARGET = 'customizable-packages';
   function signedIn() { return !!(S && S.current()); }
-  function url(mode) { return 'auth?next=' + encodeURIComponent(TARGET) + '#' + mode; }
+  function url(mode) { return (window.LUXY_DB ? window.LUXY_DB.base + '/' : '') + 'auth?next=' + encodeURIComponent(TARGET) + '#' + mode; }
 
   var dlg, lastFocus;
   function build() {

@@ -47,9 +47,23 @@ class SiteApiController extends Controller
             'travellers.details.*.name' => ['nullable', 'string', 'max:140'], 'travellers.details.*.type' => ['nullable', 'in:adult,child'],
             'notes' => ['nullable', 'string', 'max:1500'], 'healthIntake' => ['nullable', 'string', 'max:1500'],
         ]);
-        $result = $site->submit($in);
+        $user = $request->user();
+        $signedIn = $user && \App\Services\Bookings\CustomerDirectory::isCustomer($user) ? $user : null;
+        $result = $site->submit($in, $signedIn);
 
         return $this->json($result, $result['accepted'] ? 201 : 422);
+    }
+
+    /** Start the online payment (Razorpay hosted page) for a booking, found by reference + lead email. */
+    public function pay(Request $request, SiteBookingService $site): JsonResponse
+    {
+        $b = $this->booking($request, $site);
+        if (! $b) {
+            return $this->notFound();
+        }
+        $r = $site->pay($b);
+
+        return $this->json($r, $r['ok'] ? 200 : 422);
     }
 
     public function details(Request $request, SiteBookingService $site): JsonResponse

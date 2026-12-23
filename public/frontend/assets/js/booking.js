@@ -2,7 +2,7 @@
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
-  var CAT = window.LuxyCatalog, S = window.LuxyStore, CU = window.LuxyCurrency, API = window.LuxyApi, params = new URLSearchParams(location.search);
+  var CAT = window.LuxyCatalog, S = window.LuxyStore, CU = window.LuxyCurrency, API = window.LuxyApi, params = window.LuxyUrl.params();
   var demoMode = document.documentElement.getAttribute('data-booking-mode') === 'demo';
   var slug = params.get('package') || '', tour = CAT.get(slug), form = $('#booking-form');
   if (tour && CAT.db && !tour.db) tour = null;   /* draft or removed packages cannot be booked */
@@ -93,13 +93,14 @@
     $('#package-duration').parentNode.insertBefore(route, $('#package-duration').nextSibling);
   }
   var comboId = params.get('combo') || '', comboPkg = wellnessDays && window.LuxyCombos && window.LuxyCombos.get(comboId);
-  $('#back-package').href = custom ? 'customizable-packages' : comboPkg
+  var back = custom ? 'customizable-packages' : comboPkg
     ? window.LuxyCombos.detailHref(comboPkg, params.get('tier'))
     : tour.wellnessProgram
     ? 'wellness-package?package=' + encodeURIComponent(tour.slug) + (params.get('tier') ? '&tier=' + encodeURIComponent(params.get('tier')) : '')
     : wellnessDays
     ? 'travel-wellness-combos?package=' + encodeURIComponent(tour.slug) + '&wellness=' + wellnessDays + (params.get('tier') ? '&tier=' + encodeURIComponent(params.get('tier')) : '')
     : 'tour-detail?package=' + encodeURIComponent(tour.slug) + (params.get('tier') ? '&tier=' + encodeURIComponent(params.get('tier')) : '');
+  $('#back-package').href = comboPkg && !custom ? back : window.LuxyUrl.to(back);
   if (wellnessDays) $('#back-package').textContent = 'Back to Travel + Wellness Combos';
   if (tour.wellnessProgram) $('#back-package').textContent = 'Back to the wellness package';
   if (custom) $('#back-package').textContent = 'Back to the journey builder';
@@ -291,7 +292,7 @@
     } else if (promo && !promo.valid) {
       promoStatus.textContent = promo.message || ('Promo code ' + promo.code + ' is not valid.');
     } else {
-      promoStatus.textContent = 'Use code LUXY10 for 10% off your total.';
+      promoStatus.textContent = demoMode ? 'Use code LUXY10 for 10% off your total.' : '';
     }
     $('#total-label').textContent = guests.insuranceMode ? 'Total including GST and insurance' : 'Total including GST';
     $('#insurance-price-line').hidden = !guests.insuranceMode;
@@ -668,11 +669,22 @@
       if (response.demoMode) {
         confirmation.textContent = 'Booking request ' + response.bookingId + ' was saved in this browser only. Availability was not verified and no payment was taken. ';
         var link = document.createElement('a');
-        link.href = 'booking-details?ref=' + encodeURIComponent(response.bookingId);
+        link.href = window.LuxyUrl.to('booking-details?ref=') + encodeURIComponent(response.bookingId);
         link.textContent = 'View booking request';
         confirmation.appendChild(link);
+      } else if (response.paymentUrl) {
+        confirmation.textContent = 'Booking ' + response.bookingId + ' saved. Taking you to the secure payment page…';
+        $('#booking-confirmation').hidden = false;
+        form.hidden = true;
+        window.location.href = response.paymentUrl;
+        return;
       } else {
-        confirmation.textContent = 'Your booking request is received. Final confirmation is subject to availability verification by our team.';
+        confirmation.textContent = 'Your booking ' + response.bookingId + ' is received. Final confirmation is subject to availability verification by our team. ' +
+          (response.paymentMessage || 'We will email you the next steps.') + ' ';
+        var viewLink = document.createElement('a');
+        viewLink.href = window.LuxyUrl.to('booking-details?ref=') + encodeURIComponent(response.bookingId);
+        viewLink.textContent = 'View booking';
+        confirmation.appendChild(viewLink);
       }
       $('#booking-confirmation').hidden = false;
       form.hidden = true;
@@ -680,7 +692,7 @@
       paymentButton.disabled = false;
       $('#booking-form-error').textContent = error.code === 'DEMO_SIGN_IN_REQUIRED'
         ? 'Sign in to save your booking request.'
-        : 'We could not submit your booking request. Please try again later.';
+        : (error.code && /^(quote_|price_|unavail|rejected)/i.test(error.code) ? error.message : 'We could not submit your booking request. Please try again later.');
       $('#booking-form-error').hidden = false;
       console.error('Could not submit booking request:', error);
     });

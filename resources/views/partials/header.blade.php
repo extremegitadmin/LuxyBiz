@@ -1,13 +1,14 @@
 @php
     $current = trim($__env->yieldContent('nav'));
+    $packageLinks = \App\Models\TourCategory::active()->ordered()->get()->map(fn ($category) => [
+        'id' => ['travel' => 'travel', 'wellness' => 'wellness', 'combo' => 'combos'][\App\Support\TourCatalog::type($category)],
+        'label' => $category->name,
+        'url' => \App\Support\TourCatalog::listingUrl($category),
+    ])->all();
     $nav = [
         ['id' => 'home', 'label' => 'Home', 'route' => 'home'],
         ['id' => 'about', 'label' => 'About Us', 'route' => 'about'],
-        ['id' => 'packages', 'label' => 'Packages', 'route' => 'packages', 'children' => [
-            ['id' => 'travel', 'label' => 'Travel Packages', 'route' => 'travel-packages'],
-            ['id' => 'wellness', 'label' => 'Wellness Packages', 'route' => 'wellness-packages'],
-            ['id' => 'combos', 'label' => 'Travel + Wellness Combos', 'route' => 'travel-wellness-combos'],
-        ]],
+        ['id' => 'packages', 'label' => 'Packages', 'route' => 'packages', 'children' => $packageLinks],
         ['id' => 'custom', 'label' => 'Customizable Packages', 'route' => 'customizable-packages', 'gate' => true],
         ['id' => 'journeys', 'label' => 'Journeys', 'route' => 'journeys'],
         ['id' => 'contact', 'label' => 'Contact Us', 'route' => 'contact'],
@@ -33,7 +34,7 @@
                             <button type="button" class="nav-btn nav-tog" aria-expanded="false" aria-controls="sub-{{ $item['id'] }}" aria-label="Show {{ $item['label'] }} menu"><svg class="nav-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4"/></svg></button>
                             <ul class="sub" id="sub-{{ $item['id'] }}">
                                 @foreach ($children as $child)
-                                    <li><a class="sub-link" href="{{ route($child['route']) }}" @if ($current === $child['id']) aria-current="page" @endif>{{ $child['label'] }}</a></li>
+                                    <li><a class="sub-link" href="{{ $child['url'] }}" @if ($current === $child['id'] && in_array(request()->route('category'), [null, \Illuminate\Support\Str::afterLast($child['url'], '/')], true)) aria-current="page" @endif>{{ $child['label'] }}</a></li>
                                 @endforeach
                             </ul>
                         @endif
