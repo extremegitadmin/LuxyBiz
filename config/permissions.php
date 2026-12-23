@@ -201,6 +201,7 @@ return [
             'admin.customize.create' => 'Add and duplicate customize packages',
             'admin.customize.edit' => 'Edit packages and places (and show / hide them)',
             'admin.customize.delete' => 'Delete customize packages',
+            'admin.customize.enquiries' => 'View customize enquiries',
         ],
 
         'Fulfillment' => [

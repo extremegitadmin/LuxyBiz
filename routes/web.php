@@ -68,10 +68,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('fulfillment/manifest', [FulfillmentController::class, 'manifest'])->name('fulfillment.manifest');
 
         //Customize
+        Route::get('customize-enquiries', [\App\Http\Controllers\Admin\CustomizeEnquiryController::class, 'index'])->middleware('permission:admin.customize.enquiries')->name('customize.enquiries.index');
+        Route::get('customize-enquiries/{enquiry}', [\App\Http\Controllers\Admin\CustomizeEnquiryController::class, 'show'])->middleware('permission:admin.customize.enquiries')->name('customize.enquiries.show')->whereNumber('enquiry');
         Route::get('customize', [CustomizePackageController::class, 'index'])->middleware('permission:admin.customize.view')->name('customize.index');
         Route::get('customize/create', [CustomizePackageController::class, 'create'])->middleware('permission:admin.customize.create')->name('customize.create');
         Route::post('customize', [CustomizePackageController::class, 'store'])->middleware('permission:admin.customize.create')->name('customize.store');
-        Route::post('customize/{package}/duplicate', [CustomizePackageController::class, 'duplicate'])->middleware('permission:admin.customize.create')->name('customize.duplicate')->whereNumber('package');
         Route::get('customize/{package}/edit', [CustomizePackageController::class, 'edit'])->middleware('permission:admin.customize.edit')->name('customize.edit')->whereNumber('package');
         Route::put('customize/{package}', [CustomizePackageController::class, 'update'])->middleware('permission:admin.customize.edit')->name('customize.update')->whereNumber('package');
         Route::patch('customize/{package}/toggle', [CustomizePackageController::class, 'toggle'])->middleware('permission:admin.customize.edit')->name('customize.toggle')->whereNumber('package');

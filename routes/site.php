@@ -3,6 +3,7 @@
     use Illuminate\Support\Facades\Route;
 
     Route::view('/', 'pages.index')->name('home');
+    Route::get('/site-data/catalog.js', \App\Http\Controllers\Site\CatalogController::class)->name('site.catalog');
     Route::view('/about', 'pages.about')->name('about');
     Route::view('/account', 'pages.account')->name('account');
     Route::view('/auth', 'pages.auth')->name('auth');
@@ -11,7 +12,8 @@
     Route::view('/cancel-booking', 'pages.cancel-booking')->name('cancel-booking');
     Route::view('/combo-package', 'pages.combo-package')->name('combo-package');
     Route::view('/contact', 'pages.contact')->name('contact');
-    Route::view('/customizable-packages', 'pages.customizable-packages')->name('customizable-packages');
+    Route::get('/customizable-packages', [\App\Http\Controllers\Site\SiteController::class, 'customizablePackages'])->name('customizable-packages');
+    Route::post('/customize-enquiry', \App\Http\Controllers\Site\CustomizeEnquirySubmitController::class)->middleware('throttle:5,1')->name('customize-enquiry');
     Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
     Route::view('/documents', 'pages.documents')->name('documents');
     Route::view('/journeys', 'pages.journeys')->name('journeys');

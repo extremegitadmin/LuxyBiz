@@ -2,27 +2,35 @@
    Customisation enquiries (no booking, no payment).
    - window.LuxyEnquiry: shared enquiry form used by BOTH customise options.
    - "Customise a travel package" option: pick any catalog package, skip stops, change days per stop, add extra days.
-   Enquiries are stored in this browser (key luxy.enquiries) until a backend endpoint exists. Replace LuxyEnquiry.send()
-   with a POST to your admin/CRM endpoint; the record shape is documented there.
+   LuxyEnquiry.send() posts to the server; a copy is also kept in this browser (key luxy.enquiries).
    ========================================================= */
 (function () {
   'use strict';
-  var S = window.LuxyStore, C = window.LuxyCatalog;
+  var S = window.LuxyStore;
   var $ = function (s, c) { return (c || document).querySelector(s); }, $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
   var KEY = 'luxy.enquiries';
 
   var E = window.LuxyEnquiry = {
-    /* record: { type:'custom-build'|'package-customise', summary:{...}, contact:{name,email,phone,month,notes}, createdAt, ref } */
+    /* record: { type:'custom-build'|'package-customise', summary:{...}, contact:{name,email,phone,month,notes} } */
     send: function (record) {
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
-      record.ref = 'ENQ-' + (1001 + list.length);
+      var api = window.LUXY_ENQUIRY || {}, c = record.contact;
       record.createdAt = new Date().toISOString();
-      record.status = 'new';
-      list.push(record);
-      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
-      return record;
+      return fetch(api.url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': api.token },
+        body: JSON.stringify({ name: c.name, email: c.email, phone: c.phone, month: c.month, notes: c.notes, summary: record.summary })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (saved) {
+        record.ref = saved.ref;
+        try {
+          var list = JSON.parse(localStorage.getItem(KEY) || '[]'); list.push(record);
+          localStorage.setItem(KEY, JSON.stringify(list));
+        } catch (e) {}
+        return record;
+      });
     },
     formHTML: function (p) {
       return '<form class="cz-enq-form" id="' + p + '-form" novalidate>' +
@@ -31,7 +39,7 @@
         '<div class="row2"><div class="fld"><label for="' + p + '-phone">Phone / WhatsApp</label><input id="' + p + '-phone" type="tel" autocomplete="tel" required><span class="err" data-err="phone"></span></div>' +
         '<div class="fld"><label for="' + p + '-month">Preferred travel month <span class="opt">(optional)</span></label><input id="' + p + '-month" type="month"></div></div>' +
         '<div class="fld"><label for="' + p + '-notes">Anything else we should know? <span class="opt">(optional)</span></label><textarea id="' + p + '-notes" rows="3" placeholder="Special occasions, pace, mobility needs, food preferences…"></textarea></div>' +
-        '<button class="btn solid" type="submit">Send enquiry</button>' +
+        '<button class="btn solid" type="submit">Send enquiry</button><p class="err" data-err="send" role="alert"></p>' +
         '<p class="help">No payment or booking is made. Our team reviews your requirements and contacts you with a tailored plan and quote.</p>' +
         '</form><div class="cz-enq-done" role="status" tabindex="-1" hidden></div>';
     },
@@ -54,22 +62,30 @@
         if (!/^[+0-9][0-9\s()+-]{6,19}$/.test(f.phone.value.trim())) bad('phone', 'Please enter a valid phone number.');
         if (!ok) { first.focus(); return; }
         var summary = getSummary(); if (!summary) return;
-        var rec = E.send({
+        var btn = $('button[type=submit]', form), fail = $('[data-err=send]', form);
+        if (btn.disabled) return;
+        btn.disabled = true; fail.textContent = '';
+        E.send({
           type: type, summary: summary, userId: cur && (cur.id || cur.email) || '',
           contact: { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), month: $('#' + p + '-month').value, notes: $('#' + p + '-notes').value.trim().slice(0, 2000) }
-        });
+        }).then(function (rec) {
+        btn.disabled = false;
         var done = form.nextElementSibling;
         done.innerHTML = '<h3>Thank you, ' + esc(rec.contact.name.split(' ')[0]) + '. Your enquiry has been sent.</h3><p>Reference <b>' + rec.ref + '</b>. Our team will review your customised requirements and contact you on ' + esc(rec.contact.email) + ' or ' + esc(rec.contact.phone) + '.</p>' +
-          '<button type="button" class="btn" data-again>Make another enquiry</button><p class="help">Demo mode: this enquiry is saved in this browser only until the admin backend is connected.</p>';
+          '<button type="button" class="btn" data-again>Make another enquiry</button>';
         form.hidden = true; done.hidden = false; done.focus();
         $('[data-again]', done).addEventListener('click', function () { form.hidden = false; done.hidden = true; if (onSent) onSent(rec, true); });
         if (onSent) onSent(rec, false);
+        }).catch(function () {
+          btn.disabled = false;
+          fail.textContent = 'Your enquiry could not be sent. Please refresh the page or try again in a minute.';
+        });
       });
     }
   };
 
   /* ---------- "Customise a travel package" option ---------- */
-  var app = $('#pk-app'); if (!app || !S || !C) return;
+  var app = $('#pk-app'); if (!app || !S) return;
   if (!S.current()) return;     /* same members-only gate as the builder (customize.js opens the sign-in pop-up) */
   var shell = $('#customize-builder');
   /* mode tabs: Customise a travel package / Build your own journey */
@@ -93,15 +109,16 @@
   var MAXSTAY = 3, MAXEXTRA = 5;
   var pk = null;   /* { slug, days:[{skip:false, stay:1, off:{evIndex:true}}], extra:0, extraNote:'' } */
 
-  var list = C.order.map(function (s) { return C.get(s); }).filter(function (t) { return t && t.days && t.days.length; });
+  var list = window.LUXY_CUSTOMIZE || [];   /* from the admin Customize module */
+  function get(slug) { return list.filter(function (t) { return t.slug === slug; })[0] || null; }
   $('#pk-grid').innerHTML = list.map(function (t) {
     return '<button type="button" class="pk-card" data-slug="' + t.slug + '" aria-pressed="false">' +
       '<span class="pk-img"><img src="' + esc(t.card) + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
       '<span class="pk-body"><b>' + esc(t.name) + '</b><span class="pk-dest">' + esc(t.dest) + '</span>' +
-      '<small>' + esc(t.short) + '</small><span class="pk-meta">' + t.days.length + ' days · ' + t.nights + ' nights</span></span></button>';
-  }).join('');
+      '<small>' + esc(t.short) + '</small>' + (t.length ? '<span class="pk-meta">' + t.length + (t.length === 1 ? ' day · ' : ' days · ') + (t.length - 1) + (t.length === 2 ? ' night' : ' nights') + '</span>' : '') + '</span></button>';
+  }).join('') || '<p class="help">No packages are available right now.</p>';
 
-  function pkg() { return pk && C.get(pk.slug); }
+  function pkg() { return pk && get(pk.slug); }
   function totalDays() {
     var n = 0; pk.days.forEach(function (d) { if (!d.skip) n += d.stay; }); return n + pk.extra;
   }
@@ -111,9 +128,17 @@
     return n;
   }
   function choose(slug) {
-    var t = C.get(slug); if (!t) return;
-    pk = { slug: slug, days: t.days.map(function () { return { skip: false, stay: 1, off: {} }; }), extra: 0, extraNote: '' };
+    var t = get(slug); if (!t) return;
     $$('.pk-card', app).forEach(function (b) { var on = b.dataset.slug === slug; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('#pk-none').hidden = t.custom;
+    if (!t.custom) {   /* nothing to customise: show the message only */
+      pk = null; $('#pk-edit').hidden = true;
+      $('#pk-none-name').textContent = t.name;
+      $('#pk-none').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    pk = { slug: slug, days: t.days.map(function () { return { skip: false, stay: 1, off: {} }; }), extra: 0, extraNote: '' };
+    $('#pk-extra-note').value = '';
     $('#pk-edit').hidden = false; $('#pk-edit-title').textContent = t.name;
     drawDays(); $('#pk-edit').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -127,7 +152,7 @@
     var t = pkg();
     $('#pk-days').innerHTML = t.days.map(function (d, i) {
       var st = pk.days[i];
-      return '<fieldset class="cz-day pk-day' + (st.skip ? ' skipped' : '') + '" data-i="' + i + '"><legend><div class="cz-dh"><h3>Day ' + (i + 1) + ': ' + esc(d.t) + '</h3>' +
+      return '<fieldset class="cz-day pk-day' + (st.skip ? ' skipped' : '') + '" data-i="' + i + '"><legend><div class="cz-dh"><h3>Day ' + (i + 1) + (d.t ? ': ' + esc(d.t) : '') + '</h3>' +
         '<label class="pk-skip"><input type="checkbox" data-skip="' + i + '"' + (st.skip ? ' checked' : '') + '><span>Skip this day</span></label></div></legend>' +
         '<p class="cz-hint">' + esc(d.s) + '</p>' +
         '<div class="pk-evs">' + d.ev.map(function (ev, j) {
@@ -182,6 +207,7 @@
       days: t.days.map(function (d, i) {
         var st = pk.days[i];
         return { day: i + 1, title: d.t, skipped: st.skip, daysToSpend: st.skip ? 0 : st.stay,
+          keep: d.ev.filter(function (ev, j) { return !st.skip && !st.off[j]; }).map(function (ev) { return ev[1]; }),
           avoid: d.ev.filter(function (ev, j) { return st.skip || st.off[j]; }).map(function (ev) { return ev[1]; }) };
       })
     };

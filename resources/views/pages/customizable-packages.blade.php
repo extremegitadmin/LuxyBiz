@@ -25,6 +25,8 @@ data-nav="custom" data-custom-page
 
 @push('data_scripts')
 <script src="{{ asset('frontend/assets/js/luxy-catalog.js') }}"></script>
+<script>window.LUXY_CUSTOMIZE = @json($customPackages ?? []);
+window.LUXY_ENQUIRY = { url: @json(route('customize-enquiry', [], false)), token: @json(csrf_token()) };</script>
 @endpush
 
 @push('scripts')
@@ -76,6 +78,10 @@ data-nav="custom" data-custom-page
   <section class="card" id="pk-pick" aria-labelledby="pk-h">
     <div class="chead"><h2 id="pk-h">1. Choose a package to customise</h2></div>
     <div class="pk-grid" id="pk-grid"></div>
+  </section>
+  <section class="card" id="pk-none" role="status" hidden>
+    <div class="chead"><h2 id="pk-none-name"></h2></div>
+    <p class="help">No customisation is available for this package. <a href="{{ route('contact') }}">Contact us</a> and we will help you plan it.</p>
   </section>
   <div id="pk-edit" hidden>
     <section class="card pk-head" aria-labelledby="pk-edit-title">
