@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use App\Models\Objective;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TourPackage extends Model
@@ -91,7 +90,7 @@ class TourPackage extends Model
     public function getCoverUrlAttribute(): ?string
     {
         if ($this->cover_image) {
-            return Storage::disk('public')->url($this->cover_image);
+            return asset($this->cover_image);
         }
 
         $first = $this->images->first();

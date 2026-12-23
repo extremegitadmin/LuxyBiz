@@ -108,10 +108,10 @@ class TourPackageController extends Controller
     public function destroy(TourPackage $package)
     {
         foreach ($package->images as $image) {
-            Storage::disk('public')->delete($image->image_path);
+            Storage::disk('custom_storage')->delete($image->image_path);
         }
         if ($package->cover_image) {
-            Storage::disk('public')->delete($package->cover_image);
+            Storage::disk('custom_storage')->delete($package->cover_image);
         }
 
         $package->delete(); // seasons, tiers, itineraries, inclusions cascade
@@ -234,9 +234,9 @@ class TourPackageController extends Controller
         // ---- Cover image (listing card): replace the old file
         if ($request->hasFile('cover_image')) {
             if ($package->cover_image) {
-                Storage::disk('public')->delete($package->cover_image);
+                Storage::disk('custom_storage')->delete($package->cover_image);
             }
-            $package->update(['cover_image' => $request->file('cover_image')->store('tour-packages/covers', 'public')]);
+            $package->update(['cover_image' => $request->file('cover_image')->store('uploads/tour-packages/covers', 'custom_storage')]);
         }
 
         // ---- Overview key facts
@@ -252,7 +252,7 @@ class TourPackageController extends Controller
         // ---- Gallery: delete ticked images, add new uploads
         if (!empty($data['delete_images'])) {
             foreach ($package->images()->whereIn('id', $data['delete_images'])->get() as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                Storage::disk('custom_storage')->delete($image->image_path);
                 $image->delete();
             }
         }
@@ -260,7 +260,7 @@ class TourPackageController extends Controller
         $order = ($package->images()->max('sort_order') ?? -1) + 1;
         foreach ($request->file('gallery', []) as $file) {
             $package->images()->create([
-                'image_path' => $file->store('tour-packages', 'public'),
+                'image_path' => $file->store('uploads/tour-packages/gallery', 'custom_storage'),
                 'sort_order' => $order++,
             ]);
         }

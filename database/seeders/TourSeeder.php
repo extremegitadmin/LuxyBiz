@@ -8,16 +8,21 @@ use App\Models\TourSubcategory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * Demo categories, subcategories and 12 published tour packages.
  * Safe to run again: records are matched by slug and their details are rebuilt.
- * Run: php artisan db:seed --class=LuxyTourSeeder
+ * Run: php artisan db:seed --class=TourSeeder
  */
-class LuxyTourSeeder extends Seeder
+class TourSeeder extends Seeder
 {
+    /** Folders inside the public folder. These match the admin upload controllers. */
+    private const CATEGORY_DIR    = 'tour-categories';
+    private const SUBCATEGORY_DIR = 'tour-subcategories';
+    private const COVER_DIR       = 'tour-packages/covers';
+    private const GALLERY_DIR     = 'tour-packages/gallery';
+
     public function run(): void
     {
         DB::transaction(function () {
@@ -46,7 +51,7 @@ class LuxyTourSeeder extends Seeder
             $category->fill([
                 'name' => $name,
                 'short_description' => $text,
-                'image' => $category->image ?: $this->image($image),
+                'image' => $this->keep($category->image) ?? $this->image($image, self::CATEGORY_DIR, $slug),
                 'status' => true,
                 'sort_order' => $order++,
             ])->save();
@@ -75,7 +80,7 @@ class LuxyTourSeeder extends Seeder
             $sub->fill([
                 'tour_category_id' => $categories[$category]->id,
                 'name' => $name,
-                'image' => $sub->image ?: $this->image($image),
+                'image' => $this->keep($sub->image) ?? $this->image($image, self::SUBCATEGORY_DIR, $slug),
                 'status' => true,
                 'sort_order' => $order++,
             ])->save();
@@ -100,7 +105,7 @@ class LuxyTourSeeder extends Seeder
             'days' => $days,
             'nights' => $days - 1,
             'default_price' => $data['price'],
-            'cover_image' => $this->image($data['image']),
+            'cover_image' => $this->keep($package->cover_image) ?? $this->image($data['image'], self::COVER_DIR, $slug),
             'short_description' => $data['short'],
             'tagline' => $data['tagline'],
             'overview' => $data['overview'],
@@ -117,7 +122,7 @@ class LuxyTourSeeder extends Seeder
         $package->allInclusions()->delete();
 
         foreach ([$data['image'], 'pkg-meal.jpg', 'highlands-preview.webp'] as $i => $file) {
-            if ($path = $this->image($file)) {
+            if ($path = $this->image($file, self::GALLERY_DIR, $slug . '-' . ($i + 1))) {
                 $package->images()->create(['image_path' => $path, 'sort_order' => $i]);
             }
         }
@@ -185,16 +190,28 @@ class LuxyTourSeeder extends Seeder
         }
     }
 
-    /** Copies one of the website's images to the public disk. */
-    private function image(string $file): ?string
+    /** An image already saved under uploads/ (for example by the admin) is kept. */
+    private function keep(?string $path): ?string
+    {
+        return $path && str_starts_with($path, 'uploads/') && File::exists(public_path($path)) ? $path : null;
+    }
+
+    /**
+     * Copies a website image to uploads/{folder}/{name}.{ext} in the public folder.
+     * Every record gets its own file, so deleting one never breaks another.
+     */
+    private function image(string $file, string $folder, string $name): ?string
     {
         $source = public_path('frontend/assets/images/' . $file);
         if (! File::exists($source)) {
+            $this->command?->warn("Image not found: {$source}");
+
             return null;
         }
 
-        $path = 'tour-packages/demo/' . $file;
-        Storage::disk('public')->put($path, File::get($source));
+        $path = "uploads/{$folder}/{$name}." . pathinfo($file, PATHINFO_EXTENSION);
+        File::ensureDirectoryExists(public_path(dirname($path)));
+        File::copy($source, public_path($path));
 
         return $path;
     }

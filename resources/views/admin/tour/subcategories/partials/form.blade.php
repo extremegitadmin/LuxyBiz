@@ -55,7 +55,7 @@
 
                 @if ($subcategory->exists && $subcategory->image)
                     <div class="mt-2">
-                        <img src="{{ asset('storage/' . $category->image) }}" alt="" class="img-thumbnail" style="max-height:120px">
+                        <img src="{{ $subcategory->image_url }}" alt="" class="img-thumbnail" style="max-height:120px">
                         <input type="hidden" name="remove_image" value="0">
                         <div class="form-check mt-1">
                             <input class="form-check-input" type="checkbox" name="remove_image" value="1" id="remove_image">
