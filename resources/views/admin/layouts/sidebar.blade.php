@@ -192,7 +192,7 @@
       @endcan
       
       @canany([
-          'admin.fulfillment.index'
+          'admin.fulfillment.index','admin.contact.enquiries'
       ])
       <li class="menu-label">OPERATIONS</li>
       @endcanany
@@ -203,6 +203,16 @@
           <div class="menu-title">Fulfillment Desk</div>
         </a>
       </li>
+      @endcan
+
+      {{-- Contact enquiries --}}
+      @can('admin.contact.enquiries')
+          <li class="{{ request()->routeIs('admin.contact.*') ? 'mm-active' : '' }}">
+              <a href="{{ route('admin.contact.enquiries.index') }}">
+                  <div class="parent-icon"><i class="material-icons-outlined">mail</i></div>
+                  <div class="menu-title">Contact Enquiries</div>
+              </a>
+          </li>
       @endcan
 
       @canany(['admin.roles.view', 'admin.users.view'])

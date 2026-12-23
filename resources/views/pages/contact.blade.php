@@ -65,16 +65,62 @@ data-nav="contact"
         <div class="fld"><label for="f-when">When are you thinking of going?</label>
           <select id="f-when" name="when"><option>Within 3 months</option><option>In 3 to 6 months</option><option>In 6 to 12 months</option><option>I'm flexible</option></select></div>
         <div class="fld"><label for="f-int">What are you drawn to?</label>
-          <select id="f-int" name="interest"><option>Not sure yet</option><option>The Highlands</option><option>The Backwaters</option><option>The Coast</option><option>A wellness stay</option><option>Heritage and culture</option></select></div>
+          <select id="f-int" name="interest">
+            <option>Not sure yet</option>
+            @foreach ($subcategories as $name)
+              <option>{{ $name }}</option>
+            @endforeach
+          </select></div>
         <div class="fld full"><label for="f-msg">Tell us about your trip</label><textarea id="f-msg" name="message" placeholder="Who is travelling, what pace suits you, anything you'd love to do."></textarea></div>
         <button class="btn solid" type="submit">Plan Your Journey</button>
         <p class="okmsg" id="ok" role="status" hidden></p>
-        <p class="small">This preview form does not send data yet. Connect it to your enquiry endpoint when the backend is ready.</p>
       </form>
     </section>
 
   </div>
 </section>
+
+<script>
+/* Capture phase: handles the submit before the older demo handler in contact.js */
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (form.id !== 'enq') return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  var btn = form.querySelector('button[type=submit]'), msg = document.getElementById('ok');
+  var errors = { name: 'e-name', email: 'e-mail', phone: 'e-phone' };
+  if (btn.disabled) return;
+  btn.disabled = true;
+  msg.hidden = true;
+  Object.keys(errors).forEach(function (k) { document.getElementById(errors[k]).textContent = ''; });
+
+  fetch(@json(route('contact.send', [], false)), {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) },
+    body: new FormData(form)
+  }).then(function (res) {
+    if (res.status === 422) {
+      return res.json().then(function (data) {
+        var other = '';
+        Object.keys(data.errors).forEach(function (k) {
+          if (errors[k]) document.getElementById(errors[k]).textContent = data.errors[k][0];
+          else other = data.errors[k][0];
+        });
+        if (other) { msg.textContent = other; msg.hidden = false; }
+      });
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    form.reset();
+    msg.textContent = 'Thank you. Your enquiry has been sent, and our planner will contact you.';
+    msg.hidden = false;
+  }).catch(function () {
+    msg.textContent = 'Your enquiry could not be sent. Please refresh the page and try again.';
+    msg.hidden = false;
+  }).then(function () { btn.disabled = false; });
+}, true);
+</script>
 
 <!-- 4. CALL TO ACTION (shared card, compact; leads to the packages because the enquiry form is already on this page) -->
 @include('partials.cta', ['title' => 'Start Your Journey', 'text' => 'Not ready to write yet? Browse our travel, wellness and combination packages, then come back whenever you like.', 'button' => 'Explore Packages', 'href' => route('packages'), 'compact' => true])
