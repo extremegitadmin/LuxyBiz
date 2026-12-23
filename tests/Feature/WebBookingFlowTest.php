@@ -192,4 +192,73 @@ class WebBookingFlowTest extends TestCase
         $this->get(route('admin.bookings.index'))->assertOk()->assertSee($r['bookingId']);
         $this->get(route('admin.bookings.show', $b))->assertOk()->assertSee($r['bookingId'])->assertSee('Meera Nair');
     }
+
+    public function test_the_customer_dashboard_route_is_the_website_page_and_the_guard_follows_the_server_session(): void
+    {
+        $this->assertSame('pages.dashboard', \Illuminate\Support\Facades\Route::getRoutes()->getByName('dashboard')->defaults['view'] ?? null);
+        $this->get('/dashboard')->assertOk()->assertSee("location.replace(", false);   // signed out: sent to the login page
+        $this->postJson('/api/site/auth/register', ['name' => 'Ravi K', 'email' => 'ravi@example.test', 'password' => 'password123'])->assertCreated();
+        $this->get('/dashboard')->assertOk()->assertDontSee("location.replace(", false);
+    }
+
+    private function signedUpWithBooking(string $email = 'ravi@example.test'): array
+    {
+        $this->postJson('/api/site/auth/register', ['name' => 'Ravi K', 'email' => $email, 'password' => 'password123'])->assertCreated();
+        $q = $this->quote();
+        $r = $this->postJson('/api/site/bookings', ['quoteId' => $q['quoteId'], 'contact' => ['name' => 'Ravi K', 'email' => $email], 'travellers' => ['details' => [['type' => 'adult', 'name' => 'Ravi K']]]])->assertCreated()->json();
+
+        return $r;
+    }
+
+    public function test_profile_phone_is_saved_and_comes_back_on_the_next_page(): void
+    {
+        $this->postJson('/api/site/account/profile', ['name' => 'X', 'phone' => '9999999999'])->assertStatus(401);
+        $this->postJson('/api/site/auth/register', ['name' => 'Ravi K', 'email' => 'ravi@example.test', 'password' => 'password123'])->assertCreated();
+        $this->postJson('/api/site/account/profile', ['name' => 'Ravi Kumar', 'phone' => 'abc'])->assertStatus(422);
+        $this->postJson('/api/site/account/profile', ['name' => 'Ravi Kumar', 'phone' => '+91 98765 43210'])->assertOk();
+        $this->assertSame('+91 98765 43210', User::where('email', 'ravi@example.test')->value('phone'));
+        $this->get('/account')->assertOk()->assertSee('"phone":"+91 98765 43210"', false)->assertSee('Ravi Kumar', false);
+    }
+
+    public function test_change_password_checks_the_current_one_and_emails(): void
+    {
+        $this->postJson('/api/site/auth/register', ['name' => 'Ravi K', 'email' => 'ravi@example.test', 'password' => 'password123'])->assertCreated();
+        Notification::fake();
+        $this->postJson('/api/site/account/password', ['current' => 'nope', 'password' => 'Brand#New123'])->assertStatus(422);
+        $this->postJson('/api/site/account/password', ['current' => 'password123', 'password' => 'short'])->assertStatus(422);
+        $this->postJson('/api/site/account/password', ['current' => 'password123', 'password' => 'Brand#New123'])->assertOk();
+        Notification::assertSentTo(User::where('email', 'ravi@example.test')->first(), \App\Notifications\PasswordChangedNotification::class);
+        $this->post('/api/site/auth/logout');
+        $this->postJson('/api/site/auth/login', ['email' => 'ravi@example.test', 'password' => 'password123'])->assertStatus(401);
+        $this->postJson('/api/site/auth/login', ['email' => 'ravi@example.test', 'password' => 'Brand#New123'])->assertOk();
+    }
+
+    public function test_customer_documents_upload_list_download_and_stay_private(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('documents');
+        $r = $this->signedUpWithBooking();
+        $pdf = fn () => \Illuminate\Http\UploadedFile::fake()->createWithContent('passport.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+
+        $this->post('/api/site/documents', ['bookingReference' => 'LB-NOPE', 'file' => $pdf()], ['Accept' => 'application/json'])->assertStatus(422);
+        $up = $this->post('/api/site/documents', ['bookingReference' => $r['bookingId'], 'file' => $pdf()], ['Accept' => 'application/json'])->assertCreated()->json();
+        $this->assertSame('You', $up['document']['source']);
+        $id = (int) ltrim($up['document']['id'], 'd');
+
+        $this->get('/documents')->assertOk()->assertSee('passport.pdf', false);
+        $this->get("/api/site/documents/{$id}/file")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertDatabaseHas('document_access_logs', ['document_id' => $id, 'action' => 'download']);
+
+        // another customer can neither see nor fetch nor delete it
+        $this->post('/api/site/auth/logout');
+        $this->postJson('/api/site/auth/register', ['name' => 'Other', 'email' => 'other@example.test', 'password' => 'password123'])->assertCreated();
+        $this->get("/api/site/documents/{$id}/file")->assertNotFound();
+        $this->deleteJson("/api/site/documents/{$id}")->assertNotFound();
+        $this->get('/documents')->assertDontSee('passport.pdf', false);
+
+        // the owner can delete their own upload
+        $this->post('/api/site/auth/logout');
+        $this->postJson('/api/site/auth/login', ['email' => 'ravi@example.test', 'password' => 'password123'])->assertOk();
+        $this->deleteJson("/api/site/documents/{$id}")->assertOk();
+        $this->assertDatabaseMissing('customer_documents', ['id' => $id]);
+    }
 }

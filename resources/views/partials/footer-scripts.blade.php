@@ -14,7 +14,7 @@
     $luxyMe = \App\Http\Controllers\Site\SiteAuthController::publicUser($luxyUser);
     $luxyMine = $luxyMe ? app(\App\Services\Site\SiteBookingService::class)->mine($luxyUser) : [];
 @endphp
-<script>window.LUXY_ME = {!! json_encode($luxyMe, JSON_HEX_TAG) !!}; window.LUXY_MY_BOOKINGS = {!! json_encode($luxyMine, JSON_HEX_TAG) !!};</script>
+<script>window.LUXY_ME = {!! json_encode($luxyMe, JSON_HEX_TAG) !!}; window.LUXY_MY_BOOKINGS = {!! json_encode($luxyMine, JSON_HEX_TAG) !!}; window.LUXY_MY_DOCS = {!! json_encode($luxyMe ? \App\Http\Controllers\Site\SiteAccountController::documentsFor($luxyUser) : [], JSON_HEX_TAG) !!};</script>
 @stack('data_scripts')
 <script src="{{ asset('frontend/assets/js/luxy-store.js') }}"></script>
 <script src="{{ asset('frontend/assets/js/luxy-api.js') }}"></script>
