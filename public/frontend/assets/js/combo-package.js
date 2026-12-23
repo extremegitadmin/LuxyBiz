@@ -5,7 +5,7 @@
   'use strict';
   var X = window.LuxyCombos, CU = window.LuxyCurrency, C = window.LuxyCatalog;
   var $ = function (s) { return document.querySelector(s); };
-  var params = new URLSearchParams(location.search);
+  var params = window.LuxyUrl.params();
   var c = X ? X.get(params.get('combo') || '') : null;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function money(usd) {
@@ -64,7 +64,6 @@
     var b = e.target.closest('[data-tier]'); if (!b) return;
     tier = b.dataset.tier; update(); if (widget) widget.recheck();
     var again = document.querySelector('#wd-tiers [data-tier="' + tier + '"]'); if (again) again.focus();
-    if (history.replaceState) history.replaceState(null, '', '?combo=' + encodeURIComponent(c.id) + '&tier=' + tier);
   }); */
   var widget = null;
   function update() {
@@ -97,9 +96,9 @@
     packageId: c.travel.slug, nights: c.nights, wellnessDays: c.wellnessDays || 0, supportLabel: c.name,
     getTier: function () { return tier; },
     bookHref: function (s) {
-      return 'booking?package=' + encodeURIComponent(c.travel.slug) + (c.db ? '' : '&wellness=' + c.wellnessDays + '&combo=' + encodeURIComponent(c.id)) +
+      return window.LuxyUrl.to('booking?package=' + encodeURIComponent(c.travel.slug) + (c.db ? '' : '&wellness=' + c.wellnessDays + '&combo=' + encodeURIComponent(c.id)) +
         '&date=' + encodeURIComponent(s.date) + '&currency=' + encodeURIComponent(s.currency) +
-        /* '&tier=' + encodeURIComponent(s.tier) +  (tiers disabled) */ '&traveller=' + encodeURIComponent(s.traveller);
+        /* '&tier=' + encodeURIComponent(s.tier) +  (tiers disabled) */ '&traveller=' + encodeURIComponent(s.traveller));
     }
   });
   document.addEventListener('luxybiz:currency-changed', update);

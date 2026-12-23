@@ -69,7 +69,7 @@
       var items = [].slice.call(menu.querySelectorAll('a')), i = items.indexOf(document.activeElement);
       items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
     });
-    menu.addEventListener('click', function (e) { if (e.target.closest('a[data-site-logout]')) { e.preventDefault(); S.logout(); location.href = 'auth#login'; } });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a[data-site-logout]')) { e.preventDefault(); S.logout(); location.href = (window.LUXY_DB ? window.LUXY_DB.base + '/' : '') + 'auth#login'; } });
   }
 
   /* ---- footer / other "Login / Account" links follow the signed-in state ---- */

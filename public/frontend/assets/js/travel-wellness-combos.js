@@ -40,7 +40,7 @@
         wellness:String(comboAyurveda.value),
         currency:document.documentElement.getAttribute('data-cur')||'usd'
       });
-      location.href='booking?'+params.toString();
+      location.href=window.LuxyUrl.to('booking?'+params.toString());
     });
   }
 })();

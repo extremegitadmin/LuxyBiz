@@ -41,7 +41,7 @@
       '<h3>' + esc(t.name) + '</h3><p class="d">' + esc(t.short) + '</p>' +
       '<div class="jmeta"><span class="nights">' + plural(i.days, 'day') + ' / ' + plural(i.nights, 'night') + '</span>' +
       '<span class="tp-price">Starting from<b>' + esc(money(i.price)) + '</b></span></div>' +
-      '<a class="btn solid tp-btn" href="' + (t.db && !t.tiers.length ? 'tour-detail' : 'package-tiers') + '?package=' + encodeURIComponent(t.slug) + '" aria-label="Explore package: ' + esc(t.name) + '">Explore Package</a>' +
+      '<a class="btn solid tp-btn" href="' + window.LuxyUrl.to((t.db && !t.tiers.length ? 'tour-detail' : 'package-tiers') + '?package=' + encodeURIComponent(t.slug)) + '\" aria-label="Explore package: ' + esc(t.name) + '">Explore Package</a>' +
     '</article>';
   }
 

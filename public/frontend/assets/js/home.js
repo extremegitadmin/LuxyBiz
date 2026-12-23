@@ -25,7 +25,7 @@
   };
   cards.forEach(function(card){
     var slug=packagePages[$('h3',card).textContent.trim()],link=$('.tlink',card);
-    if(slug&&link)link.href='package-tiers?package='+encodeURIComponent(slug);
+    if(slug&&link)link.href=window.LuxyUrl.to('package-tiers?package='+encodeURIComponent(slug));
   });
   function filter(f){
     cards.forEach(function(c){c.hidden=!(f==='all'||c.dataset.cat.split(' ').indexOf(f)>-1)});

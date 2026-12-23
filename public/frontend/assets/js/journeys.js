@@ -20,7 +20,7 @@
   (C.order || []).map(function (s) { return C.get(s); }).forEach(function (t) {
     if (!t || t.cats.split(' ').indexOf('wellness') > -1) return;
     items.push({ cats: t.cats.split(' '), img: t.card, alt: t.heroAlt || t.name, name: t.name, short: t.short,
-      dur: (t.nights + 1) + ' days / ' + t.nights + ' nights', href: 'package-tiers?package=' + encodeURIComponent(t.slug) });
+      dur: (t.nights + 1) + ' days / ' + t.nights + ' nights', href: window.LuxyUrl.to('package-tiers?package=' + encodeURIComponent(t.slug)) });
   });
   /* Ayurveda programs + retreat */
   (W ? W.list : []).forEach(function (p) {

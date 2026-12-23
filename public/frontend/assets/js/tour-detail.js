@@ -13,15 +13,15 @@ document.documentElement.className += ' js';
   var CU = window.LuxyCurrency;
 
   /* ---- which package? ---- */
-  var slug = new URLSearchParams(location.search).get('package') || CAT.order[0] || '';
+  var slug = window.LuxyUrl.params().get('package') || CAT.order[0] || '';
   var t = CAT.get(slug);
   if (CAT.db && t && !t.db) t = null;
   if (t && t.db && t.type !== 'travel') {
-    location.replace(t.type === 'wellness' ? 'wellness-package?package=' + encodeURIComponent(t.slug) : 'combo-package?combo=' + encodeURIComponent(t.slug));
+    location.replace(window.LuxyUrl.to(t.type === 'wellness' ? 'wellness-package?package=' + encodeURIComponent(t.slug) : 'combo-package?combo=' + encodeURIComponent(t.slug)));
     return;
   }
   if (!t) { $('#top').hidden = true; $('#tdmain').hidden = true; $('#notfound').hidden = false; document.title = 'Package not found | LuxyBiz'; $('#mbar').hidden = true; return; }
-  var tier = (new URLSearchParams(location.search).get('tier') || '').toLowerCase();
+  var tier = (window.LuxyUrl.params().get('tier') || '').toLowerCase();
   var tierNames = CAT.tierNames || { silver: 'Silver Comfort', gold: 'Gold Premium', platinum: 'Platinum Signature' };
   var selectedTier = Object.prototype.hasOwnProperty.call(tierNames, tier) ? tierNames[tier] : '';
   var picked = t.db ? t.tiers.filter(function (x) { return x.key === (tier || 'silver'); })[0] : null;
@@ -87,7 +87,7 @@ document.documentElement.className += ' js';
   }).slice(0, 3);
   $('#relgrid').innerHTML = rel.map(function (r) {
     return '<article class="jc"><div class="arch zoom rv"><img src="' + esc(r.card) + '" alt="' + esc(r.heroAlt) + '" loading="lazy" decoding="async"></div><h3>' + esc(r.name) + '</h3><p class="d">' + esc(r.dest) + '</p>' +
-      '<div class="jmeta"><span class="nights">' + (r.nights + 1) + ' days / ' + r.nights + ' nights</span><a class="tlink" href="package-tiers?package=' + r.slug + '">View Details</a></div></article>';
+      '<div class="jmeta"><span class="nights">' + (r.nights + 1) + ' days / ' + r.nights + ' nights</span><a class="tlink" href="' + window.LuxyUrl.to('package-tiers?package=' + r.slug) + '">View Details</a></div></article>';
   }).join('');
   $('#related').hidden = rel.length < 2;                      /* hidden if fewer than 2 matches */
 
@@ -248,7 +248,7 @@ document.documentElement.className += ' js';
     if (!travellerType) { typeErr.textContent = 'Choose who is travelling to continue.'; $('#b-type input').focus(); return; }
     date.removeAttribute('aria-invalid');
     berr.textContent = '';
-    location.href = 'booking?package=' + encodeURIComponent(t.slug) + '&date=' + encodeURIComponent(date.value) + '&currency=' + encodeURIComponent(root.getAttribute('data-cur') || 'usd') + (selectedTier ? '&tier=' + encodeURIComponent(tier) : '') + '&traveller=' + encodeURIComponent(travellerType);
+    location.href = window.LuxyUrl.to('booking?package=' + encodeURIComponent(t.slug) + '&date=' + encodeURIComponent(date.value) + '&currency=' + encodeURIComponent(root.getAttribute('data-cur') || 'usd') + (selectedTier ? '&tier=' + encodeURIComponent(tier) : '') + '&traveller=' + encodeURIComponent(travellerType));
   });
 
   /* ---- enquiry form (front-end only, same as home) ---- */
