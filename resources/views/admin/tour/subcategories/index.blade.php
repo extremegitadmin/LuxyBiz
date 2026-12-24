@@ -32,10 +32,22 @@
 </style>
 @endpush
 @section('content')
+
+@php
+    $canadd = auth()->user()->can('admin.tour-subcategories.create');
+    $canEdit = auth()->user()->can('admin.tour-subcategories.edit');
+    $canDelete = auth()->user()->can('admin.tour-subcategories.destroy');
+@endphp
+
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Tour subcategories</h4>
-        <a href="{{ route('admin.tour-subcategories.create', request()->filled('category') ? ['category' => request('category')] : []) }}" class="btn btn-primary">Add subcategory</a>
+        @if($canadd)
+            <a href="{{ route('admin.tour-subcategories.create', request()->filled('category') ? ['category' => request('category')] : []) }}"
+            class="btn btn-primary">
+                Add subcategory
+            </a>
+        @endif
     </div>
 
     @include('admin.tour.partials.alerts')
@@ -85,11 +97,30 @@
                                 </td>
                                 <td>
                                     <div class="d-flex gap-1">
-                                        <a href="{{ route('admin.tour-subcategories.edit', $sub) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                                        <form method="POST" action="{{ route('admin.tour-subcategories.destroy', $sub) }}" onsubmit="return confirm('Delete this subcategory?')">
-                                            @csrf @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger">Delete</button>
-                                        </form>
+
+                                        {{-- Edit --}}
+                                        @if($canEdit)
+                                            <a href="{{ route('admin.tour-subcategories.edit', $sub) }}"
+                                            class="btn btn-sm btn-outline-primary">
+                                                Edit
+                                            </a>
+                                        @endif
+
+                                        {{-- Delete --}}
+                                        @if($canDelete)
+                                            <form method="POST"
+                                                action="{{ route('admin.tour-subcategories.destroy', $sub) }}"
+                                                onsubmit="return confirm('Delete this subcategory?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        @endif
+
                                     </div>
                                 </td>
                             </tr>
