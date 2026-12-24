@@ -6,14 +6,14 @@
         <div class="ps-3">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.bookings.index') }}"><i class="bx bx-home-alt"></i></a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a></li>
+                    <li class="breadcrumb-item">@can('admin.bookings.view')<a href="{{ route('admin.bookings.index') }}"><i class="bx bx-home-alt"></i></a>@else<i class="bx bx-home-alt"></i>@endcan</li>
+                    <li class="breadcrumb-item">@can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>@else{{ $booking->reference }}@endcan</li>
                     <li class="breadcrumb-item active" aria-current="page">Health and intake</li>
                 </ol>
             </nav>
         </div>
         <div class="ms-auto">
-            <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-outline-secondary px-4">Back to booking</a>
+            @can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-outline-secondary px-4">Back to booking</a>@endcan
         </div>
     </div>
     <!--end breadcrumb-->

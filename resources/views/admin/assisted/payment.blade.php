@@ -31,7 +31,7 @@
         <div class="card-body p-4">
             <div class="row g-3">
                 <div class="col-md-4"><div class="text-secondary small">Booking</div>
-                    <a class="fw-semibold" href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>
+                    @can('admin.bookings.view')<a class="fw-semibold" href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>@else<span class="fw-semibold">{{ $booking->reference }}</span>@endcan
                     <div>{{ $booking->displayTitle() ?? 'Tour' }} · {{ $booking->departure?->departs_on?->format('d M Y') }}</div></div>
                 <div class="col-md-3"><div class="text-secondary small">Customer</div>{{ $booking->user->name ?? 'Guest' }}</div>
                 <div class="col-md-5">

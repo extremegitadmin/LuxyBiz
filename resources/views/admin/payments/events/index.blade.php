@@ -6,7 +6,7 @@
         <div class="ps-3">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 p-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.payments.index') }}"><i class="bx bx-home-alt"></i></a></li>
+                    <li class="breadcrumb-item">@can('admin.payments.view')<a href="{{ route('admin.payments.index') }}"><i class="bx bx-home-alt"></i></a>@else<i class="bx bx-home-alt"></i>@endcan</li>
                     <li class="breadcrumb-item active" aria-current="page">Payment activity</li>
                 </ol>
             </nav>
