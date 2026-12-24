@@ -21,7 +21,7 @@
                                 <img src="{{asset('assets/images/user-img.png')}}" class="rounded-circle p-1" width="60" height="60" alt="user">
                                 <div class="">
                                     <p class="mb-0 fw-semibold">Welcome back</p>
-                                    <h4 class="fw-semibold mb-0 fs-4 mb-0">Admin!</h4>
+                                    <h4 class="fw-semibold mb-0 fs-4 mb-0">{{ auth()->user()?->is_super == 1 ? 'Admin' : auth()->user()?->name }}!</h4>
                                 </div>
                             </div>
                         </div>
