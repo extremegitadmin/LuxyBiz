@@ -5,13 +5,16 @@
     use App\Support\TourCatalog;
 
     Route::view('/', 'pages.index')->name('home');
-    Route::get('/site-data/catalog.js', \App\Http\Controllers\Site\CatalogController::class)->name('site.catalog');
     Route::view('/about', 'pages.about')->name('about');
     Route::view('/account', 'pages.account')->name('account');
     Route::view('/auth', 'pages.auth')->name('auth');
+    Route::get('/auth/google', [\App\Http\Controllers\Site\GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
+    Route::get('/auth/google/callback', [\App\Http\Controllers\Site\GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
     Route::view('/booking', 'pages.booking')->name('booking');
     Route::view('/booking-details', 'pages.booking-details')->name('booking-details');
     Route::view('/cancel-booking', 'pages.cancel-booking')->name('cancel-booking');
+    Route::view('/contact', 'pages.contact')->name('contact');
+    Route::view('/customizable-packages', 'pages.customizable-packages')->name('customizable-packages');
     Route::view('/combo-package', 'pages.combo-package')->name('combo-package');
     Route::get('/contact', [\App\Http\Controllers\Site\SiteController::class, 'contact'])->name('contact');
     Route::post('/contact', [\App\Http\Controllers\Site\SiteController::class, 'contactEnquiry'])->middleware('throttle:5,1')->name('contact.send');

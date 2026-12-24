@@ -77,7 +77,7 @@
           <p class="req-note">* Required</p>
           <button class="btn solid" type="submit">Log in</button>
           <div class="google-divider" aria-hidden="true"><span>or</span></div>
-          <button class="google-btn" type="button" data-google-auth="login"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
+          <button class="google-btn" type="button" data-google-auth="login" data-href="{{ route('auth.google') }}"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
           <p class="status" id="google-login-status" role="status" hidden></p>
           <p class="status" id="login-status" role="status" hidden></p>
         </form>
@@ -108,7 +108,7 @@
           <p class="req-note">* Required</p>
           <button class="btn solid" type="submit">Create account</button>
           <div class="google-divider" aria-hidden="true"><span>or</span></div>
-          <button class="google-btn" type="button" data-google-auth="register"><span class="google-mark" aria-hidden="true">G</span>Sign up with Google</button>
+          <button class="google-btn" type="button" data-google-auth="register" data-href="{{ route('auth.google') }}"><span class="google-mark" aria-hidden="true">G</span>Sign up with Google</button>
           <p class="status" id="google-register-status" role="status" hidden></p>
           <p class="status" id="reg-status" role="status" hidden></p>
         </form>

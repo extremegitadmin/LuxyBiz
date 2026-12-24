@@ -30,14 +30,14 @@
                     <tbody>
                     @forelse ($bookings as $b)
                         <tr>
-                            <td class="fw-semibold"><a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a></td>
+                            <td class="fw-semibold">@can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a>@else{{ $b->reference }}@endcan</td>
                             <td>{{ $b->displayTitle() ?? '-' }}</td>
                             <td class="text-nowrap">{{ $b->departure?->departs_on?->format('d M Y') ?? '-' }}</td>
                             <td class="text-center">{{ $b->travelers_count }}</td>
                             <td class="text-end text-nowrap">{{ $b->currency }} {{ number_format($b->total_amount, 2) }}</td>
                             <td>@include('admin.bookings._badge', ['kind' => 'payment', 'value' => $b->payment_status])</td>
                             <td>@include('admin.bookings._badge', ['kind' => 'status', 'value' => $b->status])</td>
-                            <td class="text-end"><a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary">View</a></td>
+                            <td class="text-end">@can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary">View</a>@endcan</td>
                         </tr>
                     @empty
                         <tr><td colspan="8" class="text-center text-secondary py-4">This customer has no bookings yet.</td></tr>
@@ -59,7 +59,7 @@
                 @php $rows = $documents[$b->id] ?? collect(); @endphp
                 @continue($rows->isEmpty())
                 <div class="fw-semibold mt-3 mb-2">
-                    <a href="{{ route('admin.bookings.show', $b) }}#documents">{{ $b->reference }}</a>
+                    @can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $b) }}#documents">{{ $b->reference }}</a>@else{{ $b->reference }}@endcan
                     <span class="text-secondary fw-normal">· {{ $b->displayTitle() ?? '-' }} · {{ $b->departure?->departs_on?->format('d M Y') }}</span>
                 </div>
                 <div class="table-responsive">
@@ -75,7 +75,7 @@
                                 <td class="small text-nowrap">{{ $d->created_at?->format('d M Y H:i') }}<div class="text-secondary">{{ $d->uploader?->name ?? '-' }}</div></td>
                                 <td class="text-end text-nowrap">
                                     <div class="d-inline-flex gap-1">
-                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.documents.view', $d) }}" target="_blank" rel="noopener noreferrer">View</a>
+                                        @can('admin.documents.view')<a class="btn btn-sm btn-outline-primary" href="{{ route('admin.documents.view', $d) }}" target="_blank" rel="noopener noreferrer">View</a>@endcan
                                         @can('admin.documents.download')<a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.documents.download', $d) }}">Download</a>@endcan
                                     </div>
                                 </td>

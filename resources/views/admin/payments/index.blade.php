@@ -12,7 +12,9 @@
             </nav>
         </div>
         <div class="ms-auto">
-            <a href="{{ route('admin.payments.events') }}" class="btn btn-outline-primary px-4">Payment activity</a>
+            @can('admin.payments.events.view')
+                <a href="{{ route('admin.payments.events') }}" class="btn btn-outline-primary px-4">Payment activity</a>
+            @endcan
         </div>
     </div>
     <!--end breadcrumb-->
@@ -148,7 +150,7 @@
                                 </td>
                                 <td class="fw-semibold">
                                     @if ($p->booking)
-                                        <a href="{{ route('admin.bookings.show', $p->booking_id) }}">{{ $p->booking->reference }}</a>
+                                        @can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $p->booking_id) }}">{{ $p->booking->reference }}</a>@else{{ $p->booking->reference }}@endcan
                                     @else
                                         -
                                     @endif

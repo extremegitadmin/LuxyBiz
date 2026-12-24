@@ -245,7 +245,7 @@
                                     <tr>
                                         <td class="text-nowrap">
                                             @can('admin.payments.view')
-                                                <a href="{{ route('admin.payments.show', $p) }}">{{ $p->created_at?->format('d M Y, H:i') }}</a>
+                                                @can('admin.payments.view')<a href="{{ route('admin.payments.show', $p) }}">{{ $p->created_at?->format('d M Y, H:i') }}</a>@else {{ $p->created_at?->format('d M Y, H:i') }} @endcan
                                             @else
                                                 {{ $p->created_at?->format('d M Y, H:i') }}
                                             @endcan

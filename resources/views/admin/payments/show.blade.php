@@ -16,7 +16,9 @@
         <div class="ms-auto d-flex gap-2">
             <a href="{{ route('admin.payments.index') }}" class="btn btn-outline-secondary px-4">Back to payments</a>
             @if ($booking)
-                <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-primary px-4">View booking</a>
+                @can('admin.bookings.view')
+                    <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-primary px-4">View booking</a>
+                @endcan
             @endif
         </div>
     </div>
@@ -39,7 +41,7 @@
                         <div class="col-6">
                             <div class="text-secondary small">Booking</div>
                             @if ($booking)
-                                <a class="fw-semibold" href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>
+                                @can('admin.bookings.view')<a class="fw-semibold" href="{{ route('admin.bookings.show', $booking) }}">{{ $booking->reference }}</a>@else<span class="fw-semibold">{{ $booking->reference }}</span>@endcan
                             @else
                                 <div class="fw-semibold">-</div>
                             @endif
@@ -115,7 +117,7 @@
                     <div class="d-flex align-items-center mb-3">
                         <h5 class="mb-0 fw-semibold">Gateway events</h5>
                         @can('admin.payments.events.view')
-                            <a href="{{ route('admin.payments.events') }}" class="ms-auto small">All events</a>
+                            @can('admin.payments.events.view')<a href="{{ route('admin.payments.events') }}" class="ms-auto small">All events</a>@endcan
                         @endcan
                     </div>
                     @forelse ($payment->events as $e)
