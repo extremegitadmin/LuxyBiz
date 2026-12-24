@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class TourPackageImage extends Model
 {
@@ -16,6 +15,6 @@ class TourPackageImage extends Model
 
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->image_path);
+        return asset($this->image_path);
     }
 }

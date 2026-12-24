@@ -204,6 +204,10 @@ return [
             'admin.customize.enquiries' => 'View customize enquiries',
         ],
 
+        'Contact enquiries' => [
+            'admin.contact.enquiries' => 'View contact enquiries',
+        ],
+
         'Fulfillment' => [
             'admin.fulfillment.index' => 'See the list of bookings made by staff for customers',
         ],

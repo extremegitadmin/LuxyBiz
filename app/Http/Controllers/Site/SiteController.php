@@ -6,7 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomizePackage;
 use App\Models\TourPackage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\Request;
+use App\Models\ContactEnquiry;
 
 class SiteController extends Controller
 {
@@ -23,6 +27,53 @@ class SiteController extends Controller
         abort_unless(view()->exists("pages.$page"), 404);
 
         return view("pages.$page");
+    }
+
+    public function contact()
+    {
+        $subcategories = DB::table('tour_subcategories')
+            ->when(Schema::hasColumn('tour_subcategories', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->orderBy('name')
+            ->pluck('name')
+            ->unique();
+
+        return view('pages.contact', ['subcategories' => $subcategories]);
+    }
+
+    public function contactEnquiry(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:150',
+            'country_code' => 'nullable|string|max:8',
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9\s()+-]{6,20}$/'],
+            'when' => 'nullable|string|max:50',
+            'interest' => 'nullable|string|max:160',
+            'message' => 'nullable|string|max:2000',
+        ]);
+
+        $enquiry = ContactEnquiry::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => empty($data['phone']) ? null : trim(($data['country_code'] ?? '') . ' ' . $data['phone']),
+            'travel_when' => $data['when'] ?? null,
+            'interest' => $data['interest'] ?? null,
+            'message' => $data['message'] ?? null,
+        ]);
+
+        // Already saved, so a mail problem never loses the enquiry.
+        try {
+            Mail::send('emails.contact-enquiry', ['enquiry' => $enquiry], function ($mail) use ($enquiry) {
+                $mail->to('developer@extrememedia.in')
+                    ->replyTo($enquiry->email, $enquiry->name)
+                    ->subject('Contact enquiry #' . $enquiry->id . ' from ' . $enquiry->name);
+            });
+            $enquiry->update(['emailed_at' => now()]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['ok' => true], 201);
     }
 
     public function customizablePackages()

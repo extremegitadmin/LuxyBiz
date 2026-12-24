@@ -25,8 +25,9 @@
         </a>
       </li>   
       
-      
+      @canany(['admin.tour-categories.view', 'admin.tour-subcategories.view', 'admin.tour-packages.view', 'admin.customize.view', 'admin.customize.enquiries','admin.objectives.view','admin.departures.view'])
       <li class="menu-label">Tour management</li>
+      @endcanany
       @can('admin.tour-categories.view')
       <li>
           <a href="{{ route('admin.tour-categories.index') }}">
@@ -192,7 +193,7 @@
       @endcan
       
       @canany([
-          'admin.fulfillment.index'
+          'admin.fulfillment.index','admin.contact.enquiries'
       ])
       <li class="menu-label">OPERATIONS</li>
       @endcanany
@@ -203,6 +204,16 @@
           <div class="menu-title">Fulfillment Desk</div>
         </a>
       </li>
+      @endcan
+
+      {{-- Contact enquiries --}}
+      @can('admin.contact.enquiries')
+          <li class="{{ request()->routeIs('admin.contact.*') ? 'mm-active' : '' }}">
+              <a href="{{ route('admin.contact.enquiries.index') }}">
+                  <div class="parent-icon"><i class="material-icons-outlined">mail</i></div>
+                  <div class="menu-title">Contact Enquiries</div>
+              </a>
+          </li>
       @endcan
 
       @canany(['admin.roles.view', 'admin.users.view'])

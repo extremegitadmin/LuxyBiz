@@ -15,6 +15,11 @@
     Route::view('/cancel-booking', 'pages.cancel-booking')->name('cancel-booking');
     Route::view('/contact', 'pages.contact')->name('contact');
     Route::view('/customizable-packages', 'pages.customizable-packages')->name('customizable-packages');
+    Route::view('/combo-package', 'pages.combo-package')->name('combo-package');
+    Route::get('/contact', [\App\Http\Controllers\Site\SiteController::class, 'contact'])->name('contact');
+    Route::post('/contact', [\App\Http\Controllers\Site\SiteController::class, 'contactEnquiry'])->middleware('throttle:5,1')->name('contact.send');
+    Route::get('/customizable-packages', [\App\Http\Controllers\Site\SiteController::class, 'customizablePackages'])->name('customizable-packages');
+    Route::post('/customize-enquiry', \App\Http\Controllers\Site\CustomizeEnquirySubmitController::class)->middleware('throttle:5,1')->name('customize-enquiry');
     Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
     Route::view('/documents', 'pages.documents')->name('documents');
     Route::view('/journeys', 'pages.journeys')->name('journeys');

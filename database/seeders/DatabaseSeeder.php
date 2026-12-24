@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
         $this->call([
-            TourPackageDemoSeeder::class,
+            TourSeeder::class,
         ]);
     }
 }

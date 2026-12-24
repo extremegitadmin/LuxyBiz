@@ -42,7 +42,7 @@ class TourSubcategoryController extends Controller
         $data['slug'] = $data['slug'] ?: $this->uniqueSlug($data['name']);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('tour-subcategories', 'public');
+            $data['image'] = $request->file('image')->store('uploads/tour-subcategories', 'custom_storage');
         }
 
         TourSubcategory::create($data);
@@ -65,7 +65,7 @@ class TourSubcategoryController extends Controller
 
         if ($request->hasFile('image')) {
             $this->deleteImage($subcategory->image);
-            $data['image'] = $request->file('image')->store('tour-subcategories', 'public');
+            $data['image'] = $request->file('image')->store('uploads/tour-subcategories', 'custom_storage');
         } elseif ($request->boolean('remove_image')) {
             $this->deleteImage($subcategory->image);
             $data['image'] = null;
@@ -127,7 +127,7 @@ class TourSubcategoryController extends Controller
     private function deleteImage(?string $path): void
     {
         if ($path) {
-            Storage::disk('public')->delete($path);
+            Storage::disk('custom_storage')->delete($path);
         }
     }
 }
