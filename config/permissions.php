@@ -212,6 +212,13 @@ return [
             'admin.fulfillment.index' => 'See the list of bookings made by staff for customers',
         ],
 
+        'Promocode' => [
+            'admin.promocode.view' => 'See the list of promocode', 
+            'admin.promocode.create' => 'Create Promocode',
+            'admin.promocode.edit' => 'Edit Promocode',
+            'admin.promocode.delete' => 'Delete Promocode',
+        ],
+
 
         // 'Products (sample module)' => [
         //     'products.view' => 'View products',
