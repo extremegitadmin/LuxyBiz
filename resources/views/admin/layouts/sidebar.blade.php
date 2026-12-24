@@ -25,8 +25,9 @@
         </a>
       </li>   
       
-      
+      @canany(['admin.tour-categories.view', 'admin.tour-subcategories.view', 'admin.tour-packages.view', 'admin.customize.view', 'admin.customize.enquiries','admin.objectives.view','admin.departures.view'])
       <li class="menu-label">Tour management</li>
+      @endcanany
       @can('admin.tour-categories.view')
       <li>
           <a href="{{ route('admin.tour-categories.index') }}">
