@@ -25,7 +25,7 @@
         </a>
       </li>   
       
-      @canany(['admin.tour-categories.view', 'admin.tour-subcategories.view', 'admin.tour-packages.view', 'admin.customize.view', 'admin.customize.enquiries','admin.objectives.view','admin.departures.view'])
+      @canany(['admin.tour-categories.view', 'admin.tour-subcategories.view', 'admin.tour-packages.view', 'admin.customize.view', 'admin.customize.enquiries','admin.objectives.view'])
       <li class="menu-label">Tour management</li>
       @endcanany
       @can('admin.tour-categories.view')
@@ -90,17 +90,6 @@
                   <i class="material-icons-outlined">flag</i>
               </div>
               <div class="menu-title">Objectives</div>
-          </a>
-      </li>
-      @endcan
-
-      @can('admin.departures.view')
-      <li>
-          <a href="{{ route('admin.departures.index') }}">
-              <div class="parent-icon">
-                  <i class="material-icons-outlined">event_available</i>
-              </div>
-              <div class="menu-title">Departure Summary</div>
           </a>
       </li>
       @endcan
@@ -193,10 +182,22 @@
       @endcan
       
       @canany([
-          'admin.fulfillment.index','admin.contact.enquiries'
+          'admin.fulfillment.index','admin.contact.enquiries','admin.departures.view'
       ])
       <li class="menu-label">OPERATIONS</li>
       @endcanany
+
+      @can('admin.departures.view')
+      <li>
+          <a href="{{ route('admin.departures.index') }}">
+              <div class="parent-icon">
+                  <i class="material-icons-outlined">event_available</i>
+              </div>
+              <div class="menu-title">Departure Summary</div>
+          </a>
+      </li>
+      @endcan
+
       @can('admin.fulfillment.index')
       <li class="{{ request()->routeIs('admin.fulfillment.*') ? 'mm-active' : '' }}">
         <a href="{{ route('admin.fulfillment.index') }}">

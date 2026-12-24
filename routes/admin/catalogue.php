@@ -38,11 +38,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     // Tour management.
-    Route::resource('tours', TourController::class)->except(['show']); 
-    Route::get('tours/{tour}/preview', [TourController::class, 'preview'])->name('tours.preview');
-    Route::post('tours/{tour}/duplicate', [TourController::class, 'duplicate'])->name('tours.duplicate');
-    Route::patch('tours/{tour}/publish', [TourController::class, 'togglePublish'])->name('tours.publish');
-    Route::delete('tours/{tour}/permanent-delete',[TourController::class, 'permanentDelete'])->name('tours.permanent-delete');
+    // Route::resource('tours', TourController::class)->except(['show']); 
+    // Route::get('tours/{tour}/preview', [TourController::class, 'preview'])->name('tours.preview');
+    // Route::post('tours/{tour}/duplicate', [TourController::class, 'duplicate'])->name('tours.duplicate');
+    // Route::patch('tours/{tour}/publish', [TourController::class, 'togglePublish'])->name('tours.publish');
+    // Route::delete('tours/{tour}/permanent-delete',[TourController::class, 'permanentDelete'])->name('tours.permanent-delete');
     
     // Itinerary CRUD.
     Route::get('tours/{tour}/itinerary', [TourController::class, 'itinerary'])->name('tours.itinerary');
@@ -55,7 +55,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('tours.gallery.destroy');
 
     // Objectives
-    Route::resource('objectives', ObjectiveController::class)->only(['index', 'store', 'update', 'destroy']);
+    // Objectives - View
+    Route::get('objectives', [ObjectiveController::class, 'index'])
+        ->name('objectives.index');
+
+    // Objectives - Create
+    Route::post('objectives', [ObjectiveController::class, 'store'])
+        ->middleware('can:admin.objectives.create')
+        ->name('objectives.store');
+
+    // Objectives - Edit / Rename
+    Route::put('objectives/{objective}', [ObjectiveController::class, 'update'])
+        ->middleware('can:admin.objectives.edit')
+        ->name('objectives.update');
+
+    // Objectives - Delete
+    Route::delete('objectives/{objective}', [ObjectiveController::class, 'destroy'])
+        ->middleware('can:admin.objectives.destroy')
+        ->name('objectives.destroy');
 
     // Tour Packages - Livewire listing page.
     Route::get('tours/{tour}/packages', PackageIndex::class)
