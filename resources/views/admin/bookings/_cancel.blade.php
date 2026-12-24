@@ -14,7 +14,7 @@
 
         @if ($openRequest)
             <div class="text-secondary">This booking has an open cancellation request:
-                <a href="{{ route('admin.cancellations.show', $openRequest) }}" class="fw-semibold">{{ $openRequest->reference }}</a>
+                @can('admin.cancellations.view')<a href="{{ route('admin.cancellations.show', $openRequest) }}" class="fw-semibold">{{ $openRequest->reference }}</a>@else<span class="fw-semibold">{{ $openRequest->reference }}</span>@endcan
                 ({{ $openRequest->status }}). Finish or reject it before starting another.</div>
         @elseif (! $cancellable)
             <div class="text-secondary">A {{ str_replace('_', ' ', $booking->status) }} booking cannot be cancelled.</div>

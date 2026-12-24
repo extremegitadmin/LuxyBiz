@@ -62,7 +62,7 @@
                         $canPay = in_array($b->status, $payable, true) && $bal > 0;
                     @endphp
                     <tr>
-                        <td class="fw-semibold"><a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a>
+                        <td class="fw-semibold">@can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $b) }}">{{ $b->reference }}</a>@else{{ $b->reference }}@endcan
                             @if (($openLinks[$b->id] ?? 0) > 0)<div class="small text-primary">{{ $openLinks[$b->id] }} link(s) out</div>@endif</td>
                         <td>{{ $b->user->name ?? 'Guest' }}</td>
                         <td>{{ $b->displayTitle() ?? '-' }}<div class="small text-secondary">{{ $b->departure?->departs_on?->format('d M Y') }}</div></td>
@@ -75,7 +75,7 @@
                         <td class="small">{{ $b->creator->name ?? '-' }}<div class="text-secondary">{{ $b->created_at?->format('d M Y') }}</div></td>
                         <td class="text-end text-nowrap">
                             @if ($canPay)@can('admin.payments.link.create')<a href="{{ route('admin.assisted.payment', $b) }}" class="btn btn-sm btn-primary">Take payment</a>@endcan @endif
-                            <a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary">View</a>
+                            @can('admin.bookings.view')<a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-outline-secondary">View</a>@endcan
                         </td>
                     </tr>
                 @empty
