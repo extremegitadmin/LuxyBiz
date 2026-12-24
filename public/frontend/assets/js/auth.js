@@ -47,12 +47,19 @@ document.documentElement.className += ' js';
       .then(function(r){return {ok:r.ok}});
   }
 
+  /* ---- continue with Google: the server does the sign-in and comes back here ---- */
   $$('[data-google-auth]').forEach(function(button){
     button.addEventListener('click',function(){
-      var id=button.dataset.googleAuth==='register'?'google-register-status':'google-login-status';
-      status(id,'Google authentication is not configured yet. Please use the email form for now.');
+      if(!button.dataset.href){status(button.dataset.googleAuth==='register'?'google-register-status':'google-login-status','Google sign-in is not available right now. Please use the email form.');return}
+      location.href=button.dataset.href+'?next='+encodeURIComponent(nextUrl());
     });
   });
+  (function(){
+    var g=new URLSearchParams(location.search).get('google');if(!g)return;
+    var M={unconfigured:'Google sign-in is not switched on yet. Please use your email and password.',cancelled:'Google sign-in was cancelled.',unverified:'Google could not confirm your email address. Please use the email form.',staff:'This email belongs to a LuxyBiz team account. Team members sign in at the admin login.',failed:'Google sign-in did not work. Please try again or use the email form.'};
+    var m=M[g]||M.failed;status('google-login-status',m);status('google-register-status',m);
+    try{history.replaceState(null,'',location.pathname+location.hash)}catch(x){}
+  })();
 
   /* clear a field's error as soon as the person edits it */
   $$('form.af input').forEach(function(i){
@@ -119,14 +126,14 @@ document.documentElement.className += ' js';
   var ff=$('#f-forgot'),MSG='If an account exists for that email, a reset link is on its way.';
   ff.addEventListener('submit',function(e){
     e.preventDefault();
-    var m=$('#f-mail');status('forgot-status','');$('#demo-link').hidden=true;
+    var m=$('#f-mail'),dl=$('#demo-link');status('forgot-status','');if(dl)dl.hidden=true;
     if(!setErr(m,'f-mail-e',!m.value.trim()?'Enter your email.':(!EMAIL.test(m.value.trim())?'Enter a valid email address.':''))){m.focus();return}
     busy(ff,true);
     S.requestReset(m.value).then(function(){
       busy(ff,false);status('forgot-status',MSG);
       /* DEMO ONLY: with no email service, offer the link directly (only when an account exists). */
       var t=S.peekReset(m.value);
-      if(t){try{sessionStorage.setItem('luxy.resetTok',t)}catch(x){}$('#demo-link').hidden=false}
+      if(t&&dl){try{sessionStorage.setItem('luxy.resetTok',t)}catch(x){}dl.hidden=false}
     });
   });
 
