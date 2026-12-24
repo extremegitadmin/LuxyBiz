@@ -11,6 +11,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::put('travel-categories/{travelCategory}', [TravelCategoryController::class, 'update'])->middleware('permission:admin.travel_categories.edit')->name('travel-categories.update')->whereNumber('travelCategory');
     Route::delete('travel-categories/{travelCategory}', [TravelCategoryController::class, 'destroy'])->middleware('permission:admin.travel_categories.delete')->name('travel-categories.destroy')->whereNumber('travelCategory');
 
-    Route::get('health-intake-master', [HealthIntakeMasterController::class, 'edit'])->middleware('permission:admin.health_intake_master.view')->name('health-intake-master.edit');
-    Route::put('health-intake-master', [HealthIntakeMasterController::class, 'update'])->middleware('permission:admin.health_intake_master.edit')->name('health-intake-master.update');
+    Route::get('health-intake-master', [HealthIntakeMasterController::class, 'index'])->middleware('permission:admin.health_intake_master.view')->name('health-intake-master.index');
+    Route::post('health-intake-master', [HealthIntakeMasterController::class, 'store'])->middleware('permission:admin.health_intake_master.create')->name('health-intake-master.store');
+    Route::put('health-intake-master/{item}', [HealthIntakeMasterController::class, 'update'])->middleware('permission:admin.health_intake_master.edit')->name('health-intake-master.update')->whereNumber('item');
+    Route::delete('health-intake-master/{item}', [HealthIntakeMasterController::class, 'destroy'])->middleware('permission:admin.health_intake_master.delete')->name('health-intake-master.destroy')->whereNumber('item');
 });

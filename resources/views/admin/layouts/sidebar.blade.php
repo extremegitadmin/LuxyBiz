@@ -341,7 +341,7 @@
 
       @can('admin.health_intake_master.view')
       <li class="{{ request()->routeIs('admin.health-intake-master.*') ? 'mm-active' : '' }}">
-        <a href="{{ route('admin.health-intake-master.edit') }}">
+        <a href="{{ route('admin.health-intake-master.index') }}">
           <div class="parent-icon"><i class="material-icons-outlined">health_and_safety</i></div>
           <div class="menu-title">Health &amp; intake</div>
         </a>

@@ -198,8 +198,12 @@ class SiteBookingService
         // The quote decides the headcount and the child ages (they set the price); the form only supplies names.
         $rows = $this->rowsFor($q, $details, $contact);
 
+        // Ticked health & intake entries: only ids that exist in the master count; the names are what staff read.
+        $healthNames = empty($in['healthIssues']) ? [] : \App\Models\HealthIntakeItem::query()->whereIn('id', (array) $in['healthIssues'])->ordered()->pluck('name')->all();
+
         $notes = trim(implode("\n", array_filter([
             ! empty($in['notes']) ? 'Customer notes: ' . $in['notes'] : null,
+            $healthNames ? 'Health & intake: ' . implode('; ', $healthNames) : null,
             ! empty($in['healthIntake']) ? 'Health notes: ' . $in['healthIntake'] : null,
         ])));
 

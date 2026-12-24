@@ -115,4 +115,11 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+
+    /*
+    | Logo shown at the top of every email. Leave empty to use public/frontend/assets/images/mail-logo.png on APP_URL.
+    | It must be a full public https:// address, because mail apps cannot load pictures from localhost.
+    */
+    'logo_url' => env('MAIL_LOGO_URL'),
+
 ];
