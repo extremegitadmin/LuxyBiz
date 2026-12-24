@@ -13,30 +13,29 @@ use App\Http\Controllers\Admin\WellnessDurationController;
 use App\Http\Controllers\Admin\DepartureSummaryController;
 Route::prefix('admin')->name('admin.')->group(function () {
 
-    // Tour categories (the existing category module is reused).
-    // Route::get('tour-categories', [TourCategoryController::class, 'index'])->name('tour-categories.index');
-    // Route::post('tour-categories', [TourCategoryController::class, 'store'])->name('tour-categories.store');
-    // Route::get('tour-categories/{id}/edit', [TourCategoryController::class, 'edit'])->name('tour-categories.edit');
-    // Route::put('tour-categories/{id}', [TourCategoryController::class, 'update'])->name('tour-categories.update');
-    // Route::delete('tour-categories/{id}', [TourCategoryController::class, 'destroy'])->name('tour-categories.destroy');
+
     // Tour Categories
-Route::get('tour-categories', [TourCategoryController::class, 'index'])
-    ->name('tour-categories.index');
+    Route::get('tour-categories', [TourCategoryController::class, 'index'])
+        ->name('tour-categories.index');
 
-Route::get('tour-categories/create', [TourCategoryController::class, 'create'])
-    ->name('tour-categories.create');
+    Route::middleware('can:admin.tour-categories.create')->group(function () {
+        Route::get('tour-categories/create', [TourCategoryController::class, 'create'])
+            ->name('tour-categories.create');
+        Route::post('tour-categories', [TourCategoryController::class, 'store'])
+            ->name('tour-categories.store');
+    });
 
-Route::post('tour-categories', [TourCategoryController::class, 'store'])
-    ->name('tour-categories.store');
+    Route::middleware('can:admin.tour-categories.edit')->group(function () {
+        Route::get('tour-categories/{category}/edit', [TourCategoryController::class, 'edit'])
+            ->name('tour-categories.edit');
+        Route::put('tour-categories/{category}', [TourCategoryController::class, 'update'])
+            ->name('tour-categories.update');
+    });
 
-Route::get('tour-categories/{category}/edit', [TourCategoryController::class, 'edit'])
-    ->name('tour-categories.edit');
-
-Route::put('tour-categories/{category}', [TourCategoryController::class, 'update'])
-    ->name('tour-categories.update');
-
-Route::delete('tour-categories/{category}', [TourCategoryController::class, 'destroy'])
-    ->name('tour-categories.destroy');
+    Route::middleware('can:admin.tour-categories.destroy')->group(function () {
+        Route::delete('tour-categories/{category}', [TourCategoryController::class, 'destroy'])
+            ->name('tour-categories.destroy');
+    });
 
     // Tour management.
     Route::resource('tours', TourController::class)->except(['show']); 
