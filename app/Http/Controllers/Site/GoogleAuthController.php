@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -44,12 +45,16 @@ class GoogleAuthController extends Controller
     {
         $saved = $request->session()->pull('google_oauth');
         if (! $this->configured() || ! is_array($saved)) {
+            Log::warning('Google login failed: session lost (open the site with the same address you started from, e.g. always localhost:8000) or keys missing.');
+
             return $this->back('failed');
         }
         if ($request->query('error')) {
             return $this->back('cancelled');
         }
         if (! hash_equals((string) $saved['state'], (string) $request->query('state')) || ! $request->query('code')) {
+            Log::warning('Google login failed: state or code missing in the callback.');
+
             return $this->back('failed');
         }
 
@@ -61,14 +66,22 @@ class GoogleAuthController extends Controller
                 'redirect_uri' => $this->callbackUrl(),
                 'grant_type' => 'authorization_code',
             ]);
+            if (! $token->successful()) {
+                // Google's own reason, e.g. invalid_client (wrong secret) or redirect_uri_mismatch. No secrets are logged.
+                Log::warning('Google login failed at token step: HTTP ' . $token->status() . ' ' . $token->json('error') . ' - ' . $token->json('error_description')
+                    . ' | redirect_uri sent: ' . $this->callbackUrl());
+            }
             $access = $token->successful() ? (string) $token->json('access_token') : '';
             $info = $access !== '' ? Http::withToken($access)->timeout(15)->get(self::INFO_URL) : null;
         } catch (\Throwable $e) {
             report($e);
+            Log::warning('Google login failed, could not reach Google: ' . $e->getMessage());
 
             return $this->back('failed');
         }
         if (! $info || ! $info->successful()) {
+            Log::warning('Google login failed at profile step' . ($info ? ': HTTP ' . $info->status() : ': no access token.'));
+
             return $this->back('failed');
         }
 

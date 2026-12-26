@@ -24,7 +24,7 @@ class HealthIntakeController extends Controller
             return redirect()->route('admin.bookings.show', $booking)->with('error', $e->getMessage());
         }
 
-        $booking->load(['user', 'travelers' => fn ($q) => $q->orderByDesc('is_lead')->orderBy('id')]);
+        $booking->load(['user', 'healthItems', 'travelers' => fn ($q) => $q->orderByDesc('is_lead')->orderBy('id')]);
 
         $history = $request->user()->can('admin.health.access_log')
             ? HealthAccessLog::query()->where('booking_id', $booking->id)->orderByDesc('id')->limit(30)->get()
