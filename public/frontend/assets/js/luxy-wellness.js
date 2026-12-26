@@ -96,7 +96,7 @@
     list = w.LUXY_DB.packages.filter(function (t) { return t.type === 'wellness'; }).map(function (t) {
       return { id: t.slug, slug: t.slug, source: 'db', category: t.category, tourLike: t, usd: t.usd, days: t.days_count, nights: t.nights, plus: false,
         label: t.badge, name: t.name, short: t.short, img: t.card, hero: t.hero, alt: t.name, dest: t.dest, focus: t.focus, lead: t.lead, overview: t.overview,
-        treatments: t.days.map(function (d) { return [d.t, d.s]; }), inclusions: t.include, exclude: t.exclude, glance: t.facts, note: NOTE, sampleDay: SAMPLE_DAY };
+        treatments: t.days.map(function (d) { return [d.t, d.s]; }), inclusions: t.include, exclude: t.exclude, glance: t.facts, note: t.treatmentNote || NOTE, sampleDay: SAMPLE_DAY };
     });
   }
 

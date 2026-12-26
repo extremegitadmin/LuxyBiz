@@ -72,9 +72,7 @@ class TourPackageController extends Controller
             ]);
             $this->syncRelations($package, $request);
         });
-        return redirect()
-            ->route('admin.tour-packages.index')
-            ->with('success', 'Package saved as Draft.');
+        return $this->saved($request, 'Package saved as Draft.');
     }
 
     public function edit(TourPackage $package)
@@ -102,7 +100,15 @@ class TourPackageController extends Controller
             $this->syncRelations($package, $request);
         });
 
-        return redirect()->route('admin.tour-packages.index')->with('success', 'Package updated.');
+        return $this->saved($request, 'Package updated.');
+    }
+
+    /** The form saves in the background, so it gets the target URL as JSON. */
+    private function saved(Request $request, string $message)
+    {
+        $redirect = redirect()->route('admin.tour-packages.index')->with('success', $message);
+
+        return $request->expectsJson() ? response()->json(['redirect' => $redirect->getTargetUrl()]) : $redirect;
     }
 
     public function destroy(TourPackage $package)
@@ -198,9 +204,11 @@ class TourPackageController extends Controller
             'short_description',
             'tagline',
             'overview',
-            'personal_information',
+            'good_to_know',
+            'treatment_note',
         ]) + [
             'is_featured'   => $request->boolean('is_featured'),
+            'is_senior_friendly' => $request->boolean('is_senior_friendly'),
             'default_price' => $this->defaultPrice($request),
         ];
     }
@@ -215,7 +223,7 @@ class TourPackageController extends Controller
 
     private function uniqueSlug(string $title): string
     {
-        $slug = Str::slug($title);
+        $slug = Str::limit(Str::slug($title), 240, '');
 
         return TourPackage::where('slug', $slug)->exists()
             ? $slug . '-' . Str::lower(Str::random(4))

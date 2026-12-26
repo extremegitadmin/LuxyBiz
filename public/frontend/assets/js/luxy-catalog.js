@@ -170,10 +170,13 @@
     return rate === null ? null : Number(amount) * rate;
   }
   var tierNames = { silver: 'Silver Comfort', gold: 'Gold Premium', platinum: 'Platinum Signature' };
-  function priceForTier(tour, tier) {
+  function priceForTier(tour, tier, date) {
     if (tour.db) {   /* admin prices are in INR; show them exactly */
       var match = tour.tiers.filter(function (x) { return x.key === tier; })[0];
       var inr = match ? match.inr : tour.priceInr;
+      /* Season covering the travel date: added to a tier price, replaces the price of a package without tiers. */
+      var season = date && (tour.seasons || []).filter(function (s) { return date >= s.start && date <= s.end; })[0];
+      if (season) inr = match ? inr + season.price : season.price;
       return { usd: inr / (exchangeRate || DB.usdInr), inr: inr };
     }
     var multiplier = Object.prototype.hasOwnProperty.call(tierMultipliers, tier) ? tierMultipliers[tier] : tierMultipliers.silver;

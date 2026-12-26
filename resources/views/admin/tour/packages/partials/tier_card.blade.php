@@ -2,7 +2,11 @@
 <div class="card mb-3 tier-card" data-index="{{ $t }}">
     <div class="card-header d-flex justify-content-between align-items-center">
         <strong>Tier</strong>
-        <button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove tier</button>
+        <div class="d-flex gap-2 align-items-center">
+            <select class="form-select form-select-sm w-auto copy-source" aria-label="Copy details from another tier"><option value="">Copy details from…</option></select>
+            <button type="button" class="btn btn-sm btn-outline-primary duplicate-tier">Duplicate</button>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove tier</button>
+        </div>
     </div>
     <div class="card-body">
         <input type="hidden" name="tiers[{{ $t }}][id]" value="{{ $tier['id'] ?? '' }}">
@@ -18,7 +22,7 @@
             </div>
             <div class="col-12">
                 <label class="form-label">Tier description (shown on the tier card)</label>
-                <textarea name="tiers[{{ $t }}][description]" rows="2" maxlength="500" class="form-control" placeholder="Comfortable 3-star equivalent stays and essential services.">{{ $tier['description'] ?? '' }}</textarea>
+                <textarea name="tiers[{{ $t }}][description]" rows="2" maxlength="1500" class="form-control" placeholder="Comfortable 3-star equivalent stays and essential services.">{{ $tier['description'] ?? '' }}</textarea>
             </div>
         </div>
 

@@ -170,7 +170,7 @@
                         'seasons' => ['event', 'Seasons'],
                         'overview' => ['article', 'Overview'],
                         'gallery' => ['photo_library', 'Gallery'],
-                        'personal' => ['person', 'Personal'],
+                        
                     ];
                 @endphp
 

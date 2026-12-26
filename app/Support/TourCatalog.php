@@ -56,7 +56,7 @@ class TourCatalog
     public static function packages(): Collection
     {
         return once(fn () => TourPackage::with([
-                'category', 'subcategory', 'objective', 'images', 'facts', 'itineraries', 'inclusions', 'exclusions',
+                'category', 'subcategory', 'objective', 'images', 'facts', 'seasons', 'itineraries', 'inclusions', 'exclusions',
                 'tiers.itineraries', 'tiers.inclusions', 'tiers.exclusions',
             ])
             ->where('status', 'published')
@@ -147,7 +147,12 @@ class TourCatalog
             'nights' => (int) $p->nights,
             'days_count' => (int) $p->days,
             'priceInr' => $tiers ? $tiers[0]['inr'] : $p->effectiveDefaultPrice(),
-            'senior' => false,
+            'senior' => (bool) $p->is_senior_friendly,
+            'treatmentNote' => (string) $p->treatment_note,
+            'seasons' => $p->seasons->map(fn ($s) => [
+                'start' => $s->start_date->toDateString(), 'end' => $s->end_date->toDateString(), 'price' => (float) $s->price,
+            ])->values()->all(),
+            'tiered' => (bool) $tiers,
             'short' => (string) $p->short_description,
             'card' => self::image($card),
             'hero' => self::image($hero),
@@ -159,7 +164,9 @@ class TourCatalog
             'days' => $tiers ? $tiers[0]['days'] : self::days($p->itineraries),
             'include' => $tiers ? $tiers[0]['include'] : $p->inclusions->pluck('item')->all(),
             'exclude' => $tiers ? $tiers[0]['exclude'] : $p->exclusions->pluck('item')->all(),
-            'know' => array_map(fn ($text) => ['Before you travel', $text], self::paragraphs($p->personal_information)),
+            'know' => $p->good_to_know === null
+                ? array_map(fn ($text) => ['Before you travel', $text], self::paragraphs($p->personal_information))
+                : array_map(fn ($r) => [(string) ($r['title'] ?? ''), (string) ($r['text'] ?? '')], $p->good_to_know),
             'tiers' => $tiers,
         ];
     }
