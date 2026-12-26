@@ -66,10 +66,18 @@
     $factsData = old('facts', $package->exists
         ? $package->facts->map(fn ($f) => ['label' => $f->label, 'value' => $f->value])->all()
         : $defaultFacts);
+
+    // Until first saved, "Good to know" starts from the old Personal information text.
+    $legacy = collect(preg_split('/<\/p>|<br\s*\/?>|\R+/i', (string) $package->personal_information))
+        ->map(fn ($p) => trim(html_entity_decode(strip_tags($p))))->filter()
+        ->map(fn ($p) => ['title' => 'Before you travel', 'text' => $p])->values()->all();
+    $pairs = [
+        'good_to_know' => old('good_to_know', $package->good_to_know ?? $legacy),
+    ];
 @endphp
 
 <ul class="nav nav-tabs tour-form-tabs mb-3" role="tablist">
-    @foreach (['basic' => 'Basic details', 'overview' => 'Overview', 'gallery' => 'Gallery', 'personal' => 'Personal information', 'seasons' => 'Seasons', 'tiers' => 'Tiers', 'details' => 'Itinerary & inclusions'] as $id => $label)
+    @foreach (['basic' => 'Basic details', 'overview' => 'Overview', 'gallery' => 'Gallery', 'seasons' => 'Seasons', 'tiers' => 'Tiers', 'details' => 'Itinerary & inclusions'] as $id => $label)
         <li class="nav-item {{ ($id === 'tiers' && ! $usesTiers) || ($id === 'details' && $usesTiers) ? 'd-none' : '' }}" data-nav="{{ $id }}" role="presentation">
             <button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-{{ $id }}" type="button" role="tab">{{ $label }}</button>
         </li>
@@ -106,7 +114,7 @@
             </div>
             <div class="col-md-5">
                 <label class="form-label">Package title</label>
-                <input type="text" id="package_title" name="title" class="form-control" value="{{ old('title', $package->title) }}" required>
+                <input type="text" id="package_title" name="title" maxlength="255" class="form-control" value="{{ old('title', $package->title) }}" required>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Slug</label>
@@ -133,7 +141,7 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label">Location</label>
-                <input type="text" name="location" class="form-control" value="{{ old('location', $package->location) }}">
+                <input type="text" name="location" maxlength="400" class="form-control" value="{{ old('location', $package->location) }}">
             </div>
             <div class="col-md-3">
                 <label class="form-label">Days</label>
@@ -150,7 +158,7 @@
             </div>
             <div class="col-md-12">
                 <label class="form-label">Short description</label>
-                <textarea name="short_description" rows="2" maxlength="500" class="form-control">{{ old('short_description', $package->short_description) }}</textarea>
+                <textarea name="short_description" rows="3" maxlength="1000" class="form-control">{{ old('short_description', $package->short_description) }}</textarea>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Cover image (listing card)</label>
@@ -169,6 +177,11 @@
                         Active (visible on the website)
                     </label>
                 </div>
+                <input type="hidden" name="is_senior_friendly" value="0">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="is_senior_friendly" value="1" id="is_senior_friendly" @checked(old('is_senior_friendly', $package->is_senior_friendly))>
+                    <label class="form-check-label" for="is_senior_friendly">Senior / Elderly-Friendly</label>
+                </div>
                 <input type="hidden" name="is_featured" value="0">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="is_featured" @checked(old('is_featured', $package->is_featured))>
@@ -182,7 +195,7 @@
     {{-- OVERVIEW --}}
     <div class="tab-pane fade" id="tab-overview" role="tabpanel">
         <label class="form-label">Headline</label>
-        <input type="text" name="tagline" class="form-control mb-3" maxlength="255" value="{{ old('tagline', $package->tagline) }}"
+        <input type="text" name="tagline" class="form-control mb-3" maxlength="500" value="{{ old('tagline', $package->tagline) }}"
                placeholder="Cool air, slow mornings and a landscape that rewards unhurried travel.">
 
         <label class="form-label">Overview text</label>
@@ -197,6 +210,22 @@
             @endforeach
         </div>
         <button type="button" class="btn btn-sm btn-outline-primary" data-add="fact">Add fact</button>
+
+        @foreach (['good_to_know' => ['Good to know', 'Shown in the "Good to know" section of the travel page.']] as $field => [$heading, $help])
+            <h6 class="mt-4">{{ $heading }}</h6>
+            <p class="text-muted small mb-2">{{ $help }}</p>
+            <div id="{{ $field }}-wrap">
+                @foreach ($pairs[$field] as $k => $row)
+                    @include('admin.tour.packages.partials.pair_row', compact('field', 'k', 'row'))
+                @endforeach
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-pair="{{ $field }}">Add item</button>
+            <template id="tpl-{{ $field }}">@include('admin.tour.packages.partials.pair_row', ['field' => $field, 'k' => '__K__', 'row' => []])</template>
+        @endforeach
+
+        <label class="form-label mt-4">Treatment note (wellness)</label>
+        <p class="text-muted small mb-2">The treatment list itself comes from the rows in "Itinerary &amp; inclusions". Leave empty to show the standard note.</p>
+        <textarea name="treatment_note" rows="3" maxlength="1500" class="form-control">{{ old('treatment_note', $package->treatment_note) }}</textarea>
     </div>
 
     {{-- GALLERY --}}
@@ -220,12 +249,6 @@
                 @endforeach
             </div>
         @endif
-    </div>
-
-    {{-- PERSONAL INFORMATION --}}
-    <div class="tab-pane fade" id="tab-personal" role="tabpanel">
-        <label class="form-label">Personal information</label>
-        <textarea name="personal_information" rows="10" class="form-control">{{ old('personal_information', $package->personal_information) }}</textarea>
     </div>
 
     {{-- SEASONS --}}
@@ -724,3 +747,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
+@include('admin.tour.packages.partials.form_extras')

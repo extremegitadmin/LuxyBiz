@@ -31,13 +31,14 @@ document.documentElement.className += ' js';
   }
   var price;
   function renderPackagePrices() {
-    price = CAT.priceForTier(t, selectedTier ? tier : 'silver');
+    price = CAT.priceForTier(t, selectedTier ? tier : 'silver', $('#b-date').value);
     $('#pp-price').textContent = CU.formatUSD(price.usd);
     [$('#b-price'), $('#mb-price')].forEach(function (element) {
       element.textContent = CU.formatUSD(price.usd);
     });
   }
   renderPackagePrices();
+  $('#b-date').addEventListener('change', renderPackagePrices);
   CAT.exchangeRateReady.then(renderPackagePrices);
   document.addEventListener('luxybiz:currency-changed', renderPackagePrices);
   document.addEventListener('luxybiz:exchange-rate-updated', renderPackagePrices);

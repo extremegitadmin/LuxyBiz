@@ -63,12 +63,13 @@
   }); */
   var widget = null;
   function update() {
-    var price = (p.plus ? 'From ' : '') + money(W.tierUsd(p));
+    var price = (p.plus ? 'From ' : '') + money(C.priceForTier(p.tourLike, 'silver', $('#b-date').value).usd);
     /* $('#b-tier').textContent = p.accom[tier][0] + ' tier';  (tiers disabled) */
     $('#b-price').textContent = price;
     $('#mb-price').textContent = price;
   }
   update();
+  $('#b-date').addEventListener('change', update);
 
   /* ---- You may also like: the three closest other wellness packages by length (hidden if fewer than 2) ---- */
   var rel = W.list.filter(function (o) { return o.id !== p.id; })

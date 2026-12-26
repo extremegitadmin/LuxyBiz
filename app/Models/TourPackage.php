@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TourPackage extends Model
 {
     protected $guarded = [];
-    protected $casts = [ 'is_featured' => 'boolean'];
+    protected $casts = [ 'is_featured' => 'boolean', 'is_senior_friendly' => 'boolean', 'good_to_know' => 'array'];
     public function objective(): BelongsTo
     {
         return $this->belongsTo(Objective::class);

@@ -48,6 +48,11 @@ class TourPackageRequest extends FormRequest
             ->filter(fn ($d) => filled($d['title'] ?? null) || filled($d['description'] ?? null))
             ->values()->all();
 
+        foreach (['good_to_know'] as $key) {
+            $this->merge([$key => collect($this->input($key, []))
+                ->filter(fn ($r) => filled($r['title'] ?? null) || filled($r['text'] ?? null))->values()->all()]);
+        }
+
         $this->merge([
             'seasons'     => $seasons,
             'tiers'       => $this->usesTiers() ? $tiers : [],
@@ -66,14 +71,17 @@ class TourPackageRequest extends FormRequest
                     ->where('tour_category_id', $this->input('tour_category_id')),
             ],
             'title'                => 'required|string|max:255',
-            'location'             => 'nullable|string|max:255',
+            'location'             => 'nullable|string|max:400',
             'default_price'        => 'nullable|numeric|min:0|max:99999999',
             'days'                 => 'required|integer|min:1',
             'nights'               => 'required|integer|min:0',
-            'short_description'    => 'nullable|string|max:500',
+            'short_description'    => 'nullable|string|max:1000',
             'overview'             => 'nullable|string',
-            'personal_information' => 'nullable|string',
-            'tagline'              => 'nullable|string|max:255',
+            'good_to_know'         => 'nullable|array',
+            'good_to_know.*.title' => 'nullable|string|max:400',
+            'good_to_know.*.text'  => 'nullable|string|max:1500',
+            'treatment_note'       => 'nullable|string|max:1500',
+            'tagline'              => 'nullable|string|max:500',
             // 'status'               => 'nullable|boolean',
             'is_featured'          => 'nullable|boolean',
             'cover_image'          => 'nullable|image|max:4096',
@@ -81,7 +89,7 @@ class TourPackageRequest extends FormRequest
             // Overview key facts (Starts and ends, Best months, Pace...)
             'facts'                => 'nullable|array',
             'facts.*.label'        => 'required|string|max:100',
-            'facts.*.value'        => 'nullable|string|max:255',
+            'facts.*.value'        => 'nullable|string|max:400',
 
             'gallery'          => 'nullable|array',
             'gallery.*'        => 'image|max:4096',
@@ -102,12 +110,12 @@ class TourPackageRequest extends FormRequest
             return $rules + [
                 'itineraries'               => 'nullable|array',
                 'itineraries.*.day_number'  => 'required|integer|min:1',
-                'itineraries.*.title'       => 'required|string|max:255',
-                'itineraries.*.description' => 'nullable|string',
+                'itineraries.*.title'       => 'required|string|max:400',
+                'itineraries.*.description' => 'nullable|string|max:1500',
                 'included'                  => 'nullable|array',
-                'included.*'                => 'nullable|string|max:255',
+                'included.*'                => 'nullable|string|max:400',
                 'excluded'                  => 'nullable|array',
-                'excluded.*'                => 'nullable|string|max:255',
+                'excluded.*'                => 'nullable|string|max:400',
             ];
         }
 
@@ -117,17 +125,17 @@ class TourPackageRequest extends FormRequest
             'tiers.*.id'                         => 'nullable|integer',
             'tiers.*.name'                       => 'required|string|max:100',
             'tiers.*.price'                      => 'required|numeric|min:0',
-            'tiers.*.description'                => 'nullable|string|max:500',
+            'tiers.*.description'                => 'nullable|string|max:1500',
             'tiers.*.highlights'                 => 'nullable|array',
-            'tiers.*.highlights.*'               => 'nullable|string|max:150',
+            'tiers.*.highlights.*'               => 'nullable|string|max:400',
             'tiers.*.itineraries'                => 'nullable|array',
             'tiers.*.itineraries.*.day_number'   => 'required|integer|min:1',
-            'tiers.*.itineraries.*.title'        => 'required|string|max:255',
-            'tiers.*.itineraries.*.description'  => 'nullable|string',
+            'tiers.*.itineraries.*.title'        => 'required|string|max:400',
+            'tiers.*.itineraries.*.description'  => 'nullable|string|max:1500',
             'tiers.*.included'                   => 'nullable|array',
-            'tiers.*.included.*'                 => 'nullable|string|max:255',
+            'tiers.*.included.*'                 => 'nullable|string|max:400',
             'tiers.*.excluded'                   => 'nullable|array',
-            'tiers.*.excluded.*'                 => 'nullable|string|max:255',
+            'tiers.*.excluded.*'                 => 'nullable|string|max:400',
         ];
     }
 
