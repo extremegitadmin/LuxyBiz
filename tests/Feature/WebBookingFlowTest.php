@@ -92,6 +92,27 @@ class WebBookingFlowTest extends TestCase
         Notification::assertSentTo(new AnonymousNotifiable, WebBookingNotification::class, fn ($n, $ch, $notifiable) => ($notifiable->routes['mail'] ?? null) === 'boss@luxy.test');
     }
 
+    public function test_ticked_health_entries_are_saved_with_the_booking(): void
+    {
+        $diabetes = \App\Models\HealthIntakeItem::where('name', 'Diabetes')->value('id');
+        $q = $this->quote();
+        $r = $this->postJson('/api/site/bookings', [
+            'quoteId' => $q['quoteId'], 'contact' => ['name' => 'Meera Nair', 'email' => 'h@example.test'],
+            'travellers' => ['details' => [['type' => 'adult', 'name' => 'Meera Nair']]],
+            'healthIssues' => [$diabetes, 99999], 'healthIntake' => 'On insulin',
+        ])->assertCreated()->json();
+
+        $booking = Booking::where('reference', $r['bookingId'])->firstOrFail();
+        // the ticked master entry is saved on its own (the unknown id is ignored), with its master id and name
+        $this->assertSame(['Diabetes'], $booking->healthItems()->pluck('name')->all());
+        $this->assertSame($diabetes, (int) $booking->healthItems()->value('health_intake_item_id'));
+        // the message is saved on the lead traveller (encrypted at rest) and is NOT in the plain booking notes
+        $this->assertSame('On insulin', $booking->travelers()->where('is_lead', true)->first()->health_notes);
+        $this->assertStringNotContainsString('insulin', (string) $booking->notes);
+        $this->assertStringNotContainsString('Diabetes', (string) $booking->notes);
+        $this->assertNotSame('On insulin', \DB::table('booking_travelers')->where('booking_id', $booking->id)->where('is_lead', true)->value('health_notes'));
+    }
+
     public function test_pay_without_keys_still_keeps_the_booking_and_says_why(): void
     {
         $r = $this->submit();

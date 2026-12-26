@@ -198,26 +198,36 @@ class SiteBookingService
         // The quote decides the headcount and the child ages (they set the price); the form only supplies names.
         $rows = $this->rowsFor($q, $details, $contact);
 
-        // Ticked health & intake entries: only ids that exist in the master count; the names are what staff read.
-        $healthNames = empty($in['healthIssues']) ? [] : \App\Models\HealthIntakeItem::query()->whereIn('id', (array) $in['healthIssues'])->ordered()->pluck('name')->all();
+        // Health & intake: the ticked master entries (only ids that exist in the master count) and the free-text message.
+        // Both are restricted data: they are saved on their own (not in the plain booking notes) and read on the Health and intake page.
+        $healthItems = empty($in['healthIssues']) ? collect() : \App\Models\HealthIntakeItem::query()->whereIn('id', array_map('intval', (array) $in['healthIssues']))->ordered()->get(['id', 'name']);
+        $healthMessage = trim((string) ($in['healthIntake'] ?? ''));
 
         $notes = trim(implode("\n", array_filter([
             ! empty($in['notes']) ? 'Customer notes: ' . $in['notes'] : null,
-            $healthNames ? 'Health & intake: ' . implode('; ', $healthNames) : null,
-            ! empty($in['healthIntake']) ? 'Health notes: ' . $in['healthIntake'] : null,
         ])));
 
         try {
-            $booking = DB::transaction(function () use ($package, $tier, $q, $rows, $contact, $notes, $signedIn) {
+            $booking = DB::transaction(function () use ($package, $tier, $q, $rows, $contact, $notes, $signedIn, $healthItems, $healthMessage) {
                 // A signed-in customer owns the booking; a guest is matched (or created) by email.
                 $customer = $signedIn ?? app(CustomerDirectory::class)->findOrCreate(
                     (string) ($contact['name'] ?? ''), (string) ($contact['email'] ?? ''), $contact['phone'] ?? null, null,
                 )[0];
 
-                return $this->engine->create([
+                $created = $this->engine->create([
                     'tour_package_id' => $package->id, 'tour_package_tier_id' => $tier->id, 'travel_start_date' => $q['s'], 'currency' => $q['cur'],
                     'room_mode' => $q['r'], 'booking_type' => $q['ty'], 'travelers' => $rows, 'notes' => $notes ?: null,
                 ], 'web', $customer);
+
+                // The message goes on the lead traveller's health notes (stored encrypted); the ticked entries go in their own table.
+                if ($healthMessage !== '') {
+                    ($created->travelers()->where('is_lead', true)->first() ?? $created->travelers()->orderBy('id')->first())?->update(['health_notes' => $healthMessage]);
+                }
+                foreach ($healthItems as $item) {
+                    $created->healthItems()->create(['health_intake_item_id' => $item->id, 'name' => $item->name]);
+                }
+
+                return $created;
             });
         } catch (\DomainException $e) {
             return ['accepted' => false, 'reason' => 'rejected', 'message' => $e->getMessage()];

@@ -130,6 +130,12 @@ class Booking extends Model
         return $this->hasMany(BookingTraveler::class);
     }
 
+    /** Health & intake master entries the customer ticked when booking (restricted data). */
+    public function healthItems(): HasMany
+    {
+        return $this->hasMany(BookingHealthItem::class)->orderBy('id');
+    }
+
     /** Travelers who are still travelling (not cancelled on their own). */
     public function activeTravelers(): HasMany
     {

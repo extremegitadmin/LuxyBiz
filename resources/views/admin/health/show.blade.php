@@ -54,6 +54,18 @@
         </div>
     </div>
 
+    <div class="card rounded-4 mb-4" id="health-issues">
+        <div class="card-body p-4">
+            <h5 class="mb-1 fw-semibold">Health issues or support needs ticked by the customer</h5>
+            <div class="form-text mb-3">Chosen on the booking page from the Health &amp; intake master list.</div>
+            @forelse ($booking->healthItems as $item)
+                <span class="badge bg-light text-dark border fs-6 fw-normal me-1 mb-1">{{ $item->name }}</span>
+            @empty
+                <div class="text-secondary">Nothing was ticked.</div>
+            @endforelse
+        </div>
+    </div>
+
     @forelse ($booking->travelers as $t)
         <div class="card rounded-4 mb-4" id="traveler-{{ $t->id }}">
             <div class="card-body p-4">
