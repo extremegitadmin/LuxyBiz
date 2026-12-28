@@ -15,8 +15,17 @@
         </div>
         <div><h3>Account &amp; legal</h3><ul>
             <li><a href="{{ route('auth') }}#login" data-acct-link>Login / Account</a></li>
-            <li><a href="{{ route('home') }}#contact">Privacy</a></li>
-            <li><a href="{{ route('home') }}#contact">Terms</a></li>
+            <li>
+                <a href="{{ route('privacypolicy') }}">Privacy Policy</a>
+            </li>
+
+            <li>
+                <a href="{{ route('cancellationpolicy') }}">Cancellation Policy</a>
+            </li>
+
+            <li>
+                <a href="{{ route('termsconditions') }}">Terms and Conditions</a>
+            </li>
         </ul></div>
     </div>
     <div class="fbase"><span>&copy; {{ date('Y') }} LuxyBiz Tours &amp; Wellness</span></div>

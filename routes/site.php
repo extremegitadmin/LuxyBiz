@@ -26,6 +26,10 @@
     Route::view('/my-bookings', 'pages.my-bookings')->name('my-bookings');
     Route::view('/packages', 'pages.packages')->name('packages');
 
+    Route::view('/privacy-policy', 'pages.privacy-policy')->name('privacypolicy');
+    Route::view('/terms-and-conditions', 'pages.terms-and-conditions')->name('termsconditions');
+    Route::view('/cancellation-policy', 'pages.cancellation-policy')->name('cancellationpolicy');
+
     // Tour pages.
     Route::controller(TourPageController::class)->prefix('packages/{category}')->group(function () {
         Route::get('/', 'listing')->name('packages.category');
