@@ -263,7 +263,7 @@
     if (promo && promo.valid &&
         (!Number.isFinite(pricing.originalTotal) || pricing.originalTotal <= pricing.total ||
          !Number.isFinite(pricing.discountAmount) || pricing.discountAmount <= 0 ||
-         pricing.discountPercent !== 10 || pricing.promoCode !== promo.code)) {
+         pricing.promoCode !== promo.code)) {
       throw new Error('The backend returned an incomplete promo discount.');
     }
     currentQuote = quote;
@@ -285,14 +285,14 @@
     $('#promo-discount-line').hidden = !promoApplied;
     $('#price-original-total').hidden = !promoApplied;
     if (promoApplied) {
-      $('#promo-discount-label').textContent = 'Promo discount (' + promo.code + ', ' + pricing.discountPercent + '%)';
+      $('#promo-discount-label').textContent = 'Promo discount (' + promo.code + ')';
       $('#promo-discount-total').textContent = '−' + formatQuotePrice(pricing.discountAmount, pricing.currency);
       $('#price-original-total').textContent = formatQuotePrice(pricing.originalTotal, pricing.currency);
-      promoStatus.textContent = promo.code + ' applied: ' + pricing.discountPercent + '% off your total.';
+      promoStatus.textContent = promo.code + ' applied: ' + formatQuotePrice(pricing.discountAmount, pricing.currency) + ' off.';
     } else if (promo && !promo.valid) {
       promoStatus.textContent = promo.message || ('Promo code ' + promo.code + ' is not valid.');
     } else {
-      promoStatus.textContent = demoMode ? 'Use code LUXY10 for 10% off your total.' : '';
+      promoStatus.textContent = '';
     }
     $('#total-label').textContent = guests.insuranceMode ? 'Total including GST and insurance' : 'Total including GST';
     $('#insurance-price-line').hidden = !guests.insuranceMode;

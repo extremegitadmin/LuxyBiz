@@ -185,8 +185,10 @@ return [
         ],
 
         'Health & intake master' => [
-            'admin.health_intake_master.view' => 'View the health & intake master text',
-            'admin.health_intake_master.edit' => 'Change the health & intake master text',
+            'admin.health_intake_master.view'   => 'View the health & intake master list',
+            'admin.health_intake_master.create' => 'Add health & intake master entries',
+            'admin.health_intake_master.edit'   => 'Edit health & intake master entries',
+            'admin.health_intake_master.delete' => 'Delete health & intake master entries',
         ],
         
         'GST rates' => [

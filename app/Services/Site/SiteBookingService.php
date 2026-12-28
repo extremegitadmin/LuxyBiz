@@ -135,15 +135,14 @@ class SiteBookingService
         if ($promoCode !== '') {
             $p = $this->promos->check($promoCode);
             $promo = ['code' => strtoupper($promoCode), 'valid' => $p['valid'], 'message' => $p['message']];
-            if ($p['valid'] && $p['percent'] > 0) {
-                // The discount comes off the price before GST, so GST is charged on what the customer really pays.
-                $discount = round($quote->subtotal * $p['percent'] / 100, 2);
-                $net = round($quote->subtotal - $discount, 2);
-                $gst = round($net * (float) $b['gst_rate'] / 100, 2);
-                $pricing += ['originalTotal' => $quote->total, 'discountAmount' => round($quote->total - ($net + $gst), 2), 'discountPercent' => $p['percent'], 'promoCode' => strtoupper($promoCode)];
-                $pricing['packageSubtotal'] = $net;
-                $pricing['gstAmount'] = $gst;
-                $pricing['total'] = round($net + $gst, 2);
+            if ($p['valid']) {
+                // A fixed INR amount comes off the package price before GST, so GST is charged on what the customer really pays.
+                $m = PromoCodeCheck::apply($quote->subtotal, (float) $b['gst_rate'], $p['amount'], (float) ($b['exchange_rate'] ?? 1), $quote->insuranceAmount);
+                if ($m['discount'] > 0) {
+                    $pricing += ['originalTotal' => $quote->total, 'discountAmount' => $m['discount'], 'discountType' => 'fixed', 'promoCode' => strtoupper($promoCode)];
+                    $pricing['gstAmount'] = $m['gst'];
+                    $pricing['total'] = $m['total'];     // packageSubtotal stays the list price; the discount is its own line
+                }
             }
         }
         $out['pricing'] = $pricing;
@@ -217,6 +216,7 @@ class SiteBookingService
                 $created = $this->engine->create([
                     'tour_package_id' => $package->id, 'tour_package_tier_id' => $tier->id, 'travel_start_date' => $q['s'], 'currency' => $q['cur'],
                     'room_mode' => $q['r'], 'booking_type' => $q['ty'], 'travelers' => $rows, 'notes' => $notes ?: null,
+                    'promo_code' => $q['promo'] ?? null,
                 ], 'web', $customer);
 
                 // The message goes on the lead traveller's health notes (stored encrypted); the ticked entries go in their own table.

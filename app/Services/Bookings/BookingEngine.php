@@ -318,6 +318,29 @@ class BookingEngine
                 $quote = $this->quote($tour, $departure, count($travelers), $insurance, $ignoreCutoff);
             }
 
+            // A promo code from the Promocode master: a fixed INR amount off the package price, taken before GST.
+            // It is checked again here (never trusted from the browser) with the same maths the website quote used.
+            $promoCode = null;
+            $promoDiscount = 0.0;
+            $subtotal = $quote->subtotal;
+            $gstAmount = $quote->gstAmount;
+            $total = $quote->total;
+            $code = trim((string) ($data['promo_code'] ?? ''));
+            if ($code !== '' && $package) {
+                $p = app(\App\Services\Site\PromoCodeCheck::class)->check($code);
+                if ($p['valid']) {
+                    $m = \App\Services\Site\PromoCodeCheck::apply((float) $quote->subtotal, (float) ($quote->breakdown['gst_rate'] ?? 0), $p['amount'],
+                        (float) ($quote->breakdown['exchange_rate'] ?? 1), (float) $quote->insuranceAmount);
+                    if ($m['discount'] > 0) {
+                        $promoCode = strtoupper($code);
+                        $promoDiscount = $m['discount'];
+                        $subtotal = $m['net'];
+                        $gstAmount = $m['gst'];
+                        $total = $m['total'];
+                    }
+                }
+            }
+
             $booking = Booking::create([
                 'reference' => Booking::generateReference(),
                 'user_id' => $customer->id,
@@ -325,9 +348,11 @@ class BookingEngine
                 'tour_departure_id' => $departure?->id,
                 'tour_date' => $byDates ? $quote->breakdown['travel_start'] : null,
                 'travelers_count' => $quote->travelers,
-                'subtotal' => $quote->subtotal,
+                'subtotal' => $subtotal,
+                'promo_code' => $promoCode,
+                'promo_discount' => $promoDiscount,
                 'insurance_amount' => $quote->insuranceAmount,
-                'total_amount' => $quote->total,
+                'total_amount' => $total,
                 'currency' => $quote->currency,
                 'status' => 'pending',
                 'payment_status' => 'unpaid',
@@ -335,7 +360,7 @@ class BookingEngine
                 'insurance_selected' => $quote->insuranceAmount > 0,
                 'created_by' => $source === 'csr' ? $by?->id : null,
                 'notes' => $this->clean($data['notes'] ?? null, 2000),
-            ] + ($package ? $this->pricedFields($package, $departure, $quote) : []));
+            ] + ($package ? $this->pricedFields($package, $departure, $quote, $gstAmount, $promoCode, $promoDiscount) : []));
 
             // Priced bookings: each traveler keeps their own price (children 0), taken from the quote's lines in order.
             $queues = ['adult' => [], 'child' => []];
@@ -349,7 +374,9 @@ class BookingEngine
                 BookingTraveler::create([
                     'booking_id' => $booking->id,
                     'is_lead' => $i === 0,
-                    'price' => $line['price'] ?? $quote->unitPrice,   // this traveler's own package price (used by individual cancellation)
+                    // this traveler's own package price (used by individual cancellation). With a promo it is scaled down by the same
+                    // share, so a cancelled traveler is never refunded more than was really paid for them.
+                    'price' => round(($line['price'] ?? $quote->unitPrice) * ($promoDiscount > 0 && $quote->subtotal > 0 ? $subtotal / $quote->subtotal : 1), 2),
                     'full_name' => $this->clean($row['full_name'], 140),
                     'nationality' => $this->clean($row['nationality'] ?? null, 80),
                     'date_of_birth' => $row['date_of_birth'] ?? null,
@@ -374,7 +401,7 @@ class BookingEngine
     }
 
     /** The extra booking columns for a priced booking (client: dates, tier, room mode, guests, season, GST, currency, rate). */
-    private function pricedFields(TourPackage $package, ?TourDeparture $departure, BookingQuote $quote): array
+    private function pricedFields(TourPackage $package, ?TourDeparture $departure, BookingQuote $quote, ?float $gstAmount = null, ?string $promoCode = null, float $promoDiscount = 0.0): array
     {
         $b = $quote->breakdown ?? [];
 
@@ -394,10 +421,10 @@ class BookingEngine
             'first_adult_price_inr' => $b['first_adult_inr'] ?? null,
             'price_inr' => $b['inr']['subtotal'] ?? null,
             'gst_rate' => $b['gst_rate'] ?? null,
-            'gst_amount' => $quote->gstAmount,
+            'gst_amount' => $gstAmount ?? $quote->gstAmount,
             'exchange_rate' => $b['exchange_rate'] ?? null,
             'exchange_rate_date' => $b['rate_date'] ?? null,
-            'price_breakdown' => $b,
+            'price_breakdown' => $promoCode ? $b + ['promo' => ['code' => $promoCode, 'discount' => $promoDiscount, 'applied_before_gst' => true]] : $b,
         ];
     }
 

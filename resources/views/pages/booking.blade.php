@@ -161,6 +161,8 @@ data-cur="usd"
           </section>
           <section class="checkout-panel" data-checkout-step="2" aria-labelledby="intake-step-heading" hidden>
             <h3 id="intake-step-heading">Health &amp; intake</h3>
+            @php $healthItems = \App\Models\HealthIntakeItem::query()->active()->ordered()->get(); @endphp
+            @if ($healthItems->isNotEmpty())
             <!-- Multi-select dropdown (was a checkbox list). The options are still real checkboxes named "healthIssues", so js/booking.js reads them unchanged. -->
             <div class="fld ms" id="booking-health-issues" data-multiselect data-placeholder="Select health issues or support needs">
               <label id="booking-health-issues-label" for="booking-health-issues-btn">Main health issues or support needs <span>(optional, select all that apply)</span></label>
@@ -170,16 +172,15 @@ data-cur="usd"
                   <svg class="ms-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4"/></svg>
                 </button>
                 <div class="ms-panel" id="booking-health-issues-panel" role="group" aria-labelledby="booking-health-issues-label" hidden>
-                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="wheelchair"><span>Wheelchair or mobility aid</span></label>
-                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="walking-stairs"><span>Difficulty walking long distances or climbing stairs</span></label>
-                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="heart-bp"><span>Heart condition or high blood pressure</span></label>
-                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="diabetes"><span>Diabetes</span></label>
-                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="allergies"><span>Severe allergies (food, medicine or insect)</span></label>
+                  @foreach ($healthItems as $healthItem)
+                  <label class="ms-opt"><input type="checkbox" name="healthIssues" value="{{ $healthItem->id }}"><span>{{ $healthItem->name }}</span></label>
+                  @endforeach
                 </div>
               </div>
               <ul class="ms-chips" aria-label="Selected health issues or support needs" hidden></ul>
               <small class="upload-help" id="booking-health-issues-help">Optional. You can choose more than one. This helps your planner arrange suitable transport, rooms, meals and pace.</small>
             </div>
+            @endif
             <div class="fld">
               <label for="booking-health-intake">Current health message <span>(optional)</span></label>
               <textarea id="booking-health-intake" aria-describedby="booking-health-intake-help" maxlength="1200" rows="5" placeholder="Tell your planner about your current condition, any medication, recent surgery or illness, or anything else we should know."></textarea>
@@ -245,7 +246,7 @@ data-cur="usd"
             <input id="promo-code" type="text" autocomplete="off" maxlength="32" placeholder="Enter promo code">
             <button class="btn sm" id="apply-promo" type="button">Apply</button>
           </div>
-          <p class="promo-status" id="promo-status" role="status" aria-live="polite">Use code LUXY10 for 10% off your total.</p>
+          <p class="promo-status" id="promo-status" role="status" aria-live="polite"></p>
         </div>
         <div class="price-line"><span>Travellers</span><b id="price-count">2 adults</b></div>
         <div class="price-line" id="price-travel-line" hidden><span id="price-travel-label">Travel package</span><b id="price-travel"></b></div>

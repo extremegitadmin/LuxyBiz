@@ -46,6 +46,7 @@ class SiteApiController extends Controller
             'travellers' => ['required', 'array'], 'travellers.details' => ['nullable', 'array', 'max:50'],
             'travellers.details.*.name' => ['nullable', 'string', 'max:140'], 'travellers.details.*.type' => ['nullable', 'in:adult,child'],
             'notes' => ['nullable', 'string', 'max:1500'], 'healthIntake' => ['nullable', 'string', 'max:1500'],
+            'healthIssues' => ['nullable', 'array', 'max:50'], 'healthIssues.*' => ['integer'],
         ]);
         $user = $request->user();
         $signedIn = $user && \App\Services\Bookings\CustomerDirectory::isCustomer($user) ? $user : null;

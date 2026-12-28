@@ -69,7 +69,11 @@
             </div>
             <hr>
             <div class="row g-3 text-center text-sm-start">
-                <div class="col-6 col-md-3"><div class="text-secondary small">Subtotal</div><div class="fw-semibold">{{ number_format($booking->subtotal, 2) }}</div></div>
+                <div class="col-6 col-md-3"><div class="text-secondary small">Subtotal{{ (float) $booking->promo_discount > 0 ? ' (after promo)' : '' }}</div><div class="fw-semibold">{{ number_format($booking->subtotal, 2) }}</div>
+                    @if ((float) $booking->promo_discount > 0)
+                        <div class="small text-success">Promo {{ $booking->promo_code }}: −{{ number_format($booking->promo_discount, 2) }} {{ $booking->currency }}</div>
+                    @endif
+                </div>
                 <div class="col-6 col-md-3"><div class="text-secondary small">Insurance</div><div class="fw-semibold">{{ number_format($booking->insurance_amount, 2) }}</div></div>
                 <div class="col-6 col-md-3"><div class="text-secondary small">Total</div><div class="fw-semibold">{{ number_format($booking->total_amount, 2) }}</div></div>
                 <div class="col-6 col-md-3"><div class="text-secondary small">Paid / balance</div>

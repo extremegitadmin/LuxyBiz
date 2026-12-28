@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    // Shown in emails ("Regards, ..." and the footer), page titles and subjects. A missing or default "Laravel" becomes the brand name.
+    'name' => (($appName = env('APP_NAME')) && $appName !== 'Laravel') ? $appName : 'LuxyBiz Tours & Wellness',
 
     /*
     |--------------------------------------------------------------------------
