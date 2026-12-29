@@ -107,10 +107,11 @@ class DashboardController extends Controller
                     'bookings.status',
                     'bookings.total_amount',
                     'bookings.currency',
-                    'bookings.created_at',
+                    'bookings.booking_date',
+                    'bookings.travel_start_date',
                     'users.name as customer_name',
                 ])
-                ->latest('bookings.created_at');
+                ->latest('bookings.booking_date');
 
             $recentBookings = $recentQuery->limit(6)->get();
 
@@ -119,8 +120,8 @@ class DashboardController extends Controller
                 $month = Carbon::now()->startOfMonth()->subMonths($i);
 
                 $monthQuery = Booking::query()
-                    ->whereYear('created_at', $month->year)
-                    ->whereMonth('created_at', $month->month);
+                    ->whereYear('booking_date', $month->year)
+                    ->whereMonth('booking_date', $month->month);
 
                 $monthlyBookings[] = [
                     'label' => $month->format('M'),
@@ -128,8 +129,8 @@ class DashboardController extends Controller
                 ];
 
                 $revenueQuery = Booking::query()
-                    ->whereYear('created_at', $month->year)
-                    ->whereMonth('created_at', $month->month);
+                    ->whereYear('booking_date', $month->year)
+                    ->whereMonth('booking_date', $month->month);
 
                 if (Schema::hasColumn('bookings', 'payment_status')) {
                     $revenueQuery->where('payment_status', 'paid');

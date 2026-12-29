@@ -734,10 +734,10 @@
             <p>Your business overview and daily operations at a glance.</p>
         </div>
 
-        <div class="dash-date">
-            <span class="material-icons-outlined" style="font-size:16px">calendar_today</span>
-            {{ now()->format('D, d M Y') }}
-        </div>
+        <!--<div class="dash-date">-->
+        <!--    <span class="material-icons-outlined" style="font-size:16px">calendar_today</span>-->
+        <!--    {{ now()->format('D, d M Y') }}-->
+        <!--</div>-->
     </div>
 
 
@@ -1150,6 +1150,7 @@
                             <th>Booking Reference</th>
                             <th>Customer</th>
                             <th>Booking Date</th>
+                            <th>Travel Date</th>
                             <th>Amount</th>
                             <th>Status</th>
                         </tr>
@@ -1174,8 +1175,14 @@
                                 </td>
 
                                 <td>
-                                    {{ $booking->created_at
-                                        ? \Carbon\Carbon::parse($booking->created_at)->format('d M Y')
+                                    {{ $booking->booking_date
+                                        ? \Carbon\Carbon::parse($booking->booking_date)->format('d M Y')
+                                        : '—' }}
+                                </td>
+                                
+                                <td>
+                                    {{ $booking->travel_start_date
+                                        ? \Carbon\Carbon::parse($booking->travel_start_date)->format('d M Y')
                                         : '—' }}
                                 </td>
 
