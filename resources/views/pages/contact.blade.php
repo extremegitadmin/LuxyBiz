@@ -95,7 +95,7 @@ document.addEventListener('submit', function (e) {
   msg.hidden = true;
   Object.keys(errors).forEach(function (k) { document.getElementById(errors[k]).textContent = ''; });
 
-  fetch(@json(route('contact.send', [], false)), {
+  fetch(@json(route('contact.send')), {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) },

@@ -28,14 +28,19 @@ class FulfillmentController extends Controller
             ->get();
 
         $bookings = Booking::query()
-        ->whereDate('tour_date', $date)
-        ->whereIn('status', ['confirmed', 'paid'])
-        ->with([
-            'travelers',
-            'tourPackage:id,title,tour_code',   // id is required for the relation to match
-        ])
-        ->orderBy('booking_date')
-        ->get();
+            ->whereRaw('DATE(COALESCE(travel_start_date)) = ?', [$date])
+            ->where(function ($q) {
+                $q->where('status', 'confirmed')
+                  ->orWhere('payment_status', 'paid');
+            })
+            ->where('status', '!=', 'cancelled')
+            ->with([
+                'travelers',
+                'tourPackage:id,title,tour_code',
+                'healthItems.intakeItem:id,name',
+            ])
+            ->orderBy('booking_date')
+            ->get();
 
         $travelers = $bookings->flatMap->travelers;
 
@@ -47,5 +52,18 @@ class FulfillmentController extends Controller
             ->implode(', '); 
 
         return view('admin.fulfillment.index', compact('dates', 'date', 'bookings', 'travelers', 'tourName'));
+    }
+    
+    public function updateTraveler(Request $request, BookingTraveler $traveler)
+    {
+        $data = $request->validate([
+            'arrival_details' => ['nullable', 'string', 'max:255'],
+        ]);
+    
+        $traveler->update([
+            'arrival_details' => $data['arrival_details'] ?? null,
+        ]);
+    
+        return back()->with('success', 'Arrival details saved for ' . $traveler->full_name . '.');
     }
 }

@@ -26,7 +26,7 @@ data-nav="custom" data-custom-page
 @push('data_scripts')
 <script src="{{ asset('frontend/assets/js/luxy-catalog.js') }}"></script>
 <script>window.LUXY_CUSTOMIZE = @json($customPackages ?? []);
-window.LUXY_ENQUIRY = { url: @json(route('customize-enquiry', [], false)), token: @json(csrf_token()) };</script>
+window.LUXY_ENQUIRY = { url: @json(route('customize-enquiry')), token: @json(csrf_token()) };</script>
 @endpush
 
 @push('scripts')
