@@ -88,7 +88,7 @@
       if (left > 0) { n.textContent = left; u.textContent = left === 1 ? 'day to go' : 'days to go'; } else { n.textContent = 'Now'; u.textContent = 'Your journey is under way'; }
       var total = Math.max(1, Math.round((j.start - S.midnight(new Date(j.created))) / DAY)), pct = Math.max(2, Math.min(100, 100 - left / total * 100));
       requestAnimationFrame(function () { $('#j-bar').style.width = pct.toFixed(0) + '%'; });
-      $('#j-itin').href = 'booking-details?ref=' + j.ref; $('#j-book').href = 'booking-details?ref=' + j.ref + '#documents';
+      $('#j-book').href = 'booking-details?ref=' + j.ref + '#documents';
       $('#q-itin').href = 'booking-details?ref=' + j.ref;
       $('#q-i').textContent = j.tour.days.length ? j.tour.days.length + ' days planned' : 'Shared after confirmation';
       $('#subline').textContent = 'Here is what is coming up on your Kerala journey.';
@@ -108,14 +108,32 @@
     $('#sk').hidden = true; $('#bar').hidden = false;
     var counts = { all: all.length, upcoming: 0, past: 0, cancelled: 0 };
     all.forEach(function (b) { counts[b.bucket]++; });
-    $$('.seg button').forEach(function (b) { $('i', b).textContent = counts[b.dataset.f]; b.addEventListener('click', function () { f = b.dataset.f; draw(); }); });
-    $('#q').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); draw(); });
-    $('#clear').addEventListener('click', function () { f = 'all'; q = ''; $('#q').value = ''; draw(); $('#q').focus(); });
+    $$('.seg button').forEach(function (b) { $('i', b).textContent = counts[b.dataset.f]; b.addEventListener('click', function () { f = b.dataset.f; page = 1; draw(); }); });
+    $('#q').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); page = 1; draw(); });
+    $('#clear').addEventListener('click', function () { f = 'all'; q = ''; page = 1; $('#q').value = ''; draw(); $('#q').focus(); });
+    /* 5 bookings a page by default (the customer can pick 10 or 20) */
+    var page = 1, size = 5, pager = $('#pager'), sizeSel = $('#page-size');
+    function goTo(n) { page = n; draw(); var t = $('#tbl'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest' }); }
+    if (sizeSel) sizeSel.addEventListener('change', function () { size = +sizeSel.value || 5; page = 1; draw(); });
+    function drawPager(total) {
+      if (!pager) return;
+      var pages = Math.max(1, Math.ceil(total / size));
+      pager.hidden = total <= 5;   /* nothing to page through until there are more than 5 bookings */
+      if (pager.hidden) return;
+      var html = '<button type="button" class="btn sm" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>&larr; Previous</button>';
+      for (var i = 1; i <= pages; i++) html += '<button type="button" class="btn sm pg' + (i === page ? ' solid' : '') + '" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="Page ' + i + '">' + i + '</button>';
+      html += '<button type="button" class="btn sm" data-p="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next &rarr;</button>';
+      $('#pager-btns').innerHTML = html;
+    }
+    if (pager) pager.addEventListener('click', function (e) { var b = e.target.closest('button[data-p]'); if (b && !b.disabled) goTo(+b.dataset.p); });
     function draw() {
       $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === f); });
       if (!all.length) { tbl.hidden = true; $('#bar').hidden = true; $('#result-count').textContent = ''; empty.hidden = false; nomatch.hidden = true; return; }
       var rows = all.filter(function (b) { return (f === 'all' || b.bucket === f) && (!q || (b.ref + ' ' + b.tour.name).toLowerCase().indexOf(q) > -1); });
       tbl.hidden = !rows.length; nomatch.hidden = !!rows.length;
+      var total = rows.length, pages = Math.max(1, Math.ceil(total / size));
+      if (page > pages) page = pages;
+      rows = rows.slice((page - 1) * size, page * size);
       body.innerHTML = rows.map(function (b) {
         return '<tr><td data-label="Reference" class="rf">' + esc(b.ref) + '</td>' +
           '<td data-label="Tour" class="tn">' + esc(b.tour.name) + '<small>' + (b.tierName ? esc(b.tierName) + ' tier · ' : '') + (b.tour.nights + 1) + ' days, ' + b.travelers + ' travellers</small></td>' +
@@ -124,7 +142,8 @@
           '<td data-label="Payment status">' + chip(b.payTone, b.payLabel) + '</td>' +
           '<td class="acts-c"><a class="btn sm" href="booking-details?ref=' + encodeURIComponent(b.ref) + '">View details</a></td></tr>';
       }).join('');
-      $('#result-count').textContent = rows.length + (rows.length === 1 ? ' booking' : ' bookings') + ' shown';
+      $('#result-count').textContent = total ? 'Showing ' + ((page - 1) * size + 1) + '-' + ((page - 1) * size + rows.length) + ' of ' + total + (total === 1 ? ' booking' : ' bookings') : '';
+      drawPager(total);
     }
     draw();
   }
