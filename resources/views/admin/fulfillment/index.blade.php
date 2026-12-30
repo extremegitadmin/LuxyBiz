@@ -102,7 +102,7 @@
                             <span>Departure <strong>{{ \Carbon\Carbon::parse($date)->format('l, d F Y') }}</strong></span>
                             <span>Travelers <strong>{{ $travelers->count() }}</strong></span>
                             @if ($canHealth)
-                                <span>Medical alerts <strong>{{ $travelers->filter(fn ($t) => !empty($t->health_notes))->count() }}</strong></span>
+                                <span>Medical alerts <strong>{{ $bookings->filter(fn ($b) => $b->healthItems->isNotEmpty())->count() }}</strong></span>
                             @endif
                         </div>
                     </div>
@@ -114,60 +114,61 @@
                                     <th style="font-size:14px;">Travelers</th>
                                     <th style="font-size:14px;">Booking ID</th>
                                     {{-- <th>Insurance</th> --}}
-                                    @if ($canHealth)<th>Medical</th>@endif
+                                    @if ($canHealth)<th style="font-size:14px;">Medical</th>@endif
                                     <th style="font-size:14px;">Arrival details</th>
                                     {{-- <th style="min-width:220px">Flag for ground team</th> --}}
-                                    @if ($canEdit)<th></th>@endif
+                                    @if ($canEdit)<th class="no-print"></th>@endif
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($travelers as $t)
-                                    @php $f = 'tr-' . $t->id; @endphp
-                                    <tr>
-                                        <td class="fw-medium">{{ $t->full_name }}
-                                            <div class="small text-secondary">{{ $t->phone }}</div>
-                                        </td>
-                                        <td>
-                                            @can('admin.bookings.view')
-                                                <a href="{{ route('admin.bookings.show', $t->booking_id) }}">{{ $t->booking->reference }}</a>
-                                            @else
-                                                {{ $t->booking->reference }}
-                                            @endcan
-                                            <div class="small text-secondary">
-                                                Booked {{ \Carbon\Carbon::parse($t->booking->booking_date)->format('d M Y') }}
-                                            </div>
-                                        </td>
-                                        {{-- <td>
-                                            @if ($t->booking->insurance_selected)
-                                                <span class="badge badge-soft-success">Yes</span>
-                                            @else
-                                                <span class="badge badge-soft-secondary">No</span>
-                                            @endif
-                                        </td> --}}
-                                        @if ($canHealth)
-                                            <td>
-                                                @if ($t->health_notes)
-                                                    <span class="badge badge-soft-danger"><i class="bi bi-heart-pulse me-1"></i>Alert</span>
-                                                    <div class="small mt-1" style="max-width:220px">{{ \Illuminate\Support\Str::limit($t->health_notes, 90) }}</div>
+                                @foreach ($bookings as $booking)
+                                    @foreach ($booking->travelers as $t)
+                                        @php $f = 'tr-' . $t->id; @endphp
+                                        <tr>
+                                            <td style="font-size:14px;">{{ $booking->tourPackage?->title ?? $booking->tour?->title ?? '-' }}</td>
+                                            <td class="fw-medium">{{ $t->full_name }}
+                                                <div class="small text-secondary">{{ $t->phone }}</div>
+                                            </td>
+                                            <td style="font-size:14px;">
+                                                @can('admin.bookings.view')
+                                                    <a href="{{ route('admin.bookings.show', $booking->id) }}">{{ $booking->reference }}</a>
                                                 @else
-                                                    <span class="text-secondary">None</span>
+                                                    {{ $booking->reference }}
+                                                @endcan
+                                                @if ($booking->booking_date)
+                                                    <div class="small text-secondary">
+                                                        Booked {{ \Carbon\Carbon::parse($booking->booking_date)->format('d M Y') }}
+                                                    </div>
                                                 @endif
                                             </td>
-                                        @endif
-                                        @if ($canEdit)
-                                            <td><input form="{{ $f }}" name="arrival_details" value="{{ $t->arrival_details }}" class="form-control form-control-sm" placeholder="Flight, time, airport" aria-label="Arrival details"></td>
-                                            <td><input form="{{ $f }}" name="flag_note" value="{{ $t->flag_note }}" class="form-control form-control-sm" placeholder="e.g. needs wheelchair assistance" aria-label="Flag"></td>
-                                            {{-- <td class="text-end">
-                                                <form id="{{ $f }}" method="POST" action="{{ route('admin.fulfillment.traveler', $t) }}">
-                                                    @csrf @method('PATCH')
-                                                    <button class="btn btn-sm btn-primary">Save</button>
-                                                </form>
-                                            </td> --}}
-                                        @else
-                                            <td>{{ $t->arrival_details ?: '-' }}</td>
-                                            {{-- <td>{{ $t->flag_note ?: '-' }}</td> --}}
-                                        @endif
-                                    </tr>
+                                            @if ($canHealth)
+                                                <td style="max-width:220px;font-size:14px;">
+                                                    @forelse ($booking->healthItems as $item)
+                                                        <div class="small text-danger">
+                                                            <i class="bi bi-heart-pulse me-1"></i>{{ $item->intakeItem?->name ?? $item->name }}
+                                                        </div>
+                                                    @empty
+                                                        <span class="text-secondary">None</span>
+                                                    @endforelse
+                                                </td>
+                                            @endif
+                                            @if ($canEdit)
+                                                <td style="font-size:14px;">
+                                                    <input form="{{ $f }}" name="arrival_details" value="{{ $t->arrival_details }}" class="form-control form-control-sm no-print" placeholder="Flight, time, airport" aria-label="Arrival details">
+                                                    <span class="print-only">{{ $t->arrival_details ?: '-' }}</span>
+                                                </td>
+                                                <td class="text-end no-print"  style="font-size:14px;">
+                                                    <form id="{{ $f }}" method="POST" action="{{ route('admin.fulfillment.traveler', $t) }}">
+                                                        @csrf @method('PATCH')
+                                                        <input type="hidden" name="flag_note" value="{{ $t->flag_note }}">
+                                                        <button class="btn btn-sm btn-primary">Save</button>
+                                                    </form>
+                                                </td>
+                                            @else
+                                                <td>{{ $t->arrival_details ?: '-' }}</td>
+                                            @endif
+                                        </tr>
+                                    @endforeach
                                 @endforeach
                             </tbody>
                         </table>

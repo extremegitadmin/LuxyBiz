@@ -65,6 +65,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Fulfillment
         Route::get('fulfillment', [FulfillmentController::class, 'index'])->name('fulfillment.index');
+        Route::patch('fulfillment/traveler/{traveler}', [FulfillmentController::class, 'updateTraveler'])
+            ->middleware('can:admin.fulfillment.edit')
+            ->name('fulfillment.traveler');
         Route::get('fulfillment/manifest', [FulfillmentController::class, 'manifest'])->name('fulfillment.manifest');
 
         // Contact enquiries

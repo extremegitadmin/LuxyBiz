@@ -19,4 +19,9 @@ class BookingHealthItem extends Model
     {
         return $this->belongsTo(HealthIntakeItem::class, 'health_intake_item_id');
     }
+
+    public function intakeItem()
+    {
+        return $this->belongsTo(HealthIntakeItem::class, 'health_intake_item_id');
+    }
 }
