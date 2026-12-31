@@ -59,6 +59,11 @@
   }
   var cutoffDays = 5, unavailableDates = [], quoteSequence = 0, currentQuote = null, appliedPromoCode = '';
   var promoInput = $('#promo-code'), promoStatus = $('#promo-status');
+  /* promo message colour: red when the code is not valid, green when it is applied, grey otherwise */
+  function setPromoTone(tone) {
+    promoStatus.classList.toggle('is-bad', tone === 'bad'); promoStatus.classList.toggle('is-ok', tone === 'ok');
+    promoInput.classList.toggle('is-bad', tone === 'bad'); if (tone === 'bad') promoInput.setAttribute('aria-invalid', 'true'); else promoInput.removeAttribute('aria-invalid');
+  }
 
   function isoDate(value) {
     return value.getFullYear() + '-' + ('0' + (value.getMonth() + 1)).slice(-2) + '-' + ('0' + value.getDate()).slice(-2);
@@ -288,11 +293,11 @@
       $('#promo-discount-label').textContent = 'Promo discount (' + promo.code + ')';
       $('#promo-discount-total').textContent = '−' + formatQuotePrice(pricing.discountAmount, pricing.currency);
       $('#price-original-total').textContent = formatQuotePrice(pricing.originalTotal, pricing.currency);
-      promoStatus.textContent = promo.code + ' applied: ' + formatQuotePrice(pricing.discountAmount, pricing.currency) + ' off.';
+      promoStatus.textContent = promo.code + ' applied: ' + formatQuotePrice(pricing.discountAmount, pricing.currency) + ' off.'; setPromoTone('ok');
     } else if (promo && !promo.valid) {
-      promoStatus.textContent = promo.message || ('Promo code ' + promo.code + ' is not valid.');
+      promoStatus.textContent = promo.message || ('Promo code ' + promo.code + ' is not valid.'); setPromoTone('bad');
     } else {
-      promoStatus.textContent = '';
+      promoStatus.textContent = ''; setPromoTone('');
     }
     $('#total-label').textContent = guests.insuranceMode ? 'Total including GST and insurance' : 'Total including GST';
     $('#insurance-price-line').hidden = !guests.insuranceMode;
@@ -420,7 +425,7 @@
   function applyPromo() {
     appliedPromoCode = promoInput.value.trim().toUpperCase();
     promoInput.value = appliedPromoCode;
-    promoStatus.textContent = appliedPromoCode ? 'Checking ' + appliedPromoCode + '…' : 'Promo code cleared. Checking the regular price…';
+    promoStatus.textContent = appliedPromoCode ? 'Checking ' + appliedPromoCode + '…' : 'Promo code cleared. Checking the regular price…'; setPromoTone('');
     updateTotal();
   }
   $('#apply-promo').addEventListener('click', applyPromo);
@@ -429,7 +434,7 @@
   });
   promoInput.addEventListener('input', function () {
     if (appliedPromoCode && promoInput.value.trim().toUpperCase() !== appliedPromoCode) {
-      promoStatus.textContent = 'Press Apply to update the quote.';
+      promoStatus.textContent = 'Press Apply to update the quote.'; setPromoTone('');
     }
   });
   function updateInsurancePrices() {
@@ -618,8 +623,19 @@
   $$('input[name="insurance"]').forEach(function (input) { input.addEventListener('change', updateInsuranceChoice); });
   $$('input[name="insurancePlan"]').forEach(function (input) { input.addEventListener('change', updateTotal); });
   paymentButton.addEventListener('click', function () {
-    if (!currentQuote || !API || !API.isAvailable('submitBookingRequest')) return;
+    /* Errors used to be written only into the step 1 box, so on this last step "nothing happened". Show them right here. */
+    var payError = $('#booking-pay-error');
+    function showPayError(text) {
+      [payError, $('#booking-form-error')].forEach(function (box) { if (box) { box.textContent = text; box.hidden = false; } });
+      if (payError) { try { payError.focus(); } catch (e) {} }
+    }
+    payError.hidden = true; $('#booking-form-error').hidden = true;
+    if (!currentQuote || !API || !API.isAvailable('submitBookingRequest')) {
+      showPayError('The price is not ready. Please go back to step 1, check the travel date and travellers, then try again.');
+      return;
+    }
     paymentButton.disabled = true;
+    paymentButton.textContent = 'Please wait…';
     var guests = updateGuestControls();
     var otherTravellers = [];
     for (var adult = 2; adult <= guests.adults; adult++) {
@@ -690,10 +706,14 @@
       form.hidden = true;
     }).catch(function (error) {
       paymentButton.disabled = false;
-      $('#booking-form-error').textContent = error.code === 'DEMO_SIGN_IN_REQUIRED'
+      paymentButton.textContent = 'Confirm to payment';
+      var firstField = error && error.errors ? Object.keys(error.errors)[0] : null;
+      var text = error.code === 'DEMO_SIGN_IN_REQUIRED'
         ? 'Sign in to save your booking request.'
-        : (error.code && /^(quote_|price_|unavail|rejected)/i.test(error.code) ? error.message : 'We could not submit your booking request. Please try again later.');
-      $('#booking-form-error').hidden = false;
+        : (error.code && /^(quote_|price_|unavail|rejected)/i.test(error.code) ? error.message
+          : (firstField && error.errors[firstField] && error.errors[firstField][0]) || 'We could not submit your booking request. Please try again later.');
+      if (/^quote_(expired|invalid)/i.test(error.code || '') || /^price_/i.test(error.code || '')) text += ' Go back to step 1 and change the date or travellers once to refresh the price.';
+      showPayError(text);
       console.error('Could not submit booking request:', error);
     });
   });

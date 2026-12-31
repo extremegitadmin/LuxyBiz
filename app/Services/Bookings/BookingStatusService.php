@@ -74,7 +74,7 @@ class BookingStatusService
             return false;
         }
 
-        $counts = $booking->services()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $counts = $booking->services()->reorder()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
         $total = (int) $counts->sum();
         if ($total === 0) {
             return false;

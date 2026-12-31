@@ -78,7 +78,7 @@
       return request('POST', '/bookings', {
         quoteId: req.quoteId, contact: contact,
         travellers: { details: ((req.travellers || {}).details || []).map(function (d) { return { type: d.type, name: d.name }; }) },
-        notes: req.notes || '', healthIntake: req.healthIntake || ''
+        notes: req.notes || '', healthIntake: req.healthIntake || '', healthIssues: (req.healthIssues || []).map(Number).filter(Boolean)
       }).then(function (r) {
         if (!r || !r.accepted) { var err = new Error(r && r.message || 'The booking was not accepted.'); err.code = (r && r.reason) || 'REJECTED'; throw err; }
         ssSet(EMAIL_KEY, contact.email || '');

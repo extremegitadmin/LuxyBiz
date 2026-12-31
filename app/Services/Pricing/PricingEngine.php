@@ -116,7 +116,7 @@ class PricingEngine
             lines: $lines, currency: $currency, subtotalInr: $subtotalInr, gstInr: $gstInr,
             subtotal: $subtotal, gstAmount: $gstAmount, total: round($subtotal + $gstAmount, 2), gstRate: $gstRate, exchangeRate: $fx['rate'],
             meta: [
-                'package_id' => $package->id, 'package_name' => $package->title, 'tier' => $tier->name, 'tier_id' => $tier->id,
+                'package_id' => $package->id, 'package_name' => $package->title, 'tier' => $tier?->name, 'tier_id' => $tier?->id,
                 'season' => $season, 'travel_start' => $start->toDateString(), 'travel_end' => $this->endDate($package, $start)->toDateString(),
                 'room_mode' => $roomMode, 'adults' => $adults, 'children' => count($childAges), 'children_ages' => array_values($childAges),
                 'first_adult_inr' => $first, 'booking_type' => $type, 'group_discount_percent' => $groupPct, 'hotel_charges_note' => $hotelNote,
@@ -129,7 +129,7 @@ class PricingEngine
      * Adult price for this package, tier and date, in INR, plus the season's name and the tier used.
      * Catalogue rule: price = tier price + the season's add-on for the travel date (0 when no season covers it).
      *
-     * @return array{0: float, 1: ?string, 2: TourPackageTier}
+     * @return array{0: float, 1: ?string, 2: ?TourPackageTier}  (no tier for wellness packages)
      *
      * @throws \DomainException
      */
@@ -143,6 +143,16 @@ class PricingEngine
             if ($tiers->count() === 1) {
                 $tier = $tiers->first();
             } elseif ($tiers->isEmpty()) {
+                // Wellness packages have no tiers: the season's price is the price for its dates, and the package's default price covers the rest.
+                if (! $package->usesTiers()) {
+                    $season = $package->seasonForDate($start->toDateString());
+                    $price = round($season ? (float) $season->price : $package->effectiveDefaultPrice(), 2);
+                    if ($price <= 0) {
+                        throw new \DomainException('This package has no price for ' . $start->format('d M Y') . '. Please choose another date.');
+                    }
+
+                    return [$price, $season?->name, null];
+                }
                 throw new \DomainException('This package has no price yet. Please contact us.');
             } else {
                 throw new \DomainException('Choose a package tier (' . $tiers->pluck('name')->implode(', ') . ').');
