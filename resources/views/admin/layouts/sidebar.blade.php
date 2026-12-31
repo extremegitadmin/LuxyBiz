@@ -217,6 +217,16 @@
           </li>
       @endcan
 
+      @canany(['admin.reports.sales', 'admin.reports.finance', 'admin.reports.operations', 'admin.reports.customers'])
+      <li class="menu-label">REPORTS</li>
+      <li class="{{ request()->routeIs('admin.reports.*') ? 'mm-active' : '' }}">
+        <a href="{{ route('admin.reports.index') }}">
+          <div class="parent-icon"><i class="material-icons-outlined">bar_chart</i></div>
+          <div class="menu-title">Reports</div>
+        </a>
+      </li>
+      @endcanany
+
       @canany(['admin.roles.view', 'admin.users.view'])
       <li class="menu-label">ROLES & PERMISSIONS</li>
       @endcanany
@@ -375,7 +385,6 @@
         </a>
       </li>
       @endcan
-
 
       @can('admin.gst_rates.view')
       <li class="{{ request()->routeIs('admin.gst-rates.*') ? 'mm-active' : '' }}">

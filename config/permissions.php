@@ -214,6 +214,14 @@ return [
             'admin.fulfillment.index' => 'See the list of bookings made by staff for customers',
         ],
 
+        'Reports' => [
+            'admin.reports.sales' => 'Sales reports (booking register, sales summary, packages, promo codes)',
+            'admin.reports.finance' => 'Finance reports (collections, balances, GST, cancellations)',
+            'admin.reports.operations' => 'Operations reports (supplier confirmations)',
+            'admin.reports.customers' => 'Customer and enquiry reports',
+            'admin.reports.export' => 'Export reports to CSV',
+        ],
+
         'Promocode' => [
             'admin.promocode.view' => 'See the list of promocode', 
             'admin.promocode.create' => 'Create Promocode',
