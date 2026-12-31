@@ -36,6 +36,7 @@
         <button type="button" class="btn btn-sm btn-outline-primary mb-4" data-add="highlights">Add highlight</button>
 
         <h6>Itinerary</h6>
+        <p class="text-muted small mb-2">One row for each day. The rows follow the Days field.</p>
         <div class="itinerary-wrap">
             @foreach (($tier['itineraries'] ?? []) as $k => $day)
                 @include('admin.tour.packages.partials.itinerary_row', ['t' => $t, 'k' => $k, 'day' => $day])

@@ -110,7 +110,7 @@ data-nav="travel"
     <section id="info" class="fx" aria-labelledby="kn-h">
       <h2 id="kn-h">Good to know</h2>
       <ul class="know" id="know"></ul>
-    </section>
+    </section><br>
   </div>
 
   <!-- Sticky booking widget (a fixed bottom bar on mobile) -->

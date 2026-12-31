@@ -192,7 +192,7 @@ class TourPackageController extends Controller
     // }
     private function packageFields(TourPackageRequest $request): array
     {
-        return Arr::only($request->validated(), [
+        $fields = Arr::only($request->validated(), [
             'tour_category_id',
             'tour_subcategory_id',
             'objective_id',
@@ -206,7 +206,22 @@ class TourPackageController extends Controller
             'overview',
             'good_to_know',
             'treatment_note',
-        ]) + [
+        ]);
+
+        // An empty slug keeps the current one (create() then builds it from the title).
+        if (blank($fields['slug'] ?? null)) {
+            unset($fields['slug']);
+        }
+
+        // Treatment notes belong to wellness and combo packages only.
+        if ($request->layout() === 'travel') {
+            $fields['treatment_note'] = null;
+        }
+
+        // Removing every row must clear the column.
+        $fields['good_to_know'] = $request->validated('good_to_know') ?? [];
+
+        return $fields + [
             'is_featured'   => $request->boolean('is_featured'),
             'is_senior_friendly' => $request->boolean('is_senior_friendly'),
             'default_price' => $this->defaultPrice($request),

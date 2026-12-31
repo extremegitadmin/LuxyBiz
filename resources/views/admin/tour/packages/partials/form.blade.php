@@ -99,7 +99,7 @@
                 <select name="tour_category_id" id="tour_category_id" class="form-select" required>
                     <option value="">Select category</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" data-uses-tiers="{{ $category->usesTiers() ? 1 : 0 }}" @selected((string) old('tour_category_id', $package->tour_category_id) === (string) $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" data-uses-tiers="{{ $category->usesTiers() ? 1 : 0 }}" data-layout="{{ \App\Support\TourCatalog::type($category) }}" @selected((string) old('tour_category_id', $package->tour_category_id) === (string) $category->id)>{{ $category->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -168,15 +168,6 @@
                 @endif
             </div>
             <div class="col-md-6">
-                <input type="hidden" name="status" value="0">
-                <div class="form-check mb-2">
-                     <input class="form-check-input" type="checkbox"
-                    name="status" value="1" id="status"
-                    @checked(old('status', $package->exists ? $package->status : true))>
-                    <label class="form-check-label" for="status">
-                        Active (visible on the website)
-                    </label>
-                </div>
                 <input type="hidden" name="is_senior_friendly" value="0">
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" name="is_senior_friendly" value="1" id="is_senior_friendly" @checked(old('is_senior_friendly', $package->is_senior_friendly))>
@@ -202,8 +193,8 @@
         <textarea name="overview" rows="8" class="form-control mb-1">{{ old('overview', $package->overview) }}</textarea>
         <p class="text-muted small mb-4">Leave a blank line between paragraphs.</p>
 
-        <h6>Key facts</h6>
-        <p class="text-muted small mb-2">Shown as a table under the overview. Duration is added automatically from days and nights.</p>
+        <h6 data-text="factsTitle">Key facts</h6>
+        <p class="text-muted small mb-2" data-text="factsHelp">Shown as a table under the overview. Duration is added automatically from days and nights.</p>
         <div id="facts-wrap">
             @foreach ($factsData as $i => $fact)
                 @include('admin.tour.packages.partials.fact_row', ['i' => $i, 'fact' => $fact])
@@ -213,7 +204,7 @@
 
         @foreach (['good_to_know' => ['Good to know', 'Shown in the "Good to know" section of the travel page.']] as $field => [$heading, $help])
             <h6 class="mt-4">{{ $heading }}</h6>
-            <p class="text-muted small mb-2">{{ $help }}</p>
+            <p class="text-muted small mb-2"><span data-text="knowHelp">{{ $help }}</span> Maximum 3.</p>
             <div id="{{ $field }}-wrap">
                 @foreach ($pairs[$field] as $k => $row)
                     @include('admin.tour.packages.partials.pair_row', compact('field', 'k', 'row'))
@@ -223,15 +214,18 @@
             <template id="tpl-{{ $field }}">@include('admin.tour.packages.partials.pair_row', ['field' => $field, 'k' => '__K__', 'row' => []])</template>
         @endforeach
 
-        <label class="form-label mt-4">Treatment note (wellness)</label>
-        <p class="text-muted small mb-2">The treatment list itself comes from the rows in "Itinerary &amp; inclusions". Leave empty to show the standard note.</p>
-        <textarea name="treatment_note" rows="3" maxlength="1500" class="form-control">{{ old('treatment_note', $package->treatment_note) }}</textarea>
+        <div data-only="wellness combo">
+            <label class="form-label mt-4" data-text="noteTitle">Treatment note</label>
+            <p class="text-muted small mb-2">Shown under the programme on the website. Leave empty to show the standard note.</p>
+            <textarea name="treatment_note" rows="3" maxlength="1500" class="form-control">{{ old('treatment_note', $package->treatment_note) }}</textarea>
+        </div>
     </div>
 
     {{-- GALLERY --}}
     <div class="tab-pane fade" id="tab-gallery" role="tabpanel">
-        <label class="form-label">Add images</label>
-        <input type="file" name="gallery[]" class="form-control mb-3" accept="image/*" multiple>
+        <label class="form-label">Add images (maximum 3)</label>
+        <input type="file" name="gallery[]" class="form-control mb-1" accept="image/*" multiple>
+        <p class="small text-muted mb-3" id="gallery-count"></p>
 
         @if ($package->exists && $package->images->isNotEmpty())
             <p class="mb-2">Current images. Tick one to delete it when you save.</p>
@@ -284,7 +278,8 @@
     {{-- ITINERARY / INCLUDES / EXCLUDES (categories without tiers) --}}
     <div class="tab-pane fade" id="tab-details" role="tabpanel">
         <fieldset id="details-fields" @disabled($usesTiers)>
-            <h6>Itinerary</h6>
+            <h6 data-text="daysTitle">Itinerary</h6>
+            <p class="text-muted small mb-2" data-text="daysHelp"></p>
             <div id="pkg-itinerary-wrap">
                 @foreach ($itinerariesData as $k => $day)
                     @include('admin.tour.packages.partials.itinerary_row', ['inputBase' => 'itineraries', 'k' => $k, 'day' => $day])
@@ -465,7 +460,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const titleInput = document.getElementById('package_title');
     const slugInput = document.getElementById('package_slug');
 
-    let manuallyEdited = false;
+    // A saved slug is a live URL: do not rewrite it when the title changes.
+    let manuallyEdited = Boolean(slugInput && slugInput.value);
 
     function generateSlug(value) {
 
@@ -749,3 +745,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 @include('admin.tour.packages.partials.form_extras')
+@include('admin.tour.packages.partials.category_layout')

@@ -60,10 +60,15 @@ data-nav="wellness"
 <div id="wd-body">
 <section class="sec foam"><div class="wrap wd-grid">
   <div class="wd-col">
+    @include('pages.partials.package-tabs', ['middle' => ['tr-h' => 'Treatments']])
     <section aria-labelledby="ov-h">
       <h2 id="ov-h">Overview</h2>
       <div id="wd-overview"></div>
       <dl class="glance wd-glance" id="wd-glance"></dl>
+    </section>
+    <section aria-labelledby="g-h" id="wd-gallery" hidden>
+      <h2 id="g-h">Gallery</h2>
+      <div class="gal is-plain" id="gal"></div>
     </section>
     <section aria-labelledby="tr-h">
       <h2 id="tr-h">Treatment information</h2>
@@ -77,6 +82,10 @@ data-nav="wellness"
     <section aria-labelledby="ex-h" id="wd-exc-wrap" hidden>
       <h2 id="ex-h">What&rsquo;s excluded</h2>
       <ul class="wd-inc" id="wd-exc"></ul>
+    </section>
+    <section aria-labelledby="kn-h" id="wd-info" hidden>
+      <h2 id="kn-h">Good to know</h2>
+      <ul class="wd-know" id="wd-know"></ul>
     </section>
   </div>
 

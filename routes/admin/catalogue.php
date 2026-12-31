@@ -18,23 +18,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('tour-categories', [TourCategoryController::class, 'index'])
         ->name('tour-categories.index');
 
-    Route::middleware('can:admin.tour-categories.create')->group(function () {
-        Route::get('tour-categories/create', [TourCategoryController::class, 'create'])
-            ->name('tour-categories.create');
-        Route::post('tour-categories', [TourCategoryController::class, 'store'])
-            ->name('tour-categories.store');
-    });
+    // Tour categories: view, and edit of slug, image and sort order. No create or delete.
+    Route::get('tour-categories/{category}', [TourCategoryController::class, 'show'])
+        ->name('tour-categories.show');
 
     Route::middleware('can:admin.tour-categories.edit')->group(function () {
         Route::get('tour-categories/{category}/edit', [TourCategoryController::class, 'edit'])
             ->name('tour-categories.edit');
         Route::put('tour-categories/{category}', [TourCategoryController::class, 'update'])
             ->name('tour-categories.update');
-    });
-
-    Route::middleware('can:admin.tour-categories.destroy')->group(function () {
-        Route::delete('tour-categories/{category}', [TourCategoryController::class, 'destroy'])
-            ->name('tour-categories.destroy');
     });
 
     // Tour management.
