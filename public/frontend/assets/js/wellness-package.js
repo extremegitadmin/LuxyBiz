@@ -33,7 +33,11 @@
   $('#wd-meta').innerHTML = ['Duration: ' + dur, 'Focus: ' + p.focus, 'Kerala'].map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
   $('#wd-overview').innerHTML = p.overview.map(function (t) { return '<p class="body">' + esc(t) + '</p>'; }).join('');
   var glance = [['Duration', dur], ['Focus', p.focus], ['Location', p.dest], ['Travelling as', 'Private, for your party only']];
-  if (p.glance) p.glance.forEach(function (g) { if (/^(Starts and ends|Best months|Pace|Where you stay)$/.test(g[0])) glance.push(g); });
+  /* Admin packages: show every key fact entered. Demo packages: only the labels that fit this page. */
+  if (p.glance) p.glance.forEach(function (g) {
+    var show = p.source === 'db' ? !/^(Duration|Focus|Location|Travelling as)$/i.test(g[0]) : /^(Starts and ends|Best months|Pace|Where you stay)$/.test(g[0]);
+    if (show) glance.push(g);
+  });
   $('#wd-glance').innerHTML = glance.map(function (g) { return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('');
   $('#wd-treat').innerHTML = p.treatments.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></li>'; }).join('');
   $('#wd-note').textContent = p.note;
