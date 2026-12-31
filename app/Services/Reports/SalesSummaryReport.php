@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 class SalesSummaryReport extends Report
 {
     private const GROUPS = [
-        'month' => 'Month', 'day' => 'Day', 'package' => 'Package', 'category' => 'Category', 'tier' => 'Tier',
+        'month' => 'Month', 'day' => 'Day', 'package' => 'Package', 'category' => 'Category', 
         'season' => 'Season', 'source' => 'Source', 'staff' => 'Booked by (staff)', 'currency' => 'Currency', 'type' => 'Booking type',
     ];
 
