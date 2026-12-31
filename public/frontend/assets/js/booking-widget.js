@@ -15,7 +15,8 @@
   function init(cfg) {
     var CU = w.LuxyCurrency, API = w.LuxyApi, TT = w.LuxyTravellerType;
     var bookbtn = $('#bookbtn'), date = $('#b-date'), berr = $('#b-err'), bmsg = $('#bmsg');
-    var availability = $('#availability-status'), typeErr = $('#b-type-err');
+    var availability = $('#availability-status'), typeErr = $('#b-type-err'), quoteEl = $('#b-quote'), pending = false;
+    var TYPE_ADULTS = { single: 1, couple: 2, family: 3, group: 3 };   /* adults used for the price shown here; exact counts are set on the next page */
     var travellerType = '', cutoffDays = 5, unavailableDates = [], rulesLoaded = false, rulesUnavailable = false, quoteSequence = 0, currentAvailability = null;
 
     function isoDate(v) { return v.getFullYear() + '-' + ('0' + (v.getMonth() + 1)).slice(-2) + '-' + ('0' + v.getDate()).slice(-2); }
@@ -28,12 +29,31 @@
     }
     setDateCutoff(cutoffDays);
 
-    function syncBookButton() {
-      var ready = !!(currentAvailability && currentAvailability.date === date.value);
-      bookbtn.disabled = !(ready && travellerType);
-      typeErr.textContent = ready && !travellerType ? 'Choose who is travelling to continue.' : '';
+    /* The button is always clickable: when something is missing, a clear warning appears under the field instead. */
+    bookbtn.disabled = false;
+    function syncBookButton() { if (travellerType) typeErr.textContent = ''; }
+    function money(amount, code) {
+      try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: code, maximumFractionDigits: code === 'INR' || code === 'JPY' ? 0 : 2 }).format(amount); }
+      catch (e) { return code + ' ' + Math.round(amount).toLocaleString(); }
     }
-    TT.render($('#b-type'), { name: 'b-type', labelledby: 'b-type-label', onChange: function (key) { travellerType = key; syncBookButton(); } });
+    function hideQuote() { if (quoteEl) { quoteEl.hidden = true; quoteEl.textContent = ''; } }
+    function showQuote(quote) {
+      if (!quoteEl) return;
+      var type = TT.get(travellerType), n = TYPE_ADULTS[travellerType] || 1;
+      quoteEl.textContent = '';
+      var head = document.createElement('span');
+      head.textContent = (type && !type.fixed ? 'From ' : '') + money(quote.pricing.total, quote.pricing.currency);
+      head.className = 'bq-total';
+      var line = document.createElement('small');
+      var gst = quote.pricing.gstPercent ? ' incl. ' + quote.pricing.gstPercent + '% GST' : '';
+      line.textContent = (type ? type.label + ': ' + n + ' adult' + (n > 1 ? 's' : '') : '') + gst + (quote.season ? ' · ' + quote.season + ' season' : '') +
+        (type && !type.fixed ? '. Final price follows the adults and children you add on the next page.' : '.');
+      quoteEl.appendChild(head); quoteEl.appendChild(line); quoteEl.hidden = false;
+    }
+    TT.render($('#b-type'), { name: 'b-type', labelledby: 'b-type-label', onChange: function (key) {
+      travellerType = key; typeErr.textContent = '';
+      if (date.value && rulesLoaded) checkDateAvailability();
+    } });
 
     function showBookingSupport() {
       bmsg.textContent = 'To request this package while online booking is unavailable, ';
@@ -45,13 +65,13 @@
       bmsg.hidden = false;
     }
     function clearAvailability(message, showSupport) {
-      quoteSequence += 1; currentAvailability = null; bookbtn.disabled = true; typeErr.textContent = '';
+      quoteSequence += 1; currentAvailability = null; pending = false; hideQuote(); typeErr.textContent = '';
       availability.textContent = message;
       if (showSupport) showBookingSupport();
     }
     function checkDateAvailability() {
       var requestId = ++quoteSequence;
-      currentAvailability = null; bookbtn.disabled = true; typeErr.textContent = ''; bmsg.hidden = true; berr.textContent = '';
+      currentAvailability = null; pending = false; hideQuote(); typeErr.textContent = ''; bmsg.hidden = true; berr.textContent = '';
       date.removeAttribute('aria-invalid');
       if (rulesUnavailable) { availability.textContent = 'Package-specific booking rules are unavailable. Online booking cannot be confirmed.'; showBookingSupport(); return; }
       if (!rulesLoaded) { availability.textContent = 'Package-specific booking rules are still loading.'; return; }
@@ -61,7 +81,7 @@
         return;
       }
       if (!API || !API.isAvailable('quoteBooking')) { availability.textContent = 'Date availability and seasonal pricing require a configured backend quote.'; showBookingSupport(); return; }
-      availability.textContent = 'Checking date availability…';
+      availability.textContent = 'Checking date availability and price…'; pending = true;
       API.quoteBooking({
         packageId: cfg.packageId,
         tier: cfg.getTier(),
@@ -69,12 +89,16 @@
         startDate: date.value,
         endDate: addDays(date.value, cfg.nights),
         currency: CU.currentCurrency(),
-        travellers: { adults: 1, children: 0, accommodationMode: 'single' },
+        travellers: { adults: TYPE_ADULTS[travellerType] || 1, children: 0, accommodationMode: 'shared', travellerType: travellerType || null },
         insurancePlan: null
       }).then(function (quote) {
         if (requestId !== quoteSequence) return;
+        pending = false;
         if (!quote || typeof quote.available !== 'boolean') throw new Error('The availability quote is incomplete.');
-        if (!quote.available) { availability.textContent = quote.unavailableReason || 'This date is unavailable. Choose another date.'; return; }
+        if (!quote.available) {
+          berr.textContent = quote.unavailableReason || 'This date is unavailable. Choose another date.';
+          availability.textContent = quote.unavailableReason || 'This date is unavailable. Choose another date.'; return;
+        }
         if (typeof quote.quoteId !== 'string' || !quote.quoteId || !quote.pricing ||
             !/^[A-Z]{3}$/.test(quote.pricing.currency || '') || quote.pricing.currency !== CU.currentCurrency() ||
             !Number.isFinite(quote.pricing.packageSubtotal) || quote.pricing.packageSubtotal < 0 ||
@@ -85,11 +109,16 @@
         }
         currentAvailability = { date: date.value, quoteId: quote.quoteId };
         syncBookButton();
+        if (quoteEl) {
+          if (travellerType) showQuote(quote);
+          else { quoteEl.textContent = 'Choose who is travelling to see the total price for this date.'; quoteEl.hidden = false; }
+        }
         availability.textContent = quote.demoMode
           ? 'Availability is preliminary; this does not reserve a departure.'
           : 'This date is available. Final pricing and availability will be re-confirmed at checkout.';
       }).catch(function (error) {
         if (requestId !== quoteSequence) return;
+        pending = false;
         availability.textContent = 'Availability could not be confirmed. Online booking is unavailable until the backend responds.';
         showBookingSupport();
         console.error('Could not confirm package availability:', error);
@@ -118,12 +147,18 @@
     }
 
     bookbtn.addEventListener('click', function () {
-      if (!date.value || date.value < date.min || !currentAvailability || currentAvailability.date !== date.value) {
-        berr.textContent = 'A confirmed available date is required before continuing.';
+      berr.textContent = ''; typeErr.textContent = ''; date.removeAttribute('aria-invalid');
+      if (!date.value) { berr.textContent = 'Please choose your travel date.'; date.setAttribute('aria-invalid', 'true'); date.focus(); return; }
+      if (date.value < date.min) {
+        berr.textContent = 'Choose a departure at least ' + cutoffDays + ' days from today.';
         date.setAttribute('aria-invalid', 'true'); date.focus(); return;
       }
-      if (!travellerType) { typeErr.textContent = 'Choose who is travelling to continue.'; $('#b-type input').focus(); return; }
-      date.removeAttribute('aria-invalid'); berr.textContent = '';
+      if (!travellerType) { typeErr.textContent = 'Please choose who is travelling.'; var first = $('#b-type input'); if (first) first.focus(); return; }
+      if (pending) { berr.textContent = 'Still checking this date, please try again in a moment.'; return; }
+      if (!currentAvailability || currentAvailability.date !== date.value) {
+        berr.textContent = availability.textContent || 'This date is not available. Choose another date.';
+        date.setAttribute('aria-invalid', 'true'); date.focus(); return;
+      }
       location.href = cfg.bookHref({ date: date.value, traveller: travellerType, tier: cfg.getTier(), currency: document.documentElement.getAttribute('data-cur') || 'usd' });
     });
 

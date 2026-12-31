@@ -96,7 +96,8 @@ class SiteBookingService
         }
         $cutoff = $this->engine->cutoffDaysFor($package);
         $tier = $this->tier($package, $in['tier'] ?? null);
-        if (! $tier) {
+        $noTiers = ! $package->usesTiers() && ! $package->tiers()->exists();   // wellness: one price, no tier
+        if (! $tier && ! $noTiers) {
             return $empty('Choose a package tier.', $cutoff);
         }
         if ($children !== count($ages)) {
@@ -152,7 +153,7 @@ class SiteBookingService
 
         // quoteId: sealed (tamper-proof) copy of what was priced, valid for 30 minutes. Submit prices it again from this.
         $out['quoteId'] = Crypt::encryptString(json_encode([
-            'p' => $package->id, 't' => $tier->id, 's' => $b['travel_start'], 'a' => $adults, 'c' => $ages, 'r' => $room, 'cur' => $quote->currency,
+            'p' => $package->id, 't' => $tier?->id, 's' => $b['travel_start'], 'a' => $adults, 'c' => $ages, 'r' => $room, 'cur' => $quote->currency,
             'ty' => $type, 'promo' => $pricing['promoCode'] ?? null, 'total' => $pricing['total'], 'exp' => now()->addMinutes(self::QUOTE_MINUTES)->timestamp,
         ]));
 
@@ -175,14 +176,14 @@ class SiteBookingService
             return ['accepted' => false, 'reason' => 'quote_expired', 'message' => 'Your quote has expired. Please get a new price.'];
         }
         $package = TourPackage::query()->find($q['p']);
-        $tier = $package?->tiers()->find($q['t']);
-        if (! $package || ! $tier) {
+        $tier = ! empty($q['t']) ? $package?->tiers()->find($q['t']) : null;
+        if (! $package || (! $tier && ! empty($q['t']))) {
             return ['accepted' => false, 'reason' => 'quote_invalid', 'message' => 'This package is no longer available.'];
         }
 
         // Price again now (rates, GST and season can have changed). A different total is not accepted silently.
         $again = $this->quote([
-            'packageId' => $package->slug, 'tier' => $tier->name, 'startDate' => $q['s'], 'currency' => $q['cur'], 'promoCode' => $q['promo'] ?? '',
+            'packageId' => $package->slug, 'tier' => $tier?->name ?? '', 'startDate' => $q['s'], 'currency' => $q['cur'], 'promoCode' => $q['promo'] ?? '',
             'travellers' => ['adults' => $q['a'], 'children' => count($q['c']), 'childAges' => $q['c'], 'accommodationMode' => $q['r'], 'travellerType' => $q['ty']],
         ]);
         if (! $again['available']) {
@@ -214,7 +215,7 @@ class SiteBookingService
                 )[0];
 
                 $created = $this->engine->create([
-                    'tour_package_id' => $package->id, 'tour_package_tier_id' => $tier->id, 'travel_start_date' => $q['s'], 'currency' => $q['cur'],
+                    'tour_package_id' => $package->id, 'tour_package_tier_id' => $tier?->id, 'travel_start_date' => $q['s'], 'currency' => $q['cur'],
                     'room_mode' => $q['r'], 'booking_type' => $q['ty'], 'travelers' => $rows, 'notes' => $notes ?: null,
                     'promo_code' => $q['promo'] ?? null,
                 ], 'web', $customer);

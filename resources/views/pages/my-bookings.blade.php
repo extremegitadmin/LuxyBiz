@@ -54,6 +54,10 @@ data-page="bookings"
       </table>
     </div>
     <p class="help" id="result-count" aria-live="polite" style="margin-top:12px"></p>
+    <div class="pager" id="pager" hidden>
+      <label class="pager-size">Per page <select id="page-size" aria-label="Bookings per page"><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select></label>
+      <div class="pager-btns" id="pager-btns"></div>
+    </div>
     <div class="card empty-in" id="none" hidden><b>No bookings yet</b>When you book a journey it will appear here.<br><a class="btn solid" href="{{ route('travel-packages') }}">Explore journeys</a></div>
     <div class="card empty-in" id="nomatch" hidden><b>No bookings match</b>Try a different filter or search.<br><button class="btn sm" id="clear" type="button">Clear filters</button></div>
   </main>
