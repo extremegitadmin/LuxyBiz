@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TourCategoryRequest;
 use App\Models\TourCategory;
+use App\Support\TourCatalog;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -36,22 +39,36 @@ class TourCategoryController extends Controller
         return redirect()->route('admin.tour-categories.index')->with('success', 'Category added.');
     }
 
+    public function show(TourCategory $category)
+    {
+        return view('admin.tour.categories.show', compact('category'));
+    }
+
     public function edit(TourCategory $category)
     {
         return view('admin.tour.categories.edit', compact('category'));
     }
 
-    public function update(TourCategoryRequest $request, TourCategory $category)
+    /** Only the slug, image and sort order can change. */
+    public function update(Request $request, TourCategory $category)
     {
-        $data = $this->fields($request);
-        $data['slug'] = $data['slug'] ?: $this->uniqueSlug($data['name'], $category->id);
+        $data = $request->validate([
+            'slug'       => ['required', 'string', 'max:100', 'alpha_dash', Rule::unique('tour_categories', 'slug')->ignore($category->id)],
+            'image'      => 'nullable|image|max:4096',
+            'sort_order' => 'required|integer|min:0',
+        ]);
+
+        // The slug must not turn, say, a travel category into a wellness one.
+        $renamed = (clone $category)->setAttribute('slug', $data['slug']);
+        if (TourCatalog::type($renamed) !== TourCatalog::type($category) || $renamed->usesTiers() !== $category->usesTiers()) {
+            return back()->withInput()->withErrors(['slug' => 'This slug would change the package layout of this category. Choose another one.']);
+        }
+
+        unset($data['image']);
 
         if ($request->hasFile('image')) {
             $this->deleteImage($category->image);
             $data['image'] = $request->file('image')->store('uploads/tour-categories', 'custom_storage');
-        } elseif ($request->boolean('remove_image')) {
-            $this->deleteImage($category->image);
-            $data['image'] = null;
         }
 
         $category->update($data);

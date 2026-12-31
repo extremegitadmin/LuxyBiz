@@ -110,14 +110,16 @@ class TourCatalog
         )));
     }
 
-    private static function days(Collection $rows): array
+    private static function days(Collection $rows, ?int $limit = null): array
     {
-        return $rows->map(fn ($d) => ['t' => $d->title, 's' => (string) $d->description])->values()->all();
+        return $rows->filter(fn ($d) => ! $limit || $d->day_number <= $limit)->map(fn ($d) => ['t' => $d->title, 's' => (string) $d->description])->values()->all();
     }
 
     private static function package(TourPackage $p): array
     {
         $type = self::type($p->category);
+        // Wellness rows are treatments, not days, so they are not limited.
+        $limit = $type === 'wellness' ? null : (int) $p->days;
         $tiers = self::tiers($p)->map(fn ($t, $i) => [
             'key' => ['silver', 'gold', 'platinum'][$i],
             'name' => $t->name,
@@ -125,14 +127,14 @@ class TourCatalog
             'inr' => (float) $t->price,
             'description' => (string) $t->description,
             'highlights' => array_values($t->highlights ?? []),
-            'days' => self::days($t->itineraries),
+            'days' => self::days($t->itineraries, $limit),
             'include' => $t->inclusions->pluck('item')->all(),
             'exclude' => $t->exclusions->pluck('item')->all(),
         ])->all();
 
         $card = $p->cover_image ?: optional($p->images->first())->image_path;
         $hero = optional($p->images->first())->image_path ?: $p->cover_image;
-        $facts = $p->facts->map(fn ($f) => [$f->label, (string) $f->value])->values()->all();
+        $facts = $p->facts->filter(fn ($f) => filled($f->value))->values()->map(fn ($f) => [$f->label, (string) $f->value])->values()->all();
 
         return [
             'slug' => $p->slug,
@@ -160,13 +162,13 @@ class TourCatalog
             'lead' => $p->tagline ?: (string) $p->short_description,
             'overview' => self::paragraphs($p->overview),
             'facts' => $facts,
-            'gallery' => $p->images->map(fn ($i) => ['src' => self::image($i->image_path), 'alt' => $p->title, 'cap' => $p->title])->values()->all(),
-            'days' => $tiers ? $tiers[0]['days'] : self::days($p->itineraries),
+            'gallery' => $p->images->take(3)->map(fn ($i) => ['src' => self::image($i->image_path), 'alt' => $p->title, 'cap' => $p->title])->values()->all(),
+            'days' => $tiers ? $tiers[0]['days'] : self::days($p->itineraries, $limit),
             'include' => $tiers ? $tiers[0]['include'] : $p->inclusions->pluck('item')->all(),
             'exclude' => $tiers ? $tiers[0]['exclude'] : $p->exclusions->pluck('item')->all(),
-            'know' => $p->good_to_know === null
+            'know' => array_slice($p->good_to_know === null
                 ? array_map(fn ($text) => ['Before you travel', $text], self::paragraphs($p->personal_information))
-                : array_map(fn ($r) => [(string) ($r['title'] ?? ''), (string) ($r['text'] ?? '')], $p->good_to_know),
+                : array_map(fn ($r) => [(string) ($r['title'] ?? ''), (string) ($r['text'] ?? '')], $p->good_to_know), 0, 3),
             'tiers' => $tiers,
         ];
     }

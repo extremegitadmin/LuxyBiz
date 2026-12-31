@@ -3,12 +3,22 @@
 namespace App\Http\Requests;
 
 use App\Models\TourCategory;
+use App\Support\TourCatalog;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class TourPackageRequest extends FormRequest
 {
+    public const MAX_GALLERY = 3;
+    public const MAX_GOOD_TO_KNOW = 3;
+
+    /** travel, wellness or combo, from the selected category. */
+    public function layout(): string
+    {
+        return TourCatalog::type(TourCategory::find($this->input('tour_category_id')));
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -35,17 +45,17 @@ class TourPackageRequest extends FormRequest
 
         $tiers = collect($this->input('tiers', []))->map(function ($tier) {
             $tier['itineraries'] = collect($tier['itineraries'] ?? [])
-                ->filter(fn ($d) => filled($d['title'] ?? null) || filled($d['description'] ?? null))
+                ->filter(fn ($d) => $this->keepDay($d))
                 ->values()->all();
             return $tier;
         })->values()->all();
 
         $facts = collect($this->input('facts', []))
-            ->filter(fn ($f) => filled($f['label'] ?? null) || filled($f['value'] ?? null))
+            ->filter(fn ($f) => filled($f['value'] ?? null))
             ->values()->all();
 
         $itineraries = collect($this->input('itineraries', []))
-            ->filter(fn ($d) => filled($d['title'] ?? null) || filled($d['description'] ?? null))
+            ->filter(fn ($d) => $this->keepDay($d))
             ->values()->all();
 
         foreach (['good_to_know'] as $key) {
@@ -61,6 +71,18 @@ class TourPackageRequest extends FormRequest
         ]);
     }
 
+    /** Filled rows only. Travel and combo itineraries cannot go past the number of days. */
+    private function keepDay(array $day): bool
+    {
+        if (blank($day['title'] ?? null) && blank($day['description'] ?? null)) {
+            return false;
+        }
+
+        $days = (int) $this->input('days');
+
+        return $this->layout() === 'wellness' || $days < 1 || (int) ($day['day_number'] ?? 0) <= $days;
+    }
+
     public function rules(): array
     {
         $rules = [
@@ -73,11 +95,12 @@ class TourPackageRequest extends FormRequest
             'title'                => 'required|string|max:255',
             'location'             => 'nullable|string|max:400',
             'default_price'        => 'nullable|numeric|min:0|max:99999999',
-            'days'                 => 'required|integer|min:1',
+            'days'                 => 'required|integer|min:1|max:60',
             'nights'               => 'required|integer|min:0',
             'short_description'    => 'nullable|string|max:1000',
             'overview'             => 'nullable|string',
-            'good_to_know'         => 'nullable|array',
+            'good_to_know'         => 'nullable|array|max:' . self::MAX_GOOD_TO_KNOW,
+            'slug'                 => ['nullable', 'string', 'max:255', Rule::unique('tour_packages', 'slug')->ignore($this->route('package'))],
             'good_to_know.*.title' => 'nullable|string|max:400',
             'good_to_know.*.text'  => 'nullable|string|max:1500',
             'treatment_note'       => 'nullable|string|max:1500',
@@ -144,6 +167,7 @@ class TourPackageRequest extends FormRequest
         return [
             'tour_category_id'    => 'category',
             'tour_subcategory_id' => 'subcategory',
+            'good_to_know'        => 'good to know',
             'seasons.*.start_date' => 'season start date',
             'seasons.*.end_date'   => 'season end date',
             'seasons.*.price'      => 'season price',
@@ -165,6 +189,14 @@ class TourPackageRequest extends FormRequest
     {
         $validator->after(function ($v) {
             if ($v->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $package = $this->route('package');
+            $kept = $package ? $package->images()->whereNotIn('id', (array) $this->input('delete_images', []))->count() : 0;
+
+            if ($kept + count((array) $this->file('gallery', [])) > self::MAX_GALLERY) {
+                $v->errors()->add('gallery', 'The gallery can have at most ' . self::MAX_GALLERY . ' images. Delete some or choose fewer.');
                 return;
             }
 
