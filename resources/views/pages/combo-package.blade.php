@@ -103,7 +103,7 @@ data-nav="combos"
       <span class="tt-err" id="b-type-err" role="alert"></span>
     </div>
     <p class="avail" id="availability-status" role="status">Package-specific cutoff and date availability require backend confirmation.</p>
-    <button class="btn solid" type="button" id="bookbtn" disabled>Book this combo</button>
+    <button class="btn solid" type="button" id="bookbtn">Book this combo</button>
     <p class="bmsg" id="bmsg" role="status" hidden></p>
     <hr>
     <p class="enqt">Consultation / discount enquiry</p>

@@ -53,7 +53,7 @@ data-page="dashboard"
           <p class="when"><span id="j-dates"></span><span class="dot" aria-hidden="true"></span><span id="j-len"></span></p>
           <div class="chips" id="j-chips"></div>
           <div class="count" role="timer" aria-live="off"><b id="j-days"></b><span id="j-unit"></span><i class="cbar" aria-hidden="true"><i id="j-bar"></i></i></div>
-          <div class="acts"><a class="btn solid" id="j-itin" href="{{ route('my-bookings') }}">View itinerary</a><a class="btn" id="j-book" href="{{ route('my-bookings') }}">Booking details</a></div>
+          <div class="acts"><a class="btn solid" id="j-book" href="{{ route('my-bookings') }}">Booking details</a></div>
         </div>
       </section>
 
