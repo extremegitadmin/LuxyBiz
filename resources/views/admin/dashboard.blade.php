@@ -780,6 +780,7 @@
 
         @if ($permissions['bookings'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.bookings.index')}}">
                 <div class="stat-card tone-green">
                     <div class="card-body">
                         <div class="stat-top">
@@ -793,9 +794,10 @@
                         <div class="stat-foot">All booking records</div>
                     </div>
                 </div>
+                </a>
             </div>
 
-            <div class="col-6 col-xl-3">
+            {{-- <div class="col-6 col-xl-3">
                 <div class="stat-card tone-amber">
                     <div class="card-body">
                         <div class="stat-top">
@@ -809,11 +811,12 @@
                         <div class="stat-foot">Pending and processing bookings</div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
         @endif
 
         @if ($permissions['payments'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.payments.index')}}">
                 <div class="stat-card tone-purple">
                     <div class="card-body">
                         <div class="stat-top">
@@ -827,11 +830,13 @@
                         <div class="stat-foot">Based on paid booking records</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['customers'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.customers.index')}}">
                 <div class="stat-card tone-blue">
                     <div class="card-body">
                         <div class="stat-top">
@@ -845,11 +850,13 @@
                         <div class="stat-foot">Customer accounts</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['packages'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.tour-packages.index')}}">
                 <div class="stat-card tone-teal">
                     <div class="card-body">
                         <div class="stat-top">
@@ -863,11 +870,13 @@
                         <div class="stat-foot">Published tour packages</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['departures'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.departures.index')}}">
                 <div class="stat-card tone-green">
                     <div class="card-body">
                         <div class="stat-top">
@@ -881,11 +890,13 @@
                         <div class="stat-foot">Distinct upcoming travel dates</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['contact'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.contact.enquiries.index')}}">
                 <div class="stat-card tone-rose">
                     <div class="card-body">
                         <div class="stat-top">
@@ -899,11 +910,13 @@
                         <div class="stat-foot">Total website enquiries</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['customize'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.customize.enquiries.index')}}">
                 <div class="stat-card tone-purple">
                     <div class="card-body">
                         <div class="stat-top">
@@ -917,11 +930,13 @@
                         <div class="stat-foot">Custom trip requests</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
         @if ($permissions['users'])
             <div class="col-6 col-xl-3">
+                <a href="{{route('admin.users.index')}}">
                 <div class="stat-card tone-blue">
                     <div class="card-body">
                         <div class="stat-top">
@@ -935,6 +950,7 @@
                         <div class="stat-foot">Admin and team accounts</div>
                     </div>
                 </div>
+                </a>
             </div>
         @endif
 
