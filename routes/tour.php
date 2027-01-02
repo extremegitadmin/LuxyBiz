@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\TourCategoryController;
 use App\Http\Controllers\Admin\TourPackageController;
+use App\Http\Controllers\Admin\TourPackageTransferController;
 use App\Http\Controllers\Admin\TourSubcategoryController;
 use App\Http\Controllers\Admin\TourController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::get('tour-packages', [TourPackageController::class, 'index'])
         ->name('tour-packages.index');
+
+    // Export / import (import can create and overwrite, so it needs both permissions)
+    Route::get('tour-packages/export', [TourPackageTransferController::class, 'export'])
+        ->middleware('can:admin.tour-packages.edit')
+        ->name('tour-packages.export');
+
+    Route::get('tour-packages/template', [TourPackageTransferController::class, 'template'])
+        ->middleware('can:admin.tour-packages.create')
+        ->name('tour-packages.template');
+
+    Route::post('tour-packages/import', [TourPackageTransferController::class, 'import'])
+        ->middleware(['can:admin.tour-packages.create', 'can:admin.tour-packages.edit'])
+        ->name('tour-packages.import');
 
     Route::middleware('can:admin.tour-packages.create')->group(function () {
         Route::get('tour-packages/create', [TourPackageController::class, 'create'])

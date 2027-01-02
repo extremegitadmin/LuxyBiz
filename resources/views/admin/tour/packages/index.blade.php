@@ -62,13 +62,49 @@
             </div>
         </div>
 
-        @if($canCreate)
-            <a href="{{ route('admin.tour-packages.create') }}"
-               class="btn btn-primary d-inline-flex align-items-center gap-1">
-                <i class="material-icons-outlined" style="font-size:18px">add</i>
-                Add tour package
-            </a>
-        @endif
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if($canEdit)
+                <a href="{{ route('admin.tour-packages.export', request()->only('search', 'category')) }}"
+                   class="btn btn-outline-primary d-inline-flex align-items-center gap-1">
+                    <i class="material-icons-outlined" style="font-size:18px">download</i>
+                    Export Excel
+                </a>
+            @endif
+
+            @if($canCreate)
+                <a href="{{ route('admin.tour-packages.template') }}"
+                   class="btn btn-outline-primary d-inline-flex align-items-center gap-1">
+                    <i class="material-icons-outlined" style="font-size:18px">description</i>
+                    Template
+                </a>
+            @endif
+
+            @if($canCreate && $canEdit)
+                <form method="POST"
+                      action="{{ route('admin.tour-packages.import') }}"
+                      enctype="multipart/form-data"
+                      class="m-0">
+                    @csrf
+                    <label class="btn btn-outline-primary d-inline-flex align-items-center gap-1 m-0">
+                        <i class="material-icons-outlined" style="font-size:18px">upload</i>
+                        Import Excel
+                        <input type="file"
+                               name="file"
+                               accept=".xlsx"
+                               class="d-none"
+                               onchange="if (confirm('Import this file? Existing packages in it will be overwritten.')) { this.form.submit() } else { this.value = '' }">
+                    </label>
+                </form>
+            @endif
+
+            @if($canCreate)
+                <a href="{{ route('admin.tour-packages.create') }}"
+                   class="btn btn-primary d-inline-flex align-items-center gap-1">
+                    <i class="material-icons-outlined" style="font-size:18px">add</i>
+                    Add tour package
+                </a>
+            @endif
+        </div>
     </div>
 
     @include('admin.tour.partials.alerts')
